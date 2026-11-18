@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 import uuid
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, String, Text, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
@@ -31,6 +31,13 @@ class ConsentRecord(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     user_agent: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
     __table_args__ = (
+        Index(
+            "uq_user_active_consent",
+            "user_id",
+            "consent_purpose",
+            unique=True,
+            postgresql_where=text("is_granted = true AND revoked_at IS NULL"),
+        ),
         CheckConstraint(
             "consent_purpose IN ('EMERGENCY_TELEMETRY', 'NON_URGENT_HEALTH_PROFILE', 'EMERGENCY_CONTACT_NOTIFY', 'ANONYMIZED_QUALITY_METRICS')",
             name="check_consent_purpose",

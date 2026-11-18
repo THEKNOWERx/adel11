@@ -57,6 +57,7 @@ def upgrade() -> None:
         sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
         sa.CheckConstraint("blood_type IS NULL OR blood_type IN ('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-')", name="ck_citizen_profiles_blood_type"),
     )
+    op.create_index("ix_citizen_profiles_user_id", "citizen_profiles", ["user_id"])
 
     op.create_table(
         "responder_profiles",
@@ -81,6 +82,8 @@ def upgrade() -> None:
     )
     op.create_index("ix_responder_profiles_is_on_duty", "responder_profiles", ["is_on_duty"])
     op.create_index("ix_responder_profiles_verification_status", "responder_profiles", ["verification_status"])
+    op.create_index("ix_responder_profiles_user_id", "responder_profiles", ["user_id"])
+    op.create_index("ix_responder_profiles_verified_by_user_id", "responder_profiles", ["verified_by_user_id"])
 
     op.create_table(
         "responder_credentials",
@@ -96,6 +99,7 @@ def upgrade() -> None:
         sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
         sa.CheckConstraint("expiry_date IS NULL OR expiry_date >= issued_date", name="ck_responder_credentials_date_validity"),
     )
+    op.create_index("ix_responder_credentials_responder_profile_id", "responder_credentials", ["responder_profile_id"])
 
     op.create_table(
         "organizations",
@@ -234,6 +238,7 @@ def upgrade() -> None:
         sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
         sa.CheckConstraint("contact_type IN ('EMERGENCY_DESK', 'AMBULANCE_INTAKE', 'POISON_HOTLINE', 'RECEPTION', 'PHARMACY_NIGHT_LINE')", name="ck_facility_contacts_contact_type"),
     )
+    op.create_index("ix_facility_contacts_facility_id", "facility_contacts", ["facility_id"])
 
     op.create_table(
         "facility_verification_records",
@@ -246,6 +251,8 @@ def upgrade() -> None:
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
         sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
     )
+    op.create_index("ix_facility_verification_records_facility_id", "facility_verification_records", ["facility_id"])
+    op.create_index("ix_facility_verification_records_verified_by_user_id", "facility_verification_records", ["verified_by_user_id"])
 
     # ==========================================
     # 3. EMERGENCY INCIDENT DOMAIN
@@ -260,6 +267,7 @@ def upgrade() -> None:
         sa.Column("severity_level", sa.String(20), server_default="ESI_2", nullable=False),
         sa.Column("governorate", sa.String(50), nullable=False),
         sa.Column("assigned_responder_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("responder_profiles.id", ondelete="SET NULL"), nullable=True),
+        sa.Column("destination_facility_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("healthcare_facilities.id", ondelete="SET NULL"), nullable=True),
         sa.Column("cdd_reference_number", sa.String(50), nullable=True),
         sa.Column("resolved_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("cancellation_reason", sa.String(255), nullable=True),
@@ -274,6 +282,9 @@ def upgrade() -> None:
     op.create_index("ix_incidents_status", "incidents", ["status"])
     op.create_index("ix_incidents_category", "incidents", ["category"])
     op.create_index("ix_incidents_governorate", "incidents", ["governorate"])
+    op.create_index("ix_incidents_assigned_responder_id", "incidents", ["assigned_responder_id"])
+    op.create_index("ix_incidents_destination_facility_id", "incidents", ["destination_facility_id"])
+    op.create_index("ix_incidents_resolved_at", "incidents", ["resolved_at"])
 
     op.create_table(
         "incident_locations",
@@ -316,8 +327,11 @@ def upgrade() -> None:
         sa.Column("changed_by_user_id", postgresql.UUID(as_uuid=True), sa.ForeignKey("users.id", ondelete="SET NULL"), nullable=True),
         sa.Column("reason", sa.String(255), nullable=True),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
+        sa.CheckConstraint("from_status IS NULL OR from_status IN ('SUBMITTED', 'TRIAGED', 'SEARCHING_RESPONDERS', 'RESPONDER_ASSIGNED', 'RESPONDER_EN_ROUTE', 'ON_SCENE', 'HANDOVER_TO_CDD', 'ESCALATED_TO_CDD', 'RESOLVED', 'CANCELLED', 'FALSE_ALARM', 'REJECTED')", name="ck_history_from_status"),
+        sa.CheckConstraint("to_status IN ('SUBMITTED', 'TRIAGED', 'SEARCHING_RESPONDERS', 'RESPONDER_ASSIGNED', 'RESPONDER_EN_ROUTE', 'ON_SCENE', 'HANDOVER_TO_CDD', 'ESCALATED_TO_CDD', 'RESOLVED', 'CANCELLED', 'FALSE_ALARM', 'REJECTED')", name="ck_history_to_status"),
     )
     op.create_index("ix_incident_status_history_incident_id", "incident_status_history", ["incident_id"])
+    op.create_index("ix_incident_status_history_changed_by_user_id", "incident_status_history", ["changed_by_user_id"])
 
     op.create_table(
         "responder_locations",
@@ -334,6 +348,7 @@ def upgrade() -> None:
     )
     op.execute("ALTER TABLE responder_locations ALTER COLUMN geom TYPE geometry(Point, 4326) USING geom::geometry(Point, 4326);")
     op.execute("CREATE INDEX ix_responder_location_geom_gist ON responder_locations USING GIST (geom);")
+    op.execute("CREATE INDEX ix_responder_locations_incident_id ON responder_locations (incident_id);")
     op.create_index("ix_responder_locations_recorded_at", "responder_locations", ["recorded_at"])
 
     op.create_table(
@@ -348,6 +363,7 @@ def upgrade() -> None:
         sa.CheckConstraint("note_type IN ('OPERATIONAL', 'HANDOVER_RECORD', 'FIRST_AID_ACTION', 'DISPATCHER_LOG')", name="ck_incident_notes_note_type"),
     )
     op.create_index("ix_incident_notes_incident_id", "incident_notes", ["incident_id"])
+    op.create_index("ix_incident_notes_author_user_id", "incident_notes", ["author_user_id"])
 
     # ==========================================
     # 4. MEDICAL CONTENT DOMAIN
@@ -384,6 +400,7 @@ def upgrade() -> None:
     )
     op.create_index("ix_first_aid_articles_slug", "first_aid_articles", ["slug"])
     op.create_index("ix_first_aid_articles_is_published", "first_aid_articles", ["is_published"])
+    op.create_index("ix_first_aid_articles_category_id", "first_aid_articles", ["category_id"])
 
     op.create_table(
         "medical_reviewers",
@@ -409,6 +426,8 @@ def upgrade() -> None:
         sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
         sa.CheckConstraint("review_status IN ('APPROVED', 'CHANGES_REQUIRED', 'REJECTED')", name="ck_medical_reviews_status"),
     )
+    op.create_index("ix_medical_reviews_article_id", "medical_reviews", ["article_id"])
+    op.create_index("ix_medical_reviews_reviewer_id", "medical_reviews", ["reviewer_id"])
 
     op.create_table(
         "content_versions",
@@ -441,6 +460,13 @@ def upgrade() -> None:
         sa.CheckConstraint("consent_purpose IN ('EMERGENCY_TELEMETRY', 'NON_URGENT_HEALTH_PROFILE', 'EMERGENCY_CONTACT_NOTIFY', 'ANONYMIZED_QUALITY_METRICS')", name="ck_consent_records_purpose"),
     )
     op.create_index("ix_consent_records_user_id", "consent_records", ["user_id"])
+    op.create_index(
+        "uq_user_active_consent",
+        "consent_records",
+        ["user_id", "consent_purpose"],
+        unique=True,
+        postgresql_where=sa.text("is_granted = true AND revoked_at IS NULL"),
+    )
 
     op.create_table(
         "privacy_requests",

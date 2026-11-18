@@ -29,9 +29,16 @@ class Incident(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         UUID(as_uuid=True),
         ForeignKey("responder_profiles.id", ondelete="SET NULL"),
         nullable=True,
+        index=True,
+    )
+    destination_facility_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("healthcare_facilities.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
     )
     cdd_reference_number: Mapped[str | None] = mapped_column(String(50), nullable=True)  # CDD 911 dispatch ticket ID
-    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
     cancellation_reason: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
     # Relationships
@@ -39,6 +46,7 @@ class Incident(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     assignments: Mapped[list["IncidentAssignment"]] = relationship(back_populates="incident", cascade="all, delete-orphan")
     status_history: Mapped[list["IncidentStatusHistory"]] = relationship(back_populates="incident", cascade="all, delete-orphan")
     notes: Mapped[list["IncidentNote"]] = relationship(back_populates="incident", cascade="all, delete-orphan")
+    destination_facility: Mapped["HealthcareFacility | None"] = relationship("HealthcareFacility")
 
     __table_args__ = (
         CheckConstraint(
@@ -137,6 +145,7 @@ class IncidentStatusHistory(Base, UUIDPrimaryKeyMixin):
         UUID(as_uuid=True),
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True,
+        index=True,
     )
     reason: Mapped[str | None] = mapped_column(String(255), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
@@ -146,6 +155,17 @@ class IncidentStatusHistory(Base, UUIDPrimaryKeyMixin):
     )
 
     incident: Mapped["Incident"] = relationship(back_populates="status_history")
+
+    __table_args__ = (
+        CheckConstraint(
+            "from_status IS NULL OR from_status IN ('SUBMITTED', 'TRIAGED', 'SEARCHING_RESPONDERS', 'RESPONDER_ASSIGNED', 'RESPONDER_EN_ROUTE', 'ON_SCENE', 'HANDOVER_TO_CDD', 'ESCALATED_TO_CDD', 'RESOLVED', 'CANCELLED', 'FALSE_ALARM', 'REJECTED')",
+            name="check_history_from_status",
+        ),
+        CheckConstraint(
+            "to_status IN ('SUBMITTED', 'TRIAGED', 'SEARCHING_RESPONDERS', 'RESPONDER_ASSIGNED', 'RESPONDER_EN_ROUTE', 'ON_SCENE', 'HANDOVER_TO_CDD', 'ESCALATED_TO_CDD', 'RESOLVED', 'CANCELLED', 'FALSE_ALARM', 'REJECTED')",
+            name="check_history_to_status",
+        ),
+    )
 
 
 class ResponderLocation(Base, UUIDPrimaryKeyMixin):
@@ -166,6 +186,7 @@ class ResponderLocation(Base, UUIDPrimaryKeyMixin):
         UUID(as_uuid=True),
         ForeignKey("incidents.id", ondelete="SET NULL"),
         nullable=True,
+        index=True,
     )
     latitude: Mapped[float] = mapped_column(Numeric(10, 7), nullable=False)
     longitude: Mapped[float] = mapped_column(Numeric(10, 7), nullable=False)
@@ -203,6 +224,7 @@ class IncidentNote(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         UUID(as_uuid=True),
         ForeignKey("users.id", ondelete="RESTRICT"),
         nullable=False,
+        index=True,
     )
     note_type: Mapped[str] = mapped_column(String(30), default="OPERATIONAL", nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)

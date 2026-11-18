@@ -23,7 +23,7 @@ class User(Base, UUIDPrimaryKeyMixin, TimestampMixin):
 
     # Relationships
     citizen_profile: Mapped["CitizenProfile | None"] = relationship(back_populates="user", uselist=False, cascade="all, delete-orphan")
-    responder_profile: Mapped["ResponderProfile | None"] = relationship(back_populates="user", uselist=False, cascade="all, delete-orphan")
+    responder_profile: Mapped["ResponderProfile | None"] = relationship(back_populates="user", uselist=False, foreign_keys="ResponderProfile.user_id", cascade="all, delete-orphan")
     user_roles: Mapped[list["UserRole"]] = relationship(back_populates="user", cascade="all, delete-orphan")
     organization_memberships: Mapped[list["OrganizationMember"]] = relationship(back_populates="user", cascade="all, delete-orphan")
     device_sessions: Mapped[list["DeviceSession"]] = relationship("DeviceSession", back_populates="user", cascade="all, delete-orphan")
@@ -52,6 +52,7 @@ class CitizenProfile(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         UUID(as_uuid=True),
         ForeignKey("users.id", ondelete="CASCADE"),
         unique=True,
+        index=True,
         nullable=False,
     )
     first_name: Mapped[str] = mapped_column(String(100), nullable=False)
@@ -81,6 +82,7 @@ class ResponderProfile(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         UUID(as_uuid=True),
         ForeignKey("users.id", ondelete="CASCADE"),
         unique=True,
+        index=True,
         nullable=False,
     )
     first_name: Mapped[str] = mapped_column(String(100), nullable=False)
@@ -93,7 +95,7 @@ class ResponderProfile(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     operating_radius_meters: Mapped[int] = mapped_column(Integer, default=5000, nullable=False)
     verification_status: Mapped[str] = mapped_column(String(20), default="PENDING", nullable=False, index=True)
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    verified_by_user_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    verified_by_user_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
 
     user: Mapped["User"] = relationship(back_populates="responder_profile", foreign_keys=[user_id])
     credentials: Mapped[list["ResponderCredential"]] = relationship(back_populates="responder", cascade="all, delete-orphan")
@@ -123,6 +125,7 @@ class ResponderCredential(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         UUID(as_uuid=True),
         ForeignKey("responder_profiles.id", ondelete="CASCADE"),
         nullable=False,
+        index=True,
     )
     issuing_authority: Mapped[str] = mapped_column(String(100), nullable=False)  # e.g. "Jordan Medical Association"
     certificate_type: Mapped[str] = mapped_column(String(50), nullable=False)  # e.g. "BLS", "ACLS", "PHTLS"

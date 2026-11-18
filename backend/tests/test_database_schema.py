@@ -117,3 +117,36 @@ def test_data_minimization_and_password_safety() -> None:
     assert "national_id" not in responder_table.columns, "Plaintext 'national_id' column must NEVER exist."
     assert "national_id_hash" in responder_table.columns, "ResponderProfile must use 'national_id_hash'."
     assert "national_id_masked" in responder_table.columns, "ResponderProfile must use 'national_id_masked'."
+
+
+def test_all_foreign_keys_are_indexed() -> None:
+    """Audit rule: All foreign key columns must be indexed to prevent sequential scans during cascades."""
+    for table_name, table in Base.metadata.tables.items():
+        indexed_columns = set()
+        for idx in table.indexes:
+            for c in idx.columns:
+                indexed_columns.add(c.name)
+        for c in table.columns:
+            if c.primary_key or c.index or c.unique:
+                indexed_columns.add(c.name)
+
+        for fk in table.foreign_keys:
+            col_name = fk.parent.name
+            assert col_name in indexed_columns, f"Foreign key {table_name}.{col_name} must be indexed."
+
+
+def test_incident_status_history_integrity() -> None:
+    """Verifies that incident_status_history enforces check constraints on from_status and to_status."""
+    history_table = Base.metadata.tables["incident_status_history"]
+    constraint_names = [ck.name for ck in history_table.constraints if hasattr(ck, "sqltext")]
+    assert "ck_incident_status_history_check_history_from_status" in constraint_names
+    assert "ck_incident_status_history_check_history_to_status" in constraint_names
+
+
+def test_destination_facility_tenant_isolation_link() -> None:
+    """Verifies that incidents link optionally to healthcare_facilities for ER intake tenant isolation."""
+    incident_table = Base.metadata.tables["incidents"]
+    assert "destination_facility_id" in incident_table.columns
+    fks = [fk for fk in incident_table.foreign_keys if fk.column.table.name == "healthcare_facilities"]
+    assert len(fks) == 1
+

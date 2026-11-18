@@ -127,6 +127,7 @@ class FacilityContact(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         UUID(as_uuid=True),
         ForeignKey("healthcare_facilities.id", ondelete="CASCADE"),
         nullable=False,
+        index=True,
     )
     contact_type: Mapped[str] = mapped_column(String(30), nullable=False)
     phone_number: Mapped[str] = mapped_column(String(20), nullable=False)
@@ -153,11 +154,13 @@ class FacilityVerificationRecord(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         UUID(as_uuid=True),
         ForeignKey("healthcare_facilities.id", ondelete="CASCADE"),
         nullable=False,
+        index=True,
     )
     verified_by_user_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("users.id", ondelete="RESTRICT"),
         nullable=False,
+        index=True,
     )
     verification_source: Mapped[str] = mapped_column(String(100), nullable=False)  # e.g. "Ministry of Health Official List", "Direct Phone Call"
     verification_notes: Mapped[str | None] = mapped_column(Text, nullable=True)

@@ -31,6 +31,7 @@ class FirstAidArticle(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         UUID(as_uuid=True),
         ForeignKey("first_aid_categories.id", ondelete="RESTRICT"),
         nullable=False,
+        index=True,
     )
     slug: Mapped[str] = mapped_column(String(100), unique=True, index=True, nullable=False)
     title_ar: Mapped[str] = mapped_column(String(200), nullable=False)
@@ -76,11 +77,13 @@ class MedicalReview(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         UUID(as_uuid=True),
         ForeignKey("first_aid_articles.id", ondelete="CASCADE"),
         nullable=False,
+        index=True,
     )
     reviewer_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("medical_reviewers.id", ondelete="RESTRICT"),
         nullable=False,
+        index=True,
     )
     version_reviewed: Mapped[int] = mapped_column(Integer, nullable=False)
     review_status: Mapped[str] = mapped_column(String(30), nullable=False)
