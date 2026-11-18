@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "MED-RESCUE Responder",
+    "slug": "med-rescue-responder",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "medrescueresponder",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#D32F2F"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "jo.medrescue.responder",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "MED-RESCUE Responder requires background/foreground location to coordinate proximity response."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#D32F2F"
+      },
+      "package": "jo.medrescue.responder",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

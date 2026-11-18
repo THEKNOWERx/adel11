@@ -1,0 +1,23 @@
+# Multi-stage Dockerfile for Next.js Admin Dashboard
+FROM node:20-alpine AS base
+
+WORKDIR /app
+
+# Install dependencies for building native packages if any
+RUN apk add --no-cache libc6-compat
+
+# Copy workspace package manifests
+COPY package.json tsconfig.base.json ./
+COPY packages/ packages/
+COPY apps/admin-dashboard/ apps/admin-dashboard/
+
+RUN npm install
+
+WORKDIR /app/apps/admin-dashboard
+
+EXPOSE 3000
+
+ENV PORT=3000
+ENV NODE_ENV=development
+
+CMD ["npm", "run", "dev"]

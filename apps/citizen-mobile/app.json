@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "MED-RESCUE Citizen",
+    "slug": "med-rescue-citizen",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "medrescue",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#006699"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "jo.medrescue.citizen",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "MED-RESCUE requires your location to navigate you to the nearest emergency hospital or 24/7 pharmacy in Jordan."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#006699"
+      },
+      "package": "jo.medrescue.citizen",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

@@ -1,0 +1,16 @@
+node_modules
+dist
+build
+.next
+.expo
+coverage
+*.min.js
+*.min.css
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+migrations/versions
