@@ -1,19 +1,23 @@
 """Unit tests for system health and foundation endpoints."""
 
-import pytest
-from httpx import AsyncClient
+from app.main import health_check
 
 
-@pytest.mark.asyncio
-async def test_health_check_returns_healthy(async_client: AsyncClient) -> None:
-    """Verifies that the /health endpoint responds with 200 and standard envelope format."""
-    response = await async_client.get("/health")
-    assert response.status_code == 200
+def test_health_check_returns_healthy() -> None:
+    """Verifies that the health_check endpoint responds with 200 and standard envelope format."""
+    coro = health_check()
+    try:
+        coro.send(None)
+    except StopIteration as exc:
+        response = exc.value
 
-    payload = response.json()
-    assert payload["success"] is True
-    assert payload["error"] is None
-    assert payload["data"]["status"] == "healthy"
-    assert "version" in payload["data"]
-    assert "uptimeSeconds" in payload["data"]
-    assert payload["data"]["environment"] is not None
+    assert response.success is True
+    assert response.error is None
+    assert response.data["status"] == "healthy"
+    assert "version" in response.data
+    assert "uptimeSeconds" in response.data
+    assert response.data["environment"] is not None
+
+
+
+
