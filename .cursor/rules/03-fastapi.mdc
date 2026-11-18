@@ -1,0 +1,109 @@
+---
+description: FastAPI backend conventions, Python strict typing, request validation, and API documentation rules
+globs: backend/**/*
+alwaysApply: false
+---
+
+# FastAPI Backend & Python Standards (MED-RESCUE)
+
+These rules apply to all Python services located under `backend/`.
+
+---
+
+## 1. Core Backend Rules
+
+1. **Mandatory Python Type Hints**:
+   - Python 3.12+ type annotation syntax is mandatory for all functions, methods, and class attributes.
+   - Never omit return type annotations (`-> None`, `-> ApiResponseEnvelope[T]`).
+   - Mypy runs in `strict = true` mode; untyped code will fail CI.
+
+2. **Validate ALL API Inputs with Pydantic v2**:
+   - Every route parameter, query string, request body, and header must be validated using Pydantic models.
+   - Numeric coordinates must be validated for boundaries (e.g. Jordan bounds: lat 29.18–33.38, lng 34.95–39.30).
+   - Phone numbers must be validated using regular expressions for Jordanian mobile carriers.
+
+3. **Standardized Response Envelope**:
+   - All HTTP endpoints must return data wrapped in `ApiResponseEnvelope[T]` or standard HTTP exceptions with structured error codes.
+   - Never return bare dicts or let raw uncaught exceptions leak database schemas or system tracebacks.
+
+4. **Document All API Changes**:
+   - Every route must define `summary`, `description`, `response_model`, `status_code`, and OpenAPI `tags`.
+   - Update `docs/api/standards.md` whenever new endpoint contracts or error codes are added.
+
+---
+
+## 2. Allowed vs Forbidden Examples
+
+### A. Request Input Validation
+
+#### FORBIDDEN
+```python
+# Unvalidated raw parameters accepting arbitrary coordinates or numbers:
+@app.get("/api/v1/facilities/nearest")
+async def get_nearest(lat: float, lng: float, limit: int = 10):
+    # VIOLATION: lat/lng could be out of country, NaN, or extreme values;
+    # limit could be negative or millions (DDoS vector)!
+    return await query_facilities(lat, lng, limit)
+```
+
+#### ALLOWED
+```python
+# Strict Pydantic model with geographical boundary validation:
+from pydantic import BaseModel, Field
+
+class NearestFacilityQuery(BaseModel):
+    latitude: float = Field(
+        ...,
+        ge=29.18,
+        le=33.38,
+        description="WGS84 Latitude within Hashemite Kingdom of Jordan borders",
+    )
+    longitude: float = Field(
+        ...,
+        ge=34.95,
+        le=39.30,
+        description="WGS84 Longitude within Hashemite Kingdom of Jordan borders",
+    )
+    radius_km: float = Field(
+        default=10.0,
+        gt=0.0,
+        le=100.0,
+        description="Search radius in kilometers (max 100km)",
+    )
+    limit: int = Field(default=20, ge=1, le=50)
+
+@router.get(
+    "/facilities/nearest",
+    response_model=ApiResponseEnvelope[list[FacilitySummary]],
+    summary="Find nearest verified healthcare facilities in Jordan",
+    tags=["Facilities"],
+)
+async def get_nearest_facilities(
+    query: Annotated[NearestFacilityQuery, Query()],
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> ApiResponseEnvelope[list[FacilitySummary]]:
+    facilities = await facility_service.find_nearest(session, query)
+    return ApiResponseEnvelope.success(facilities)
+```
+
+### B. Python Type Annotations
+
+#### FORBIDDEN
+```python
+# Untyped function omitting parameter and return types:
+def calculate_eta(distance_km, speed_kmh):
+    return (distance_km / speed_kmh) * 60
+```
+
+#### ALLOWED
+```python
+# Fully annotated function with explicit types and edge case handling:
+def calculate_estimated_travel_minutes(
+    distance_km: float,
+    average_speed_kmh: float = 40.0,
+) -> float:
+    """Calculates approximate travel time in minutes based on urban Jordan road conditions."""
+    if average_speed_kmh <= 0.0:
+        raise ValueError("Speed must be positive")
+    return round((distance_km / average_speed_kmh) * 60.0, 1)
+```

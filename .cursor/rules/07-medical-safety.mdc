@@ -1,0 +1,105 @@
+---
+description: Mandatory clinical safety guardrails, non-diagnostic boundaries, dispatch fences, and medical review rules
+globs: **/*
+alwaysApply: true
+---
+
+# Medical Safety & Clinical Guardrails (MED-RESCUE)
+
+> **PRIMARY MANDATE: PRIMUM NON NOCERE (FIRST, DO NO HARM)**
+
+These rules are permanent and override any conflicting functional requests.
+
+---
+
+## 1. Core Medical Safety Rules
+
+1. **All Medical Content Requires Qualified Clinical Review**:
+   - Any first-aid instruction, emergency advice, triage step, or medical guidance added to the codebase must be formally validated by a qualified Jordanian-licensed medical practitioner (Jordan Medical Association / Ministry of Health guidelines).
+   - Medical guidance files must reference the approved protocol and version in comments.
+
+2. **Strictly Non-Diagnostic (Zero Algorithmic Diagnosis)**:
+   - The platform must NEVER diagnose medical conditions, predict heart attacks/strokes algorithmically, or suggest prescription medications and dosages.
+   - Informational guidance must remain strictly observational (e.g. "Signs that require immediate 911 intervention" rather than "You are experiencing a myocardial infarction").
+
+3. **Never Send Real Emergency Dispatches From Dev or Test Environments**:
+   - Under no circumstances may development, staging, or automated test pipelines emit real SMS alerts, API requests, or telephone calls to Jordanian emergency dispatch lines (Civil Defense Directorate / 911).
+   - The application must hard-fail on startup if `APP_ENV != 'production'` while `EMERGENCY_DISPATCH_MODE == 'live'`.
+
+4. **Never Invent Hospital Availability or Ambulance Positions**:
+   - Never fabricate ICU bed counts, emergency wait times, or ambulance telemetry in user-facing views.
+   - If telemetry or capacity data is unavailable, display "Status Unverified - Call Facility Directly".
+
+5. **Direct 911 Priority**:
+   - All emergency navigation flows must feature an unobstructed, high-contrast, single-tap call mechanism to **911**.
+
+---
+
+## 2. Allowed vs Forbidden Examples
+
+### A. Clinical Triage Guidance
+
+#### FORBIDDEN
+```tsx
+// Offering definitive automated medical diagnosis or drug recommendations:
+export function SymptomCheckerResults({ symptoms }: Props) {
+  // VIOLATION: Providing dangerous diagnostic conclusion and unsupervised drug dosage!
+  return (
+    <View>
+      <Text>Diagnosis: You have Acute Bacterial Bronchitis.</Text>
+      <Text>Take 500mg Amoxicillin three times daily for 7 days.</Text>
+    </View>
+  );
+}
+```
+
+#### ALLOWED
+```tsx
+// Protocolized first-aid navigation with prominent 911 escalation:
+export function SevereRespiratoryDistressGuidance() {
+  return (
+    <View style={styles.emergencyContainer}>
+      <Call911EmergencyButton
+        label="اتصل بالدفاع المدني (911) فوراً"
+        accessibilityLabel="Call Civil Defense 911 immediately"
+      />
+      <View style={styles.guidanceBox}>
+        <Text style={styles.heading}>إجراءات الإسعاف الأولي المعتمدة لحين وصول الإسعاف:</Text>
+        <Text style={styles.step}>1. ساعد المصاب على الجلوس في وضعية مريحة تمكنه من التنفس بسهولة.</Text>
+        <Text style={styles.step}>2. فك أي ملابس ضيقة حول العنق والصدر.</Text>
+        <Text style={styles.step}>3. لا تعطه أي طعام أو شراب.</Text>
+      </View>
+      <Text style={styles.disclaimer}>
+        ملاحظة: هذا الدليل استرشادي للإسعاف الأولي ومعتمد من وزارة الصحة الأردنية، ولا يغني عن التقييم الطبي المتخصص.
+      </Text>
+    </View>
+  );
+}
+```
+
+### B. Emergency Dispatch Guardrails
+
+#### FORBIDDEN
+```python
+# Unconditionally firing real emergency dispatch in development:
+async def dispatch_ambulance(incident: Incident):
+    # VIOLATION: No environment check! Sends real alert to Jordan CDD during unit test!
+    await real_cdd_dispatch_gateway.send_emergency_dispatch(incident)
+```
+
+#### ALLOWED
+```python
+# Hard environment fencing with mock dispatch adapter in non-production:
+from app.core.config import settings
+
+async def dispatch_ambulance(incident: Incident) -> DispatchResult:
+    if settings.APP_ENV != "production" or settings.EMERGENCY_DISPATCH_MODE != "live":
+        logger.info(
+            "Mock dispatch triggered (dev/test fence active)",
+            extra={"incident_id": incident.id, "mode": settings.EMERGENCY_DISPATCH_MODE},
+        )
+        return await mock_dispatch_adapter.record_simulated_dispatch(incident)
+
+    # In production, dispatch requires live verified gateway with mutual TLS
+    return await certified_cdd_gateway.send_emergency_dispatch(incident)
+```

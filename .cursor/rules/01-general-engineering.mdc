@@ -1,0 +1,96 @@
+---
+description: Core engineering principles, code modification standards, and architectural conventions for MED-RESCUE
+globs: **/*
+alwaysApply: true
+---
+
+# General Engineering Rules (MED-RESCUE)
+
+These rules apply permanently across all workspaces, packages, languages, and services in the MED-RESCUE monorepo.
+
+---
+
+## 1. Code Inspection & Modification Rules
+
+1. **Always Inspect Existing Code First**:
+   - Before modifying any file or module, thoroughly inspect existing implementations, exported interfaces, types, and caller references.
+   - Never assume an implementation detail without reading the source file.
+
+2. **Never Overwrite Working Features Without Documented Justification**:
+   - Preserving working system functionality is paramount.
+   - When refactoring or replacing existing logic, document the exact reason (e.g., performance bottleneck, security remediation, clinical safety mandate) in the commit/PR description and code comments.
+
+3. **Follow Modular Architecture**:
+   - Keep business logic decoupled from presentation and persistence.
+   - Use package boundaries (`packages/shared-types`, `packages/api-client`, `packages/design-tokens`, `packages/validation`) to share logic across apps.
+   - Do not create circular dependencies across workspaces.
+
+4. **Documentation Synchronization**:
+   - Whenever architecture, domain models, or workflow boundaries change, update corresponding documentation in `docs/architecture/`, `docs/api/`, or `README.md`.
+   - Record significant design shifts in Architecture Decision Records under `docs/architecture/decisions/`.
+
+---
+
+## 2. Allowed vs Forbidden Examples
+
+### A. Modifying Existing Code
+
+#### FORBIDDEN
+```typescript
+// Blindly deleting or replacing an existing utility function without checking callers
+// or dropping parameter backwards compatibility:
+export function formatJordanPhone(phone: string): string {
+  // Removed country code normalization that other services relied upon!
+  return phone.trim();
+}
+```
+
+#### ALLOWED
+```typescript
+// Inspect existing signature and callers first; preserve backward compatibility:
+/**
+ * Normalizes Jordanian phone numbers to E.164 (+9627XXXXXXXX).
+ * Preserves support for local 07XXXXXXXX and international +962 variants.
+ */
+export function formatJordanPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  if (digits.startsWith('962')) {
+    return `+${digits}`;
+  }
+  if (digits.startsWith('07')) {
+    return `+962${digits.slice(1)}`;
+  }
+  if (digits.startsWith('7') && digits.length === 9) {
+    return `+962${digits}`;
+  }
+  return `+${digits}`;
+}
+```
+
+### B. Modular Decoupling
+
+#### FORBIDDEN
+```typescript
+// In apps/citizen-mobile: defining duplicated domain interfaces locally
+// instead of consuming @med-rescue/shared-types:
+interface Facility {
+  id: string;
+  name: string;
+  lat: number; // Duplicated, divergent naming!
+  lng: number;
+}
+```
+
+#### ALLOWED
+```typescript
+// In apps/citizen-mobile: importing canonical domain models from shared package:
+import type { Coordinates, FacilityType } from '@med-rescue/shared-types';
+
+export interface HealthcareFacility {
+  id: string;
+  nameArabic: string;
+  nameEnglish: string;
+  type: FacilityType;
+  location: Coordinates;
+}
+```

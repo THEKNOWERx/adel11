@@ -1,0 +1,38 @@
+# MED-RESCUE Cursor Project Rules Index
+
+Welcome to the **MED-RESCUE** platform codebase. This is a real-world healthcare and emergency navigation platform for Jordan. Reliability, data privacy, security, and clinical safety are mandatory.
+
+## Permanent Engineering Rules Index
+
+The complete, modular Cursor project rules are organized under `.cursor/rules/`:
+
+1. [General Engineering Rules](.cursor/rules/01-general-engineering.mdc): Code inspection, non-destructive editing, modular architecture, and documentation synchronization.
+2. [React Native & Mobile Rules](.cursor/rules/02-react-native.mdc): Strict TypeScript, Expo Router, Arabic RTL / English LTR preservation, 48px/72px touch targets, and zero-gate emergency access.
+3. [FastAPI & Python Standards](.cursor/rules/03-fastapi.mdc): Python 3.12+ type hints, Pydantic v2 input validation, ApiResponseEnvelope formats, and OpenAPI documentation.
+4. [Database & PostGIS Rules](.cursor/rules/04-database.mdc): PostGIS GiST spatial indexing, ST_DWithin queries, safe Alembic migrations, and least-privilege DB access.
+5. [Security & Privacy Rules](.cursor/rules/05-security-and-privacy.mdc): Jordan PDPL compliance, zero committed secrets, sanitization of health data in logs, and RBAC enforcement.
+6. [Testing & Quality Assurance](.cursor/rules/06-testing.mdc): Automated test requirements, synthetic data only, and hermetic test isolation.
+7. [Medical Safety & Clinical Guardrails](.cursor/rules/07-medical-safety.mdc): Clinical review mandates, non-diagnostic boundaries, dispatch environment fencing, and persistent 911 quick-dial priority.
+
+## 20 Core Mandates at a Glance
+
+1. Always inspect existing code before editing.
+2. Never overwrite working features without explaining why.
+3. Follow modular architecture.
+4. Use strict TypeScript.
+5. Use Python type hints.
+6. Validate all API inputs.
+7. Never expose secrets.
+8. Never store sensitive medical information in unencrypted logs.
+9. Apply role-based access control.
+10. Follow least-privilege principles.
+11. Write automated tests for new functionality.
+12. Never claim an integration works unless tested against a real authorized environment.
+13. Never invent hospital availability or ambulance locations.
+14. Never send real emergency dispatches from development or test environments.
+15. Use synthetic data only for testing.
+16. All medical content requires qualified clinical review.
+17. Emergency access must never be blocked by optional registration.
+18. Preserve Arabic RTL and English LTR support.
+19. Document API changes.
+20. Update documentation whenever architecture changes.

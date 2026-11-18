@@ -1,0 +1,99 @@
+---
+description: Security, privacy, Jordan Personal Data Protection Law (PDPL), secret management, and RBAC rules
+globs: **/*
+alwaysApply: true
+---
+
+# Security & Healthcare Privacy Rules (MED-RESCUE)
+
+These rules are permanent and mandatory for all code, configurations, and scripts across MED-RESCUE.
+
+---
+
+## 1. Core Security & Privacy Rules
+
+1. **Never Expose Secrets**:
+   - Zero credentials, API keys, private keys, JWT secrets, or connection strings may be hardcoded or committed to git.
+   - All sensitive configuration must load via environment variables through `pydantic-settings` or `.env` templates.
+   - Any accidental secret commit requires immediate key revocation.
+
+2. **Never Store Sensitive Medical Information in Unencrypted Logs**:
+   - Application logs must NEVER record: citizen national ID numbers, medical symptoms, medication names, diagnoses, full credit card numbers, or live GPS telemetry.
+   - Mask all personal identifiers (e.g. phone: `+962 7 9*** **89`, user ID: hashed correlation UUID).
+
+3. **Apply Role-Based Access Control (RBAC) & Least Privilege**:
+   - Enforce authorization checks at the service/controller layer.
+   - Roles are strictly partitioned: `citizen`, `verified_responder`, `dispatcher`, `medical_supervisor`, `system_admin`.
+   - A `citizen` token must never be allowed to query responder live positions or admin audit logs.
+   - Responders must be actively verified in the registry before accessing emergency incident streams.
+
+4. **Jordan Personal Data Protection Law (PDPL) & Data Minimization**:
+   - Citizen real-time coordinates during emergency navigation must be transient (stored in Redis with maximum 15-minute TTL).
+   - Once an emergency navigation session concludes, user location telemetry must be purged from memory and never written to permanent disk storage.
+
+---
+
+## 2. Allowed vs Forbidden Examples
+
+### A. Logging Sensitive Health & Location Data
+
+#### FORBIDDEN
+```python
+# Logging sensitive medical condition, symptoms, and unmasked coordinates:
+@router.post("/api/v1/emergency/session")
+async def start_emergency_session(payload: EmergencySessionRequest):
+    # VIOLATION: Exposes citizen medical condition and exact GPS in plain text log files!
+    logger.info(
+        f"User {payload.user_id} with chest pain and severe asthma at lat={payload.lat}, lng={payload.lng}"
+    )
+    return await create_session(payload)
+```
+
+#### ALLOWED
+```python
+# Sanitized, masked, and structured logging using correlation identifiers:
+@router.post("/api/v1/emergency/session")
+async def start_emergency_session(
+    payload: EmergencySessionRequest,
+    correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+):
+    # Safe: Log event type and correlation token without medical details or exact coordinates
+    logger.info(
+        "Emergency navigation session initiated",
+        extra={
+            "correlation_id": correlation_id,
+            "session_type": payload.category_code,
+            "governorate": payload.governorate_code,
+        },
+    )
+    return await create_session(payload)
+```
+
+### B. Role-Based Access Control (RBAC)
+
+#### FORBIDDEN
+```python
+# Missing role authorization check; allowing any authenticated user to fetch responder telemetry:
+@router.get("/api/v1/responders/active")
+async def list_active_responders(user = Depends(get_current_user)):
+    # VIOLATION: A standard citizen or malicious client can stalk responder locations!
+    return await responder_service.get_all_active_responders()
+```
+
+#### ALLOWED
+```python
+# Strict RBAC enforcement requiring verified responder or dispatcher role:
+from app.core.security import require_roles
+from app.models.enums import UserRole
+
+@router.get(
+    "/api/v1/responders/active",
+    response_model=ApiResponseEnvelope[list[ResponderLocationSummary]],
+    dependencies=[Depends(require_roles([UserRole.DISPATCHER, UserRole.MEDICAL_SUPERVISOR]))],
+)
+async def list_active_responders(
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> ApiResponseEnvelope[list[ResponderLocationSummary]]:
+    responders = await responder_service.get_authorized_responder_locations(session)
+    return ApiResponseEnvelope.success(responders)
+```

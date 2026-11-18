@@ -1,0 +1,81 @@
+---
+description: Automated testing, unit/integration test standards, synthetic data requirements, and verification rules
+globs: backend/tests/**/*,apps/**/__tests__/**/*,packages/**/__tests__/**/*
+alwaysApply: false
+---
+
+# Testing & Quality Assurance Rules (MED-RESCUE)
+
+These rules govern automated tests, test fixtures, integration verification, and data mocking.
+
+---
+
+## 1. Core Testing Rules
+
+1. **Mandatory Automated Tests for New Functionality**:
+   - Every new API route, service method, validation rule, or shared package utility must be accompanied by automated tests.
+   - Target minimum 85% branch coverage for security, authentication, and validation logic.
+
+2. **Synthetic Data ONLY for Testing**:
+   - Real patient medical records, actual citizen names, or genuine national identification numbers must NEVER be used in test fixtures, seed scripts, or mocks.
+   - Use standard synthetic test fixtures (e.g. `JordanCitizenSyntheticFactory`, standard test coordinates in Amman/Irbid).
+
+3. **Never Claim an Integration Works Unless Tested Against a Real Authorized Environment**:
+   - Do not mark a task, ticket, or PR as "Civil Defense Directorate dispatch integrated" or "SMS Gateway integrated" based solely on mock unit tests.
+   - Explicitly label integration status: `Status: Mock Verified (Unit)`, `Status: Sandbox Tested`, or `Status: Production Certified (E2E)`.
+
+4. **Hermetic Test Isolation**:
+   - Tests must not depend on external network access or unseeded remote databases.
+   - Tests must cleanly roll back database state after completion.
+
+---
+
+## 2. Allowed vs Forbidden Examples
+
+### A. Test Data Fixtures
+
+#### FORBIDDEN
+```python
+# Using real citizen or real patient data copied from clinical files:
+def test_emergency_contact_notification():
+    # VIOLATION: Using real Jordanian citizen name, actual phone, and real medical record!
+    citizen = {
+        "name": "Ahmad M. Al-Khatib",
+        "national_id": "9921045678",
+        "real_phone": "0795123456",
+        "medical_condition": "Type 1 Diabetes, severe penicillin allergy",
+    }
+    notify_emergency_contact(citizen)
+```
+
+#### ALLOWED
+```python
+# Using purely synthetic, clearly labeled test data:
+def test_emergency_contact_notification():
+    synthetic_citizen = {
+        "name": "Synthetic Test Citizen Alpha",
+        "national_id": "0000000000",
+        "phone": "+962790000001",
+        "medical_condition": "SYNTHETIC_CONDITION_MOCK",
+    }
+    result = notify_emergency_contact(synthetic_citizen)
+    assert result.success is True
+```
+
+### B. Integration Verification Claims
+
+#### FORBIDDEN
+```markdown
+<!-- PR or code comment claiming live external integration when only local mocks run: -->
+Completed 911 dispatch integration: All emergency alerts are now automatically routed
+directly to the Jordan Civil Defense Operations Center.
+```
+
+#### ALLOWED
+```markdown
+<!-- Honest, transparent documentation of integration testing boundaries: -->
+Emergency dispatch integration status:
+- Local Mock: PASS (Verified with MockDispatchAdapter in pytest)
+- CDD Staging API: PENDING (Awaiting official MoH API sandbox credentials and mTLS certificates)
+- Production CDD Line: NOT CONFIGURED (Safeguard active; mock mode enforced by configuration)
+```

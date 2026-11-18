@@ -1,0 +1,100 @@
+---
+description: PostgreSQL, PostGIS geospatial queries, database migrations, and data persistence rules
+globs: backend/migrations/**/*,backend/app/db/**/*,infrastructure/docker/**/*
+alwaysApply: false
+---
+
+# Database & PostGIS Geospatial Rules (MED-RESCUE)
+
+These rules apply to database schemas, SQL queries, spatial indices, and Alembic migrations.
+
+---
+
+## 1. Core Database & PostGIS Rules
+
+1. **Mandatory Spatial Indexing (GiST)**:
+   - All geographical coordinate columns must be stored as PostGIS `Geometry(Point, 4326)` or `Geography(Point, 4326)`.
+   - Every geometry column queried by proximity must have an explicit GiST index (`CREATE INDEX ... USING GIST(geom)`).
+   - Never use Euclidean `sqrt((x2-x1)^2 + (y2-y1)^2)` calculations on raw lat/long floats; use `ST_DWithin` or `ST_DistanceSphere`.
+
+2. **Reversible & Safe Alembic Migrations**:
+   - Every database migration must implement both `upgrade()` and `downgrade()`.
+   - Never run destructive operations (`DROP COLUMN`, `DROP TABLE`) without preceding data migration steps and documented approvals.
+   - Run migrations using transactions (`with context.begin_transaction():`).
+
+3. **Never Invent Hospital Availability or Mock Coordinates Masquerading as Live**:
+   - Facility status (e.g. ICU bed occupancy, emergency department triage delays, on-call pharmacy shifts) must only reflect verified inputs from authorized administrators or Ministry of Health feeds.
+   - If real-time availability is unverified, the system must display `status: "unverified"` or `"call_to_confirm"`. Never generate random or fake availability flags.
+
+4. **Least-Privilege Database Access**:
+   - Application connections in production must use a dedicated, least-privileged database role with `SELECT`, `INSERT`, `UPDATE`, `DELETE` grants only.
+   - Schema modification privileges (`CREATE TABLE`, `DROP`, `ALTER`) are restricted exclusively to the migration runner.
+
+---
+
+## 2. Allowed vs Forbidden Examples
+
+### A. Proximity Spatial Queries
+
+#### FORBIDDEN
+```python
+# Unindexed slow table scan performing raw math on degrees:
+query = (
+    select(Facility)
+    .where(
+        (Facility.latitude - user_lat)**2 + (Facility.longitude - user_lng)**2 < 0.01
+    )
+)
+```
+
+#### ALLOWED
+```python
+# PostGIS index-backed spatial query using ST_DWithin:
+from geoalchemy2.functions import ST_DWithin, ST_MakePoint, ST_SetSRID
+
+user_point = ST_SetSRID(ST_MakePoint(query.longitude, query.latitude), 4326)
+
+# ST_DWithin leverages the spatial GiST index efficiently
+stmt = (
+    select(Facility)
+    .where(ST_DWithin(Facility.geom, user_point, query.radius_km * 1000))
+    .order_by(Facility.geom.distance_centroid(user_point))
+    .limit(query.limit)
+)
+```
+
+### B. Facility Availability Representation
+
+#### FORBIDDEN
+```python
+# Inventing fake availability status when no verified data exists:
+def get_facility_status(facility_id: str) -> dict[str, Any]:
+    # VIOLATION: Misleads emergency patients into arriving at an unavailable trauma center!
+    return {
+        "facility_id": facility_id,
+        "emergency_room_open": True,  # Invented!
+        "icu_beds_available": 3,      # Fake synthetic number presented as real!
+    }
+```
+
+#### ALLOWED
+```python
+# Explicitly distinguishing verified data from unverified states:
+def get_facility_status(facility: Facility) -> FacilityAvailabilityResponse:
+    if facility.last_verified_at is None or is_verification_stale(facility.last_verified_at):
+        return FacilityAvailabilityResponse(
+            facility_id=facility.id,
+            operating_status="unverified",
+            verification_note="Call facility directly before transit to confirm emergency room intake capacity.",
+            phone_numbers=facility.emergency_phone_numbers,
+            verified_at=None,
+        )
+
+    return FacilityAvailabilityResponse(
+        facility_id=facility.id,
+        operating_status=facility.current_operating_status,
+        verification_note=None,
+        phone_numbers=facility.emergency_phone_numbers,
+        verified_at=facility.last_verified_at,
+    )
+```

@@ -1,0 +1,106 @@
+---
+description: React Native, Expo, mobile UI accessibility, and localization rules for MED-RESCUE mobile applications
+globs: apps/*-mobile/**/*,packages/design-tokens/**/*
+alwaysApply: false
+---
+
+# React Native & Mobile Client Rules (MED-RESCUE)
+
+These rules apply to `apps/citizen-mobile/`, `apps/responder-mobile/`, and mobile UI libraries.
+
+---
+
+## 1. Core Mobile Engineering Rules
+
+1. **Strict TypeScript & Zero `any`**:
+   - All components, props, hooks, and navigation parameters must have explicit TypeScript types.
+   - Do not use `any`. Use discriminated unions or generics when types are dynamic.
+
+2. **Emergency Access Must NEVER Be Blocked by Optional Registration**:
+   - Life-saving features (911 emergency speed-dial, nearby emergency department navigation, poison control contacts) must be accessible immediately upon app launch without requiring user login, account creation, or profile completion.
+   - Registration, user profile data, and medical history capture are strictly optional enhancements for non-urgent workflows.
+
+3. **Preserve Arabic RTL and English LTR Support**:
+   - Arabic (`ar-JO`) is the primary language of MED-RESCUE; English (`en`) is the secondary language.
+   - Layouts must dynamically adapt using `I18nManager.isRTL` or logical flex alignment (`flex-start` in RTL corresponds to the right side).
+   - Never use physical left/right margins where bidirectional `marginHorizontal` or start/end properties (`marginStart`, `marginEnd`) are required.
+
+4. **Emergency Cognitive Load & Touch Target Sizing**:
+   - Users interacting with emergency screens may be panicked, injured, or have trembling hands.
+   - Standard interactive elements must maintain a minimum touch target of 48×48 dp (`touchTargets.standardMinPx`).
+   - Primary emergency triggers (e.g. "Call 911", "Start Emergency Route") must meet or exceed 72×72 dp (`touchTargets.emergencyLargePx`).
+
+---
+
+## 2. Allowed vs Forbidden Examples
+
+### A. Emergency Access Gating
+
+#### FORBIDDEN
+```tsx
+// Blocking emergency navigation behind an authentication / registration wall:
+export function EmergencyNavigationScreen() {
+  const { isAuthenticated } = useAuth();
+
+  if (!isAuthenticated) {
+    // VIOLATION: Patient or bystander cannot access emergency hospitals without signing up!
+    return <Redirect href="/auth/register" />;
+  }
+
+  return <HospitalRouteView />;
+}
+```
+
+#### ALLOWED
+```tsx
+// Unrestricted emergency navigation with optional guest state:
+export function EmergencyNavigationScreen() {
+  const { isAuthenticated, user } = useAuth();
+
+  return (
+    <View style={styles.container}>
+      {/* 911 Instant Call Bar is ALWAYS visible regardless of auth state */}
+      <DirectEmergencyCallBar emergencyNumber="911" />
+      <HospitalRouteView userCoordinates={currentLocation} />
+      {!isAuthenticated && (
+        <Banner text="Browsing in emergency guest mode. No account required." />
+      )}
+    </View>
+  );
+}
+```
+
+### B. Bi-directional (RTL/LTR) Layout
+
+#### FORBIDDEN
+```tsx
+// Hardcoding physical margins that break when switching between Arabic and English:
+const styles = StyleSheet.create({
+  facilityCard: {
+    paddingLeft: 20, // Breaks RTL alignment in Arabic!
+    flexDirection: 'row',
+  },
+  icon: {
+    marginRight: 12, // Appears on wrong side in RTL layout!
+  },
+});
+```
+
+#### ALLOWED
+```tsx
+// Using start/end directional properties and design tokens:
+import { spacing, touchTargets } from '@med-rescue/design-tokens';
+
+const styles = StyleSheet.create({
+  facilityCard: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: touchTargets.standardMinPx,
+  },
+  icon: {
+    marginEnd: spacing.sm, // Dynamically maps to right in LTR, left in RTL
+  },
+});
+```
