@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary-navy: #0A2540;
+  --rescue-blue: #006699;
+  --emergency-red: #D32F2F;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+}

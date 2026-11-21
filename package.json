@@ -12,7 +12,13 @@
     "lint": "npm run --workspaces --if-present lint",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\"",
-    "clean": "npm run --workspaces --if-present clean"
+    "clean": "npm run --workspaces --if-present clean",
+    "dev:backend": "cd backend && python -m uvicorn app.main:app --reload --port 8000",
+    "dev:admin": "npm run dev --workspace=@med-rescue/admin-dashboard",
+    "dev:citizen": "npm run start --workspace=@med-rescue/citizen-mobile",
+    "dev:responder": "npm run start --workspace=@med-rescue/responder-mobile",
+    "build:apk": "npm run build:apk --workspace=@med-rescue/citizen-mobile",
+    "start": "powershell -ExecutionPolicy Bypass -File ./start.ps1"
   },
   "devDependencies": {
     "prettier": "^3.5.1",

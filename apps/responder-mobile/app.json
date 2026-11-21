@@ -2,33 +2,46 @@
   "expo": {
     "name": "MED-RESCUE Responder",
     "slug": "med-rescue-responder",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "medrescueresponder",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
+    "newArchEnabled": false,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#D32F2F"
+      "backgroundColor": "#0A192F"
     },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "jo.medrescue.responder",
+      "buildNumber": "1.0.0",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "MED-RESCUE Responder requires background/foreground location to coordinate proximity response."
+        "NSLocationWhenInUseUsageDescription": "MED-RESCUE Responder uses your location while on active duty to calculate proximity and routing to assigned emergency drill scenes.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "While on an authorized duty session, background location informs dispatchers of nearby emergency drills. Location is never collected when off-duty.",
+        "UIBackgroundModes": [
+          "location",
+          "fetch",
+          "remote-notification"
+        ],
+        "NSFaceIDUsageDescription": "Authenticate your medical responder credentials securely to unlock incident dispatch tools."
       }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#D32F2F"
+        "backgroundColor": "#0A192F"
       },
       "package": "jo.medrescue.responder",
+      "versionCode": 1,
       "permissions": [
         "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION"
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION",
+        "POST_NOTIFICATIONS"
       ]
     },
     "plugins": [

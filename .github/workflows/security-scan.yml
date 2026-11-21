@@ -1,17 +1,17 @@
-name: Security & Vulnerability Scan
+name: Security, Secret & Container Scanning
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
-    branches: [main]
+    branches: [main, develop]
   schedule:
     # Run weekly security audit at midnight Sunday UTC
     - cron: '0 0 * * 0'
 
 jobs:
   # ============================================================================
-  # Secret Leak Detection
+  # 1. Secret Leak Detection
   # ============================================================================
   gitleaks:
     name: Secret Leak Detection (Gitleaks)
@@ -28,16 +28,16 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   # ============================================================================
-  # Node Dependency Vulnerability Audit
+  # 2. Node.js Dependency Vulnerability Audit
   # ============================================================================
   node-audit:
-    name: Node Vulnerability Audit
+    name: Node Vulnerability Audit (npm audit)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js 20
         uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -46,16 +46,16 @@ jobs:
         run: npm audit --audit-level=high
 
   # ============================================================================
-  # Python Dependency Vulnerability Audit
+  # 3. Python Dependency Vulnerability Audit
   # ============================================================================
   python-audit:
-    name: Python Vulnerability Audit
+    name: Python Vulnerability Audit (pip-audit)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Python
+      - name: Setup Python 3.12
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -67,3 +67,28 @@ jobs:
         run: |
           cd backend
           pip-audit -r requirements.txt
+
+  # ============================================================================
+  # 4. Container Image Vulnerability Scanning (Trivy)
+  # ============================================================================
+  trivy-container-scan:
+    name: Container Security Scan (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Build Local Test Image for Scanning
+        run: |
+          docker build -t medrescue-backend-scan:latest \
+            -f infrastructure/docker/Dockerfile.backend.prod ./backend
+
+      - name: Run Trivy Vulnerability Scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: 'medrescue-backend-scan:latest'
+          format: 'table'
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'CRITICAL,HIGH'

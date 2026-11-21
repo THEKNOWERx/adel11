@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import React from 'react';
+import { Providers } from '../components/providers/Providers';
+import './globals.css';
 
 export const metadata: Metadata = {
   title: 'MED-RESCUE Portal | لوحة إدارة منظومة الإسعاف',
@@ -14,7 +16,9 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl">
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased font-sans">
-        {children}
+        <Providers>
+          {children}
+        </Providers>
       </body>
     </html>
   );

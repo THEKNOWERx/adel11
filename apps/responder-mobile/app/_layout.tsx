@@ -1,17 +1,21 @@
+import React from 'react';
 import { Stack } from 'expo-router';
+import { ThemeProvider } from '@med-rescue/ui-components';
+import { ResponderAuthProvider } from '../src/auth/ResponderAuthContext';
 
-export default function ResponderLayout() {
+export default function RootLayout() {
   return (
-    <Stack
-      screenOptions={{
-        headerStyle: {
-          backgroundColor: '#D32F2F',
-        },
-        headerTintColor: '#FFFFFF',
-        headerTitleStyle: {
-          fontWeight: 'bold',
-        },
-      }}
-    />
+    <ThemeProvider initialLocale="ar">
+      <ResponderAuthProvider>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: {
+              backgroundColor: '#0A192F',
+            },
+          }}
+        />
+      </ResponderAuthProvider>
+    </ThemeProvider>
   );
 }

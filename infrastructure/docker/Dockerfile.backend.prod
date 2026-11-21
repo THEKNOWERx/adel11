@@ -1,0 +1,81 @@
+# ==============================================================================
+# Production Dockerfile for MED-RESCUE FastAPI Backend
+# ==============================================================================
+# Multi-stage hardened build:
+# - Minimal attack surface (python:3.12-slim)
+# - Non-root execution (appuser UID 1001)
+# - Production WSGI/ASGI supervisor (Gunicorn with Uvicorn workers)
+# - Healthcheck on /health/live
+# ==============================================================================
+
+FROM python:3.12-slim AS builder
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=off \
+    PIP_DISABLE_PIP_VERSION_CHECK=on
+
+WORKDIR /build
+
+# Install system build dependencies for PostgreSQL & PostGIS client libraries
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    libgeos-dev \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip wheel --no-cache-dir --no-deps --wheel-dir /build/wheels -r requirements.txt
+RUN pip wheel --no-cache-dir gunicorn uvicorn[standard] psycopg[binary] pydantic-settings --wheel-dir /build/wheels
+
+# ==============================================================================
+# Final Runtime Stage
+# ==============================================================================
+FROM python:3.12-slim AS runner
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PORT=8000 \
+    APP_ENV=production
+
+WORKDIR /app
+
+# Install only minimal runtime shared libraries (no compilers in final image)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq5 \
+    libgeos-c1v5 \
+    curl \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install pre-built wheels from builder stage
+COPY --from=builder /build/wheels /wheels
+RUN pip install --no-cache /wheels/* && rm -rf /wheels
+
+# Copy application source code
+COPY . .
+
+# Security hardening: Create non-privileged system user and group
+RUN groupadd -g 1001 appgroup && \
+    useradd -u 1001 -g appgroup -s /sbin/nologin -d /app appuser && \
+    chown -R appuser:appgroup /app
+
+USER appuser:appgroup
+
+EXPOSE 8000
+
+# Container liveness check
+HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 \
+  CMD curl -f http://127.0.0.1:8000/health/live || exit 1
+
+# Production entrypoint: Gunicorn process supervisor with 4 Uvicorn workers
+CMD ["gunicorn", "app.main:app", \
+     "--workers", "4", \
+     "--worker-class", "uvicorn.workers.UvicornWorker", \
+     "--bind", "0.0.0.0:8000", \
+     "--timeout", "30", \
+     "--keep-alive", "5", \
+     "--access-logfile", "-", \
+     "--error-logfile", "-", \
+     "--forwarded-allow-ips", "*"]

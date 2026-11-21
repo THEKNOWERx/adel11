@@ -1,6 +1,7 @@
 """Application configuration loaded from environment variables."""
 
 from typing import Literal
+
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -32,10 +33,29 @@ class Settings(BaseSettings):
         description="Cryptographic secret key for session signing",
     )
 
+    # JWT Authentication
+    JWT_SECRET_KEY: str = Field(
+        default="local-dev-jwt-secret-key-change-in-production-min32ch!",
+        description="Secret key used for JWT signing and verification",
+    )
+    JWT_ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
+    REFRESH_TOKEN_EXPIRE_DAYS: int = 30
+
+    # OTP Security Parameters
+    OTP_EXPIRE_MINUTES: int = 5
+    OTP_MAX_ATTEMPTS: int = 3
+    OTP_COOLDOWN_SECONDS: int = 60
+    OTP_MOCK_DEV_CODE: str = "123456"  # Mock OTP code used only when mock provider active in dev/test
+
     # Database
     DATABASE_URL: str = Field(
         default="postgresql+psycopg://medrescue_user:medrescue_dev_password@localhost:5432/medrescue_db",
         description="PostgreSQL + PostGIS connection string",
+    )
+    DATABASE_URL_ASYNC: str = Field(
+        default="postgresql+asyncpg://medrescue_user:medrescue_dev_password@localhost:5432/medrescue_db",
+        description="Async connection string for SQLAlchemy AsyncSession",
     )
 
     # Redis

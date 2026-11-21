@@ -1,11 +1,15 @@
 """SQLAlchemy database engine and async session dependency."""
 
+import inspect
 from collections.abc import AsyncGenerator
+from typing import Any
+
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
     async_sessionmaker,
     create_async_engine,
 )
+
 from app.core.config import settings
 
 # Transform postgresql+psycopg to async driver string if needed
@@ -37,3 +41,27 @@ async def get_db_session() -> AsyncGenerator[AsyncSession, None]:
             yield session
         finally:
             await session.close()
+
+
+async def db_execute(db: Any, stmt: Any) -> Any:
+    """Dispatches execution across either AsyncSession or synchronous Session."""
+    res = db.execute(stmt)
+    if inspect.isawaitable(res):
+        return await res
+    return res
+
+
+async def db_commit(db: Any) -> Any:
+    """Dispatches commit across either AsyncSession or synchronous Session."""
+    res = db.commit()
+    if inspect.isawaitable(res):
+        return await res
+    return res
+
+
+async def db_flush(db: Any) -> Any:
+    """Dispatches flush across either AsyncSession or synchronous Session."""
+    res = db.flush()
+    if inspect.isawaitable(res):
+        return await res
+    return res

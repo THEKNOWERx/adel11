@@ -1,0 +1,58 @@
+# ==============================================================================
+# Prometheus Configuration for MED-RESCUE Jordan
+# ==============================================================================
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  scrape_timeout: 10s
+
+rule_files:
+  - "alert_rules.yml"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ['alertmanager:9093']
+
+scrape_configs:
+  # ----------------------------------------------------------------------------
+  # 1. FastAPI Application Metrics
+  # ----------------------------------------------------------------------------
+  - job_name: 'medrescue-backend'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['backend:8000']
+    relabel_configs:
+      - target_label: environment
+        replacement: production
+      - target_label: country
+        replacement: jordan
+
+  # ----------------------------------------------------------------------------
+  # 2. Next.js Internal Operations Dashboard
+  # ----------------------------------------------------------------------------
+  - job_name: 'medrescue-dashboard'
+    metrics_path: '/api/metrics'
+    static_configs:
+      - targets: ['admin-dashboard:3000']
+
+  # ----------------------------------------------------------------------------
+  # 3. PostgreSQL Database Engine Exporter
+  # ----------------------------------------------------------------------------
+  - job_name: 'medrescue-postgres'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+
+  # ----------------------------------------------------------------------------
+  # 4. Redis Cache Exporter
+  # ----------------------------------------------------------------------------
+  - job_name: 'medrescue-redis'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+
+  # ----------------------------------------------------------------------------
+  # 5. Ingress Reverse Proxy (Nginx)
+  # ----------------------------------------------------------------------------
+  - job_name: 'medrescue-nginx'
+    static_configs:
+      - targets: ['nginx-exporter:9113']

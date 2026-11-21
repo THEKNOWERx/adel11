@@ -1,11 +1,28 @@
 """Identity, Access Management, and User Profile SQLAlchemy models."""
 
-from datetime import date, datetime, timezone
 import uuid
-from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, Index, Integer, String, Text
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from datetime import date, datetime
+from typing import TYPE_CHECKING
+
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+)
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.models.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
+
+if TYPE_CHECKING:
+    from app.models.facilities import HealthcareFacility
+    from app.models.system import DeviceSession
 
 
 class User(Base, UUIDPrimaryKeyMixin, TimestampMixin):

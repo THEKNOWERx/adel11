@@ -1,12 +1,28 @@
 """Healthcare Facilities and Community Pharmacy SQLAlchemy models."""
 
-from datetime import datetime, time, timezone
 import uuid
-from typing import Any
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, Numeric, String, Text, Time
-from sqlalchemy.dialects.postgresql import UUID
+from datetime import UTC, datetime, time
+from typing import TYPE_CHECKING, Any
+
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    Time,
+)
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.models.base import Base, PostGISGeometry, TimestampMixin, UUIDPrimaryKeyMixin
+
+if TYPE_CHECKING:
+    from app.models.identity import Organization
 
 
 class HealthcareFacility(Base, UUIDPrimaryKeyMixin, TimestampMixin):
@@ -167,3 +183,116 @@ class FacilityVerificationRecord(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     valid_until: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
     facility: Mapped["HealthcareFacility"] = relationship(back_populates="verification_records")
+
+
+class FacilityImportBatch(Base, UUIDPrimaryKeyMixin, TimestampMixin):
+    """Tracks batch import operations from authorized external healthcare datasets."""
+
+    __tablename__ = "facility_import_batches"
+
+    source_name: Mapped[str] = mapped_column(String(150), nullable=False)
+    source_license: Mapped[str] = mapped_column(String(100), nullable=False)
+    file_format: Mapped[str] = mapped_column(String(20), nullable=False)  # "CSV", "GEOJSON"
+    total_records: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    valid_records: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    duplicate_records: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    invalid_records: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    status: Mapped[str] = mapped_column(String(30), default="PENDING_REVIEW", nullable=False, index=True)
+    imported_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+
+    staging_records: Mapped[list["FacilityStagingRecord"]] = relationship(
+        back_populates="batch", cascade="all, delete-orphan"
+    )
+
+
+class FacilityStagingRecord(Base, UUIDPrimaryKeyMixin, TimestampMixin):
+    """Controlled staging record requiring clinical/administrative review before live publication."""
+
+    __tablename__ = "facility_staging_records"
+
+    batch_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("facility_import_batches.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    name_ar: Mapped[str] = mapped_column(String(200), nullable=False)
+    name_en: Mapped[str] = mapped_column(String(200), nullable=False)
+    facility_type: Mapped[str] = mapped_column(String(50), nullable=False)
+    governorate: Mapped[str] = mapped_column(String(50), nullable=False)
+    district: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    address_ar: Mapped[str] = mapped_column(Text, nullable=False)
+    address_en: Mapped[str | None] = mapped_column(Text, nullable=True)
+    latitude: Mapped[float] = mapped_column(Numeric(10, 7), nullable=False)
+    longitude: Mapped[float] = mapped_column(Numeric(10, 7), nullable=False)
+    phone: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    emergency_phone: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    is_24_7: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    has_emergency_room: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    has_trauma_center: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+
+    # Mandatory Safety Requirement: Never automatically verify imported records
+    is_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    review_status: Mapped[str] = mapped_column(
+        String(30), default="PENDING_REVIEW", nullable=False, index=True
+    )  # "PENDING_REVIEW", "APPROVED", "REJECTED", "DUPLICATE"
+    duplicate_of_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("healthcare_facilities.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    validation_errors: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    raw_payload: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    reviewed_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    review_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    promoted_facility_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("healthcare_facilities.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+
+    batch: Mapped["FacilityImportBatch"] = relationship(back_populates="staging_records")
+
+
+class FacilityChangeHistory(Base, UUIDPrimaryKeyMixin):
+    """Preserves an append-only audit trail of historical modifications to medical facilities."""
+
+    __tablename__ = "facility_change_history"
+
+    facility_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("healthcare_facilities.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    changed_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    change_type: Mapped[str] = mapped_column(
+        String(50), nullable=False
+    )  # "IMPORT_CREATION", "ADMIN_CORRECTION", "FIELD_VERIFICATION", "STATUS_CHANGE"
+    old_values: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    new_values: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    change_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(UTC),
+        nullable=False,
+        index=True,
+    )

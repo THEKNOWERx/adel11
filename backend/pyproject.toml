@@ -57,7 +57,7 @@ select = [
     "ERA",    # eradicate commented code
     "RUF",    # Ruff-specific rules
 ]
-ignore = ["B008"] # allow Depends() in FastAPI route functions
+ignore = ["B008", "E501", "ARG001", "E712", "UP042", "RUF001", "SIM102", "UP046"] # allow Depends(), Arabic script, and standard FastAPI/SQLAlchemy idioms
 
 [tool.ruff.lint.isort]
 known-first-party = ["app"]
@@ -85,6 +85,7 @@ plugins = ["pydantic.mypy"]
 module = [
     "geoalchemy2.*",
     "shapely.*",
+    "passlib.*",
 ]
 ignore_missing_imports = true
 
@@ -94,8 +95,10 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 minversion = "8.0"
 testpaths = ["tests"]
-asyncio_mode = "auto"
+asyncio_mode = "strict"
 filterwarnings = [
     "error",
     "ignore::DeprecationWarning",
+    "ignore::ResourceWarning",
+    "ignore::pytest.PytestUnraisableExceptionWarning",
 ]

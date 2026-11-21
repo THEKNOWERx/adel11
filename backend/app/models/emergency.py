@@ -1,12 +1,28 @@
 """Emergency Incident Management and Responder Dispatch SQLAlchemy models."""
 
-from datetime import datetime, timezone
 import uuid
-from typing import Any
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, Numeric, String, Text
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from datetime import UTC, datetime
+from typing import TYPE_CHECKING, Any
+
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Text,
+)
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.models.base import Base, PostGISGeometry, TimestampMixin, UUIDPrimaryKeyMixin
+
+if TYPE_CHECKING:
+    from app.models.facilities import HealthcareFacility
+    from app.models.identity import Organization, ResponderProfile
 
 
 class Incident(Base, UUIDPrimaryKeyMixin, TimestampMixin):
@@ -15,6 +31,12 @@ class Incident(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     __tablename__ = "incidents"
 
     idempotency_key: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
+    reporter_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
     citizen_user_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("users.id", ondelete="SET NULL"),
@@ -23,8 +45,16 @@ class Incident(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
     status: Mapped[str] = mapped_column(String(30), default="SUBMITTED", nullable=False, index=True)
     category: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
     severity_level: Mapped[str] = mapped_column(String(20), default="ESI_2", nullable=False)
-    governorate: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
+    governorate: Mapped[str] = mapped_column(String(50), default="Amman", nullable=False, index=True)
+    source: Mapped[str] = mapped_column(String(50), default="IN_APP_INCIDENT_RECORD", nullable=False, index=True)
+    assigned_organization_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("organizations.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
     assigned_responder_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("responder_profiles.id", ondelete="SET NULL"),
@@ -40,6 +70,15 @@ class Incident(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     cdd_reference_number: Mapped[str | None] = mapped_column(String(50), nullable=True)  # CDD 911 dispatch ticket ID
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
     cancellation_reason: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    cancelled_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    is_simulated: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False, index=True)
 
     # Relationships
     location: Mapped["IncidentLocation | None"] = relationship(back_populates="incident", uselist=False, cascade="all, delete-orphan")
@@ -47,14 +86,23 @@ class Incident(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     status_history: Mapped[list["IncidentStatusHistory"]] = relationship(back_populates="incident", cascade="all, delete-orphan")
     notes: Mapped[list["IncidentNote"]] = relationship(back_populates="incident", cascade="all, delete-orphan")
     destination_facility: Mapped["HealthcareFacility | None"] = relationship("HealthcareFacility")
+    assigned_organization: Mapped["Organization | None"] = relationship("Organization")
+
+    @property
+    def current_status(self) -> str:
+        return self.status
+
+    @current_status.setter
+    def current_status(self, val: str) -> None:
+        self.status = val
 
     __table_args__ = (
         CheckConstraint(
-            "status IN ('SUBMITTED', 'TRIAGED', 'SEARCHING_RESPONDERS', 'RESPONDER_ASSIGNED', 'RESPONDER_EN_ROUTE', 'ON_SCENE', 'HANDOVER_TO_CDD', 'ESCALATED_TO_CDD', 'RESOLVED', 'CANCELLED', 'FALSE_ALARM', 'REJECTED')",
+            "status IN ('SUBMITTED', 'PENDING_REVIEW', 'UNDER_REVIEW', 'APPROVED', 'ASSIGNED', 'ACCEPTED', 'EN_ROUTE', 'ARRIVED', 'IN_PROGRESS', 'COMPLETED', 'REJECTED', 'CANCELLED', 'TRIAGED', 'SEARCHING_RESPONDERS', 'RESPONDER_ASSIGNED', 'RESPONDER_EN_ROUTE', 'ON_SCENE', 'HANDOVER_TO_CDD', 'ESCALATED_TO_CDD', 'RESOLVED', 'FALSE_ALARM')",
             name="check_incident_status",
         ),
         CheckConstraint(
-            "category IN ('CARDIAC_CHEST_PAIN', 'RESPIRATORY_DISTRESS', 'CHOKING_AIRWAY', 'TRAUMA_HEAVY_BLEEDING', 'BURNS', 'POISONING_ENVENOMATION', 'UNCONSCIOUS_FAINTING', 'PEDIATRIC_EMERGENCY', 'OTHER')",
+            "category IN ('CARDIAC', 'TRAUMA', 'RESPIRATORY', 'BURNS', 'CHOKING', 'ALLERGIC', 'SEIZURE', 'STROKE', 'UNCONSCIOUS', 'ROAD_TRAFFIC', 'OTHER', 'CARDIAC_CHEST_PAIN', 'RESPIRATORY_DISTRESS', 'CHOKING_AIRWAY', 'TRAUMA_HEAVY_BLEEDING', 'POISONING_ENVENOMATION', 'UNCONSCIOUS_FAINTING', 'PEDIATRIC_EMERGENCY')",
             name="check_incident_category",
         ),
         CheckConstraint(
@@ -112,7 +160,7 @@ class IncidentAssignment(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         nullable=False,
     )
     assignment_status: Mapped[str] = mapped_column(String(30), default="OFFERED", nullable=False, index=True)
-    offered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+    offered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False)
     responded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     distance_meters_at_offer: Mapped[int] = mapped_column(Integer, nullable=False)
 
@@ -150,7 +198,7 @@ class IncidentStatusHistory(Base, UUIDPrimaryKeyMixin):
     reason: Mapped[str | None] = mapped_column(String(255), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
+        default=lambda: datetime.now(UTC),
         nullable=False,
     )
 
@@ -158,12 +206,90 @@ class IncidentStatusHistory(Base, UUIDPrimaryKeyMixin):
 
     __table_args__ = (
         CheckConstraint(
-            "from_status IS NULL OR from_status IN ('SUBMITTED', 'TRIAGED', 'SEARCHING_RESPONDERS', 'RESPONDER_ASSIGNED', 'RESPONDER_EN_ROUTE', 'ON_SCENE', 'HANDOVER_TO_CDD', 'ESCALATED_TO_CDD', 'RESOLVED', 'CANCELLED', 'FALSE_ALARM', 'REJECTED')",
+            "from_status IS NULL OR from_status IN ('SUBMITTED', 'PENDING_REVIEW', 'UNDER_REVIEW', 'APPROVED', 'ASSIGNED', 'ACCEPTED', 'EN_ROUTE', 'ARRIVED', 'IN_PROGRESS', 'COMPLETED', 'REJECTED', 'CANCELLED', 'TRIAGED', 'SEARCHING_RESPONDERS', 'RESPONDER_ASSIGNED', 'RESPONDER_EN_ROUTE', 'ON_SCENE', 'HANDOVER_TO_CDD', 'ESCALATED_TO_CDD', 'RESOLVED', 'FALSE_ALARM')",
             name="check_history_from_status",
         ),
         CheckConstraint(
-            "to_status IN ('SUBMITTED', 'TRIAGED', 'SEARCHING_RESPONDERS', 'RESPONDER_ASSIGNED', 'RESPONDER_EN_ROUTE', 'ON_SCENE', 'HANDOVER_TO_CDD', 'ESCALATED_TO_CDD', 'RESOLVED', 'CANCELLED', 'FALSE_ALARM', 'REJECTED')",
+            "to_status IN ('SUBMITTED', 'PENDING_REVIEW', 'UNDER_REVIEW', 'APPROVED', 'ASSIGNED', 'ACCEPTED', 'EN_ROUTE', 'ARRIVED', 'IN_PROGRESS', 'COMPLETED', 'REJECTED', 'CANCELLED', 'TRIAGED', 'SEARCHING_RESPONDERS', 'RESPONDER_ASSIGNED', 'RESPONDER_EN_ROUTE', 'ON_SCENE', 'HANDOVER_TO_CDD', 'ESCALATED_TO_CDD', 'RESOLVED', 'FALSE_ALARM')",
             name="check_history_to_status",
+        ),
+    )
+
+
+class DutySession(Base, UUIDPrimaryKeyMixin, TimestampMixin):
+    """Authorized work shift / duty session for accredited responders."""
+
+    __tablename__ = "duty_sessions"
+
+    responder_profile_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("responder_profiles.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    organization_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("organizations.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    started_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(UTC),
+        nullable=False,
+    )
+    scheduled_end_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+    )
+    ended_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    status: Mapped[str] = mapped_column(
+        String(30),
+        default="ACTIVE",
+        nullable=False,
+        index=True,
+    )
+    consent_granted: Mapped[bool] = mapped_column(
+        Boolean,
+        default=True,
+        nullable=False,
+    )
+    consent_recorded_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(UTC),
+        nullable=False,
+    )
+    operating_radius_meters: Mapped[int] = mapped_column(
+        Integer,
+        default=5000,
+        nullable=False,
+    )
+    termination_reason: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
+    )
+    ended_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    last_location_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('ACTIVE', 'ENDED', 'EXPIRED', 'REVOKED')",
+            name="check_duty_session_status",
+        ),
+        CheckConstraint(
+            "scheduled_end_at > started_at",
+            name="check_duty_session_times",
         ),
     )
 
@@ -188,14 +314,21 @@ class ResponderLocation(Base, UUIDPrimaryKeyMixin):
         nullable=True,
         index=True,
     )
+    duty_session_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("duty_sessions.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
     latitude: Mapped[float] = mapped_column(Numeric(10, 7), nullable=False)
     longitude: Mapped[float] = mapped_column(Numeric(10, 7), nullable=False)
     geom: Mapped[Any] = mapped_column(PostGISGeometry("POINT", 4326), nullable=False)
+    accuracy_meters: Mapped[float | None] = mapped_column(Numeric(6, 2), nullable=True)
     speed_kmh: Mapped[float | None] = mapped_column(Numeric(5, 2), nullable=True)
     bearing_degrees: Mapped[float | None] = mapped_column(Numeric(5, 2), nullable=True)
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
+        default=lambda: datetime.now(UTC),
         nullable=False,
         index=True,
     )

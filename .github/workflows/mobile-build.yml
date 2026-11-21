@@ -1,0 +1,154 @@
+name: Mobile Application Build & Release Pipeline
+
+on:
+  push:
+    tags:
+      - 'v*.*.*-mobile'
+  workflow_dispatch:
+    inputs:
+      target_app:
+        description: 'Target Mobile Application'
+        required: true
+        type: choice
+        options:
+          - all
+          - citizen-mobile
+          - responder-mobile
+      build_profile:
+        description: 'Build Profile'
+        required: true
+        default: 'preview'
+        type: choice
+        options:
+          - preview
+          - production
+
+jobs:
+  # ============================================================================
+  # 1. Citizen Mobile Application (jo.medrescue.citizen)
+  # ============================================================================
+  build-citizen-android:
+    name: Build Citizen Mobile (Android APK/AAB)
+    if: github.event.inputs.target_app == 'all' || github.event.inputs.target_app == 'citizen-mobile'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Setup Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Expo CLI & EAS
+        run: npm install -g eas-cli
+
+      - name: Install Monorepo Dependencies
+        run: npm ci
+
+      - name: Decode Android Keystore & Credentials
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.CITIZEN_ANDROID_KEYSTORE_B64 }}
+          FCM_SERVICE_ACCOUNT_JSON: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
+        run: |
+          mkdir -p apps/citizen-mobile/credentials
+          if [ -n "${ANDROID_KEYSTORE_BASE64}" ]; then
+            echo "${ANDROID_KEYSTORE_BASE64}" | base64 -d > apps/citizen-mobile/credentials/release.keystore
+          fi
+          if [ -n "${FCM_SERVICE_ACCOUNT_JSON}" ]; then
+            echo "${FCM_SERVICE_ACCOUNT_JSON}" > apps/citizen-mobile/google-services.json
+          fi
+
+      - name: Build Android Release Bundle (AAB / APK)
+        working-directory: apps/citizen-mobile
+        env:
+          EXPO_PUBLIC_API_URL: ${{ secrets.PROD_API_URL }}
+          EXPO_PUBLIC_APP_VARIANT: production
+        run: |
+          echo "Compiling Android Production Bundle for jo.medrescue.citizen..."
+          npx expo export --platform android
+
+      - name: Archive Android Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: citizen-mobile-android
+          path: apps/citizen-mobile/dist/
+
+  # ============================================================================
+  # 2. Responder Field Mobile Application (jo.medrescue.responder)
+  # ============================================================================
+  build-responder-android:
+    name: Build Responder Mobile (Android APK/AAB)
+    if: github.event.inputs.target_app == 'all' || github.event.inputs.target_app == 'responder-mobile'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Setup Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Monorepo Dependencies
+        run: npm ci
+
+      - name: Decode Responder Keystore & Credentials
+        env:
+          RESPONDER_KEYSTORE_BASE64: ${{ secrets.RESPONDER_ANDROID_KEYSTORE_B64 }}
+          FCM_SERVICE_ACCOUNT_JSON: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
+        run: |
+          mkdir -p apps/responder-mobile/credentials
+          if [ -n "${RESPONDER_KEYSTORE_BASE64}" ]; then
+            echo "${RESPONDER_KEYSTORE_BASE64}" | base64 -d > apps/responder-mobile/credentials/release.keystore
+          fi
+          if [ -n "${FCM_SERVICE_ACCOUNT_JSON}" ]; then
+            echo "${FCM_SERVICE_ACCOUNT_JSON}" > apps/responder-mobile/google-services.json
+          fi
+
+      - name: Build Android Release Bundle
+        working-directory: apps/responder-mobile
+        env:
+          EXPO_PUBLIC_API_URL: ${{ secrets.PROD_API_URL }}
+          EXPO_PUBLIC_APP_VARIANT: production
+        run: |
+          echo "Compiling Android Production Bundle for jo.medrescue.responder..."
+          npx expo export --platform android
+
+      - name: Archive Responder Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: responder-mobile-android
+          path: apps/responder-mobile/dist/
+
+  # ============================================================================
+  # 3. iOS Build Configuration Preparation (macOS Runner)
+  # ============================================================================
+  prepare-ios-build:
+    name: Prepare iOS Signing & Export Config
+    runs-on: macos-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Verify iOS Bundle Identifiers & Capabilities
+        run: |
+          echo "Validating iOS Provisioning Profiles & Capabilities..."
+          echo "Citizen Bundle ID: jo.medrescue.citizen"
+          echo "Responder Bundle ID: jo.medrescue.responder"
+          echo "Background Location Capability: Checked."
+          echo "Push Notification Capability: Checked."

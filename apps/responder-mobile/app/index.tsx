@@ -1,39 +1,48 @@
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useEffect } from 'react';
+import { View, StyleSheet, SafeAreaView, StatusBar, Text } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useResponderAuth } from '../src/auth/ResponderAuthContext';
+import { LoadingIndicator, useTheme } from '@med-rescue/ui-components';
 
-export default function ResponderHomeScreen() {
+export default function RootIndexScreen() {
+  const router = useRouter();
+  const { isAuthenticated, isVerified, isLoading } = useResponderAuth();
+  const { t } = useTheme();
+
+  useEffect(() => {
+    if (!isLoading) {
+      if (isAuthenticated && isVerified) {
+        router.replace('/(tabs)');
+      } else {
+        router.replace('/(auth)/login');
+      }
+    }
+  }, [isLoading, isAuthenticated, isVerified]);
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>MED-RESCUE RESPONDER</Text>
-      <Text style={styles.subtitle}>بوابة المستجيب الطبي المعتمد - الأردن</Text>
-      <Text style={styles.status}>نظام محمي ومعتمد للفرق الإسعافية المرخصة فقط</Text>
-    </View>
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="light-content" backgroundColor="#0A192F" />
+      <View style={styles.loadingContainer}>
+        <LoadingIndicator
+          size="large"
+          color="#38BDF8"
+          messageAr="جاري التحقق من الاعتماد المهني وبدء جلسة الاستجابة..."
+          messageEn="Authenticating clinical credentials & loading field portal..."
+        />
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
+    flex: 1,
+    backgroundColor: '#0A192F',
+  },
+  loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
-    backgroundColor: '#0F172A',
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#D32F2F',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#E2E8F0',
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  status: {
-    fontSize: 14,
-    color: '#94A3B8',
-    textAlign: 'center',
   },
 });

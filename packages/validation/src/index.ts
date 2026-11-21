@@ -1,8 +1,10 @@
 /**
  * MED-RESCUE Universal Validation Rules
  * Contains validation helpers for geographical boundaries, regional phone formats,
- * and safety guardrail checks.
+ * safety guardrail checks, and schema validation.
  */
+
+export * from './schemaBuilder.ts';
 
 /**
  * Jordan Geographic Bounding Box (WGS84 EPSG:4326)

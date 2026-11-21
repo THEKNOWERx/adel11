@@ -1,4 +1,4 @@
-name: CI Pipeline
+name: Continuous Integration (CI)
 
 on:
   push:
@@ -12,10 +12,10 @@ concurrency:
 
 jobs:
   # ============================================================================
-  # TypeScript / Node Workspaces Check (Mobile, Admin, Packages)
+  # 1. Monorepo Quality: TypeScript, Linting & Mobile Unit Tests
   # ============================================================================
   typescript-and-frontend:
-    name: TypeScript & Frontend Quality
+    name: TypeScript, Frontend & Mobile Quality
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -27,20 +27,27 @@ jobs:
           node-version: 20
           cache: 'npm'
 
-      - name: Install Workspace Dependencies
+      - name: Install Monorepo Dependencies
         run: npm ci
 
-      - name: Prettier Code Format Check
+      - name: Prettier Code Format Verification
         run: npm run format:check
 
       - name: Strict TypeScript Verification
         run: npm run typecheck
 
+      - name: Execute Node.js Automated Test Suites (Mobile & Dashboard)
+        run: |
+          node --test apps/citizen-mobile/tests/*.test.js \
+                      apps/responder-mobile/tests/*.test.js \
+                      apps/admin-dashboard/tests/*.test.js \
+                      packages/ui-components/tests/*.test.js
+
   # ============================================================================
-  # Python / FastAPI Backend Check
+  # 2. Python Backend: Linting, Typecheck, and Pytest Suite
   # ============================================================================
   python-backend:
-    name: Python Backend Lint & Test
+    name: Python Backend Lint, Typecheck & Pytest
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -59,14 +66,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
 
-      - name: Ruff Linter Check
+      - name: Ruff Linter & Formatting Check
         run: |
           cd backend
           ruff check .
-
-      - name: Ruff Code Formatting Check
-        run: |
-          cd backend
           ruff format --check .
 
       - name: Mypy Strict Type Checking
@@ -74,7 +77,7 @@ jobs:
           cd backend
           mypy app
 
-      - name: Run Pytest Test Suite
+      - name: Run Full Pytest Suite (Security, Geospatial, Lifecycle, Performance)
         run: |
           cd backend
           pytest -v --cov=app --cov-report=term-missing

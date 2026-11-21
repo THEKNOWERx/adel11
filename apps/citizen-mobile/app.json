@@ -2,33 +2,37 @@
   "expo": {
     "name": "MED-RESCUE Citizen",
     "slug": "med-rescue-citizen",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "medrescue",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
+    "newArchEnabled": false,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#006699"
+      "backgroundColor": "#0A2540"
     },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "jo.medrescue.citizen",
+      "buildNumber": "1.0.0",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "MED-RESCUE requires your location to navigate you to the nearest emergency hospital or 24/7 pharmacy in Jordan."
+        "NSLocationWhenInUseUsageDescription": "MED-RESCUE uses your location while the app is active to show the closest emergency hospitals, specialized trauma centers, and on-call pharmacies in Jordan.",
+        "NSFaceIDUsageDescription": "Authenticate securely to view your emergency contacts and personal privacy settings."
       }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#006699"
+        "backgroundColor": "#0A2540"
       },
       "package": "jo.medrescue.citizen",
+      "versionCode": 1,
       "permissions": [
         "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION"
+        "ACCESS_FINE_LOCATION",
+        "POST_NOTIFICATIONS"
       ]
     },
     "plugins": [
@@ -36,6 +40,14 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "5c770bf4-70e2-4f3d-8505-255ca2f553d3"
+      }
     }
   }
 }

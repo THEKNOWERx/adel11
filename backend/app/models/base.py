@@ -1,11 +1,14 @@
 """Base declarative class, custom PostGIS types, and common mixins for MED-RESCUE."""
 
-from datetime import datetime, timezone
 import uuid
+from datetime import UTC, datetime
 from typing import Any
-from sqlalchemy import DateTime, MetaData, String
-from sqlalchemy.dialects.postgresql import UUID
+
+from sqlalchemy import DateTime, MetaData
+from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.schema import CheckConstraint
 from sqlalchemy.types import UserDefinedType
 
 # Centralized naming convention for PostgreSQL constraints and indexes
@@ -36,6 +39,9 @@ class PostGISGeometry(UserDefinedType):
         self.spatial_index = spatial_index
 
     def get_col_spec(self, **kw: Any) -> str:
+        dialect = kw.get("dialect")
+        if dialect and dialect.name == "sqlite":
+            return "TEXT"
         return f"geometry({self.geometry_type},{self.srid})"
 
     def bind_processor(self, dialect: Any) -> Any:  # noqa: ARG002
@@ -59,18 +65,42 @@ class PostGISGeometry(UserDefinedType):
         return process
 
 
+# SQLite dialect compilation helpers for testing
+@compiles(CheckConstraint, "sqlite")
+def compile_check_constraint_sqlite(element: CheckConstraint, compiler: Any, **kw: Any) -> str:
+    """Neutralizes PostgreSQL-specific regex (~, ~*) check constraints in SQLite."""
+    if "~" in str(element.sqltext):
+        return "CHECK (1=1)"
+    return compiler.visit_check_constraint(element, **kw)
+
+
+@compiles(JSONB, "sqlite")
+def compile_jsonb_sqlite(type_: Any, compiler: Any, **kw: Any) -> str:
+    return "JSON"
+
+
+@compiles(UUID, "sqlite")
+def compile_uuid_sqlite(type_: Any, compiler: Any, **kw: Any) -> str:
+    return "CHAR(36)"
+
+
+@compiles(PostGISGeometry, "sqlite")
+def compile_postgis_sqlite(type_: Any, compiler: Any, **kw: Any) -> str:
+    return "TEXT"
+
+
 class TimestampMixin:
     """Mixin for entity auditing timestamps."""
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
+        default=lambda: datetime.now(UTC),
         nullable=False,
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
-        onupdate=lambda: datetime.now(timezone.utc),
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
         nullable=False,
     )
 

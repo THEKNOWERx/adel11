@@ -31,11 +31,12 @@ def test_schema_metadata_completeness() -> None:
         "facility_operating_hours",
         "facility_contacts",
         "facility_verification_records",
-        # Emergency (6)
+        # Emergency (7)
         "incidents",
         "incident_locations",
         "incident_assignments",
         "incident_status_history",
+        "duty_sessions",
         "responder_locations",
         "incident_notes",
         # Medical Content (5)
@@ -48,17 +49,23 @@ def test_schema_metadata_completeness() -> None:
         "consent_records",
         "privacy_requests",
         "data_retention_records",
-        # System & Audit (4)
+        # System, Audit & Notifications (6)
         "audit_logs",
         "device_sessions",
         "notifications",
+        "notification_preferences",
+        "device_push_tokens",
         "system_settings",
+        # Ingestion Pipeline & History (3)
+        "facility_import_batches",
+        "facility_staging_records",
+        "facility_change_history",
     }
 
     registered_tables = set(Base.metadata.tables.keys())
     missing_tables = expected_tables - registered_tables
     assert not missing_tables, f"Missing tables in SQLAlchemy metadata: {missing_tables}"
-    assert len(registered_tables) == 32
+    assert len(registered_tables) == len(expected_tables)
 
 
 def test_primary_keys_and_foreign_keys_defined() -> None:

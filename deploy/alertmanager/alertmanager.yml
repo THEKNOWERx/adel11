@@ -1,0 +1,46 @@
+# ==============================================================================
+# Alertmanager Configuration for MED-RESCUE Jordan
+# ==============================================================================
+global:
+  resolve_timeout: 5m
+  smtp_smarthost: 'smtp.mailgun.org:587'
+  smtp_from: 'alerts@medrescue.jo'
+  smtp_auth_username: 'postmaster@medrescue.jo'
+  smtp_auth_password: '${SMTP_ALERT_PASSWORD}'
+
+route:
+  group_by: ['alertname', 'severity', 'tier']
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 1h
+  receiver: 'ops-oncall-pagerduty'
+  routes:
+    # Critical alerts route immediately to PagerDuty / Opsgenie and SMS
+    - match:
+        severity: critical
+      receiver: 'ops-oncall-pagerduty'
+      repeat_interval: 15m
+    # Warnings route to operational Slack channel
+    - match:
+        severity: warning
+      receiver: 'ops-slack-channel'
+      repeat_interval: 4h
+
+receivers:
+  - name: 'ops-oncall-pagerduty'
+    pagerduty_configs:
+      - service_key: '${PAGERDUTY_SERVICE_KEY}'
+        severity: 'critical'
+        description: '{{ .CommonAnnotations.summary }}: {{ .CommonAnnotations.description }}'
+    slack_configs:
+      - channel: '#medrescue-incidents-critical'
+        api_url: '${SLACK_ALERT_WEBHOOK_URL}'
+        title: '[CRITICAL ALERT] {{ .CommonAnnotations.summary }}'
+        text: '{{ .CommonAnnotations.description }}'
+
+  - name: 'ops-slack-channel'
+    slack_configs:
+      - channel: '#medrescue-infrastructure-warnings'
+        api_url: '${SLACK_ALERT_WEBHOOK_URL}'
+        title: '[WARNING] {{ .CommonAnnotations.summary }}'
+        text: '{{ .CommonAnnotations.description }}'

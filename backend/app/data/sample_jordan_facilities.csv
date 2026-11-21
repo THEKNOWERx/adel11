@@ -1,0 +1,6 @@
+name_ar,name_en,facility_type,governorate,district,address_ar,address_en,latitude,longitude,phone,emergency_phone,is_24_7,has_emergency_room,has_trauma_center
+مستشفى الأمير حمزة الحكومي,Prince Hamzah Hospital,EMERGENCY_HOSPITAL,Amman,Prince Hassan,ضاحية الأمير حسن - عمّان,Prince Hassan Suburb - Amman,31.9868,35.9529,+962 6 505 4444,+962 6 505 4440,true,true,false
+مستشفى إربد التخصصي,Irbid Specialty Hospital,PRIVATE_HOSPITAL,Irbid,Al-Naseem,شارع الهاشمي - إربد,Hashemi Street - Irbid,32.5512,35.8504,+962 2 724 0000,+962 2 724 0001,true,true,false
+مركز صحي الزرقاء الشامل,Zarqa Comprehensive Health Center,COMPREHENSIVE_CENTER,Zarqa,Center,شارع الجيش - الزرقاء,Army Street - Zarqa,32.0674,36.0891,+962 5 398 2211,,false,false,false
+صيدلية العقبة الحديثة 24 ساعة,Aqaba Modern Pharmacy 24/7,PHARMACY_24_7,Aqaba,Center,شارع السعادة - العقبة,Saadah Street - Aqaba,29.5298,35.0076,+962 3 201 5555,,true,false,false
+مركز صحي السلط الأولي,Salt Primary Health Center,PRIMARY_CENTER,Balqa,Al-Midan,الميدان - السلط,Al-Midan - Salt,32.0392,35.7271,+962 5 355 1010,,false,false,false

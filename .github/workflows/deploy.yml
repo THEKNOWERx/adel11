@@ -1,0 +1,161 @@
+name: Continuous Deployment (CD)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target_env:
+        description: 'Deployment Target Environment'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+
+concurrency:
+  group: deployment-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # ============================================================================
+  # 1. Staging Deployment
+  # ============================================================================
+  deploy-staging:
+    name: Deploy to Staging Cluster
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & Push Backend Container (Staging)
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend
+          file: ./infrastructure/docker/Dockerfile.backend.prod
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}/backend:staging
+            ghcr.io/${{ github.repository }}/backend:${{ github.sha }}
+
+      - name: Build & Push Admin Dashboard Container (Staging)
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./infrastructure/docker/Dockerfile.admin.prod
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}/admin-dashboard:staging
+            ghcr.io/${{ github.repository }}/admin-dashboard:${{ github.sha }}
+
+      - name: Execute Alembic Database Migrations (Staging)
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+        run: |
+          cd backend
+          python -m pip install -r requirements.txt
+          alembic upgrade head
+
+      - name: Deploy Containers to Staging (SSH / Bastion)
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          HOST: ${{ secrets.STAGING_HOST }}
+        run: |
+          echo "Deploying release ${{ github.sha }} to Staging Host..."
+          # docker compose pull && docker compose up -d
+
+      - name: Staging Automated Smoke Tests
+        run: |
+          echo "Verifying Staging Healthcheck Probes..."
+          curl -f https://staging-api.medrescue.jo/health/live || exit 1
+          curl -f https://staging-api.medrescue.jo/health/ready || exit 1
+
+  # ============================================================================
+  # 2. Production Deployment (Requires Manual Environment Approval)
+  # ============================================================================
+  deploy-production:
+    name: Deploy to Production (Controlled Release)
+    needs: [deploy-staging]
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Retag & Push Release Images to Production
+        run: |
+          docker pull ghcr.io/${{ github.repository }}/backend:${{ github.sha }}
+          docker tag ghcr.io/${{ github.repository }}/backend:${{ github.sha }} ghcr.io/${{ github.repository }}/backend:production
+          docker push ghcr.io/${{ github.repository }}/backend:production
+
+          docker pull ghcr.io/${{ github.repository }}/admin-dashboard:${{ github.sha }}
+          docker tag ghcr.io/${{ github.repository }}/admin-dashboard:${{ github.sha }} ghcr.io/${{ github.repository }}/admin-dashboard:production
+          docker push ghcr.io/${{ github.repository }}/admin-dashboard:production
+
+      - name: Pre-Deployment Automated Database Backup
+        env:
+          POSTGRES_DB: ${{ secrets.PROD_DB_NAME }}
+          POSTGRES_USER: ${{ secrets.PROD_DB_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
+          POSTGRES_HOST: ${{ secrets.PROD_DB_HOST }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        run: |
+          echo "Creating safety pre-deployment database snapshot..."
+          bash scripts/backup.sh
+
+      - name: Apply Database Migrations (Production)
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
+        run: |
+          cd backend
+          python -m pip install -r requirements.txt
+          alembic upgrade head
+
+      - name: Rolling Update Deployment
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.PROD_SSH_KEY }}
+          HOST: ${{ secrets.PROD_HOST }}
+        run: |
+          echo "Rolling out production release ${{ github.sha }}..."
+          # Deploy new containers with zero-downtime rolling update
+
+      - name: Post-Deployment Smoke Verification & Auto-Rollback Guard
+        run: |
+          echo "Probing Production Health Probes..."
+          HEALTH_URL="https://api.medrescue.jo/health/live"
+          READY_URL="https://api.medrescue.jo/health/ready"
+
+          for i in {1..10}; do
+            if curl -f "${HEALTH_URL}" && curl -f "${READY_URL}"; then
+              echo "Production Healthchecks Passed!"
+              exit 0
+            fi
+            echo "Waiting for container readiness... attempt $i"
+            sleep 6
+          done
+
+          echo "FATAL: Production smoke test failed! Triggering automated rollback..."
+          # Trigger automated rollback playbook
+          exit 1

@@ -2,6 +2,7 @@
   "name": "@med-rescue/design-tokens",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "description": "Design tokens for MED-RESCUE applications with healthcare accessibility and RTL support",
   "main": "./src/index.ts",
   "types": "./src/index.ts",

@@ -1,0 +1,73 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "source": "Jordan Open Healthcare Geospatial Dataset",
+    "license": "Open Data License Jordan v1.0",
+    "created_at": "2026-11-20T00:00:00Z"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [35.8711, 32.0069]
+      },
+      "properties": {
+        "name_ar": "مستشفى الجامعة الأردنية",
+        "name_en": "Jordan University Hospital",
+        "facility_type": "EMERGENCY_HOSPITAL",
+        "governorate": "Amman",
+        "district": "Al-Jubeiha",
+        "address_ar": "شارع الملكة رانيا العبدالله، الجبيهة، عمّان",
+        "address_en": "Queen Rania Al Abdullah St, Al Jubeiha, Amman",
+        "phone": "+962 6 535 3444",
+        "emergency_phone": "+962 6 535 3666",
+        "is_24_7": true,
+        "has_emergency_room": true,
+        "has_trauma_center": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [35.9864, 32.4947]
+      },
+      "properties": {
+        "name_ar": "مستشفى الملك المؤسس عبدالله الجامعي",
+        "name_en": "King Abdullah University Hospital",
+        "facility_type": "EMERGENCY_HOSPITAL",
+        "governorate": "Irbid",
+        "district": "Al-Ramtha",
+        "address_ar": "طريق الرمثا السريع، إربد",
+        "address_en": "Ramtha Highway, Irbid",
+        "phone": "+962 2 720 0600",
+        "emergency_phone": "+962 2 720 0666",
+        "is_24_7": true,
+        "has_emergency_room": true,
+        "has_trauma_center": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [35.0189, 29.5611]
+      },
+      "properties": {
+        "name_ar": "مستشفى الأمير هاشم بن عبدالله العسكري",
+        "name_en": "Prince Hashem Military Hospital",
+        "facility_type": "PUBLIC_HOSPITAL",
+        "governorate": "Aqaba",
+        "district": "Northern District",
+        "address_ar": "المنطقة الشمالية، العقبة",
+        "address_en": "Northern Area, Aqaba",
+        "phone": "+962 3 209 2000",
+        "emergency_phone": "+962 3 209 2111",
+        "is_24_7": true,
+        "has_emergency_room": true,
+        "has_trauma_center": true
+      }
+    }
+  ]
+}
