@@ -2,6 +2,7 @@
   "expo": {
     "name": "MED-RESCUE Citizen",
     "slug": "med-rescue-citizen",
+    "owner": "khaledhani12s-team",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -46,7 +47,7 @@
         "origin": false
       },
       "eas": {
-        "projectId": "5c770bf4-70e2-4f3d-8505-255ca2f553d3"
+        "projectId": "5952cc37-3b8b-40b5-94de-bdd4618f5a5e"
       }
     }
   }

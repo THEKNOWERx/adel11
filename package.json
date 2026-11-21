@@ -16,6 +16,7 @@
     "dev:backend": "cd backend && python -m uvicorn app.main:app --reload --port 8000",
     "dev:admin": "npm run dev --workspace=@med-rescue/admin-dashboard",
     "dev:citizen": "npm run start --workspace=@med-rescue/citizen-mobile",
+    "dev:citizen:tunnel": "npm run start --workspace=@med-rescue/citizen-mobile -- --tunnel",
     "dev:responder": "npm run start --workspace=@med-rescue/responder-mobile",
     "build:apk": "npm run build:apk --workspace=@med-rescue/citizen-mobile",
     "start": "powershell -ExecutionPolicy Bypass -File ./start.ps1"
@@ -27,5 +28,6 @@
   "engines": {
     "node": ">=20.0.0",
     "npm": ">=10.0.0"
-  }
+  },
+  "packageManager": "npm@11.6.2"
 }

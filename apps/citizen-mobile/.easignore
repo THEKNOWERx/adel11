@@ -1,0 +1,6 @@
+# EAS Build Ignore File
+node_modules
+.expo
+.expo_temp
+dist
+web-build
