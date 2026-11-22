@@ -20,7 +20,7 @@ if ((-not (Test-Path "$root\node_modules")) -or (-not (Test-Path "$root\node_mod
 }
 
 Write-Host "==> Starting Backend API (Port 8000)..." -ForegroundColor Green
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$root\backend'; python -m uvicorn app.main:app --reload --port 8000"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$root\backend'; python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000"
 
 Write-Host "==> Starting Admin Operations Dashboard (Port 3000)..." -ForegroundColor Green
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "cd '$root'; npm run dev --workspace=@med-rescue/admin-dashboard"

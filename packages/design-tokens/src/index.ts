@@ -26,6 +26,9 @@ export const designTokens = {
   typography,
   spacing,
   layout,
+  navigation: {
+    bottomBarHeight: 64,
+  },
   touchTargets,
   radii,
   elevation,

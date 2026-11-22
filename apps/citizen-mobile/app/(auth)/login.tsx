@@ -39,10 +39,21 @@ export default function LoginScreen() {
     try {
       const result = await requestOtp(phone);
       if (result.success) {
-        router.push({
-          pathname: '/(auth)/otp-verify',
-          params: { phoneNumber: phone },
-        });
+        Alert.alert(
+          'رمز التحقق السري (OTP)',
+          result.message,
+          [
+            {
+              text: 'متابعة',
+              onPress: () => {
+                router.push({
+                  pathname: '/(auth)/otp-verify',
+                  params: { phoneNumber: phone },
+                });
+              },
+            },
+          ]
+        );
       } else {
         setPhoneError(result.message);
       }

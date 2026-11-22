@@ -1,7 +1,7 @@
 import { MedRescueApiClient } from '@med-rescue/api-client';
 import { secureStorage } from '../auth/secureStorage';
 
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://127.0.0.1:8000';
+const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://192.168.1.31:8000';
 
 export const apiClient = new MedRescueApiClient({
   baseUrl: BASE_URL,
