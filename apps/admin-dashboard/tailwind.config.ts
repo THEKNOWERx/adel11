@@ -9,7 +9,19 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        emergency: '#D32F2F',
+        console: {
+          bg: '#080D1A',
+          card: '#0E1726',
+          border: '#1E293B',
+          red: '#FF2A55',
+          glow: 'rgba(255, 42, 85, 0.35)',
+          cyan: '#00E5FF',
+          emerald: '#10B981',
+          amber: '#F59E0B',
+          foreground: '#F8FAFC',
+          muted: '#94A3B8',
+        },
+        emergency: '#FF2A55',
         medical: {
           DEFAULT: '#006699',
           dark: '#003B64',

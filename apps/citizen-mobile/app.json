@@ -1,18 +1,18 @@
 {
   "expo": {
-    "name": "MED-RESCUE Citizen",
+    "name": "FIRST RESPONSE 911",
     "slug": "med-rescue-citizen",
     "owner": "khaledhani12s-team",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "medrescue",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "newArchEnabled": false,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0A2540"
+      "backgroundColor": "#080D1A"
     },
     "ios": {
       "supportsTablet": false,
@@ -26,7 +26,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#0A2540"
+        "backgroundColor": "#080D1A"
       },
       "package": "jo.medrescue.citizen",
       "versionCode": 1,

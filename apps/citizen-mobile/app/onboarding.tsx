@@ -50,7 +50,7 @@ export default function OnboardingScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#F8FAFC" />
+      <StatusBar barStyle="light-content" backgroundColor="#080D1A" />
 
       {/* Header with Language switch & Skip */}
       <View style={[styles.header, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
@@ -118,7 +118,7 @@ export default function OnboardingScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#080D1A',
     justifyContent: 'space-between',
     padding: 24,
   },
@@ -131,16 +131,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: '#0E1726',
+    borderWidth: 1,
+    borderColor: '#1E293B',
   },
   langText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#0A2540',
+    color: '#00E5FF',
   },
   skipText: {
     fontSize: 14,
-    color: '#64748B',
+    color: '#94A3B8',
     fontWeight: '600',
   },
   slideContainer: {
@@ -151,7 +153,9 @@ const styles = StyleSheet.create({
     width: 110,
     height: 110,
     borderRadius: 55,
-    backgroundColor: '#E0F2FE',
+    backgroundColor: '#0E1726',
+    borderWidth: 1,
+    borderColor: '#1E293B',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 32,
@@ -160,16 +164,16 @@ const styles = StyleSheet.create({
     fontSize: 52,
   },
   title: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '800',
-    color: '#0A2540',
+    color: '#FFFFFF',
     marginBottom: 16,
-    lineHeight: 32,
+    lineHeight: 30,
   },
   description: {
-    fontSize: 15,
-    color: '#475569',
-    lineHeight: 24,
+    fontSize: 14,
+    color: '#94A3B8',
+    lineHeight: 22,
     marginBottom: 32,
   },
   dotsRow: {
@@ -180,11 +184,11 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: '#1E293B',
   },
   activeDot: {
     width: 24,
-    backgroundColor: '#0A2540',
+    backgroundColor: '#FF2A55',
   },
   bottomSection: {
     gap: 16,
@@ -192,11 +196,13 @@ const styles = StyleSheet.create({
   emergencyBanner: {
     paddingVertical: 12,
     alignItems: 'center',
-    backgroundColor: '#FEE2E2',
+    backgroundColor: 'rgba(255, 42, 85, 0.15)',
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 42, 85, 0.4)',
   },
   emergencyBannerText: {
-    color: '#D32F2F',
+    color: '#FF2A55',
     fontWeight: '700',
     fontSize: 13,
   },

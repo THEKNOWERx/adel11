@@ -152,7 +152,7 @@ export default function LoginScreen() {
             onPress={() => router.replace('/(tabs)')}
           >
             <Text style={styles.guestButtonText}>
-              {t('متابعة كزائر بدون تسجيل الدخول', 'Continue as Guest without login')}
+              🚪 {t('الدخول الفوري كزائر (بدون تسجيل دخول)', 'Instant Guest Access (No Login Required)')}
             </Text>
           </TouchableOpacity>
         </View>
@@ -174,7 +174,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#080D1A',
   },
   keyboardView: {
     flex: 1,
@@ -182,26 +182,26 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   formCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    backgroundColor: '#0E1726',
+    borderRadius: 20,
     padding: 20,
-    shadowColor: '#0A2540',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 4,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#1E293B',
   },
   welcomeTitle: {
     fontSize: 22,
     fontWeight: '800',
-    color: '#0A2540',
+    color: '#FFFFFF',
     marginBottom: 8,
   },
   welcomeSubtext: {
-    fontSize: 14,
-    color: '#64748B',
+    fontSize: 13,
+    color: '#94A3B8',
     lineHeight: 20,
     marginBottom: 24,
   },
@@ -209,9 +209,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   inputLabel: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '600',
-    color: '#334155',
+    color: '#CBD5E1',
     marginBottom: 8,
   },
   phoneRow: {
@@ -221,12 +221,12 @@ const styles = StyleSheet.create({
   prefixBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#080D1A',
     paddingHorizontal: 12,
     height: 56,
     borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: '#1E293B',
     gap: 6,
   },
   flagIcon: {
@@ -235,19 +235,19 @@ const styles = StyleSheet.create({
   prefixText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#0A2540',
+    color: '#00E5FF',
   },
   phoneInput: {
     flex: 1,
     height: 56,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#080D1A',
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: '#1E293B',
     borderRadius: 12,
     paddingHorizontal: 16,
     fontSize: 17,
     fontWeight: '600',
-    color: '#0F172A',
+    color: '#FFFFFF',
   },
   inputErrorBorder: {
     borderColor: '#DC2626',
@@ -275,29 +275,33 @@ const styles = StyleSheet.create({
   registerLink: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#0D9488',
+    color: '#00E5FF',
   },
   guestButton: {
-    paddingVertical: 12,
+    paddingVertical: 14,
     alignItems: 'center',
+    backgroundColor: '#080D1A',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#00E5FF',
+    marginTop: 6,
   },
   guestButtonText: {
     fontSize: 14,
-    color: '#0A2540',
-    fontWeight: '600',
-    textDecorationLine: 'underline',
+    color: '#00E5FF',
+    fontWeight: '700',
   },
   civilDefenseBar: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: 'rgba(255, 42, 85, 0.15)',
     padding: 14,
-    borderRadius: 12,
+    borderRadius: 14,
     alignItems: 'center',
     marginTop: 16,
     borderWidth: 1,
-    borderColor: '#EF4444',
+    borderColor: 'rgba(255, 42, 85, 0.4)',
   },
   civilDefenseText: {
-    color: '#D32F2F',
+    color: '#FF2A55',
     fontWeight: '700',
     fontSize: 13,
   },

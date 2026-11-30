@@ -1,14 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Readex+Pro:wght@300;400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --primary-navy: #0A2540;
-  --rescue-blue: #006699;
-  --emergency-red: #D32F2F;
+  --primary-navy: #080D1A;
+  --rescue-blue: #00E5FF;
+  --emergency-red: #FF2A55;
+  --font-readex: 'Readex Pro', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 }
 
 body {
   margin: 0;
   padding: 0;
+  background-color: #080D1A;
+  color: #F8FAFC;
+  font-family: 'Readex Pro', sans-serif;
+}
+
+/* Pulsing radar & SOS animation */
+@keyframes pulse-ring {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  50% { transform: scale(1.15); opacity: 0.4; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+/* Glassmorphism utility */
+.glass-panel {
+  background: rgba(14, 23, 38, 0.85);
+  backdrop-filter: blur(16px);
+  border: 1px solid #1E293B;
 }

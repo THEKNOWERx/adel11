@@ -16,27 +16,27 @@ export default function SplashScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#0A2540" />
+      <StatusBar barStyle="light-content" backgroundColor="#080D1A" />
 
       <View style={styles.centerContent}>
         {/* Emblem Graphic */}
         <View style={styles.emblemContainer}>
           <View style={styles.outerRing}>
-            <Text style={styles.emblemSymbol}>✚</Text>
+            <Text style={styles.emblemSymbol}>🚨</Text>
           </View>
         </View>
 
-        <Text style={styles.brandTitle}>MED-RESCUE</Text>
+        <Text style={styles.brandTitle}>FIRST RESPONSE 911</Text>
         <Text style={styles.brandSubtitle}>
-          {t('المنصة الوطنية للإسعاف والطوارئ - الأردن', 'Jordan National Emergency & Medical Platform')}
+          {t('المنصة الوطنية الأردنية للطوارئ والإسعاف', 'Jordan National Emergency Platform')}
         </Text>
 
         <Text style={styles.tagline}>
-          {t('رعاية طبية موثوقة في الوقت والمكان المناسب', 'Trusted Medical Care When & Where It Matters')}
+          {t('استجابة فورية ذكية لإنقاذ الأرواح في كافة محافظات المملكة', 'Smart rapid emergency response across all Jordanian governorates')}
         </Text>
       </View>
 
-      {/* Emergency Call Shortcut: Always accessible without waiting or registering */}
+      {/* Emergency Call Shortcut */}
       <View style={styles.emergencyFooter}>
         <TouchableOpacity
           style={styles.direct911Button}
@@ -56,7 +56,7 @@ export default function SplashScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0A2540',
+    backgroundColor: '#080D1A',
     justifyContent: 'space-between',
     padding: 24,
   },
@@ -72,27 +72,25 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     borderRadius: 50,
-    backgroundColor: 'rgba(13, 148, 136, 0.15)',
+    backgroundColor: 'rgba(255, 42, 85, 0.15)',
     borderWidth: 2,
-    borderColor: '#0D9488',
+    borderColor: '#FF2A55',
     justifyContent: 'center',
     alignItems: 'center',
   },
   emblemSymbol: {
     fontSize: 48,
-    color: '#0D9488',
-    fontWeight: 'bold',
   },
   brandTitle: {
-    fontSize: 34,
-    fontWeight: '800',
+    fontSize: 28,
+    fontWeight: '900',
     color: '#FFFFFF',
     letterSpacing: 1.5,
     marginBottom: 8,
   },
   brandSubtitle: {
-    fontSize: 16,
-    color: '#CBD5E1',
+    fontSize: 15,
+    color: '#00E5FF',
     fontWeight: '600',
     textAlign: 'center',
     marginBottom: 12,
@@ -108,16 +106,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   direct911Button: {
-    backgroundColor: '#D32F2F',
+    backgroundColor: '#FF2A55',
     paddingVertical: 14,
     paddingHorizontal: 20,
-    borderRadius: 12,
+    borderRadius: 14,
     width: '100%',
     alignItems: 'center',
+    shadowColor: '#FF2A55',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 6,
   },
   direct911Text: {
     color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: 14,
+    fontWeight: '800',
   },
 });

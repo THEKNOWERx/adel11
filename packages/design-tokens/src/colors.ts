@@ -17,12 +17,27 @@ export const colors = {
 
   // Emergency Alert Red: Strictly reserved for life-safety, urgent SOS, and critical triage (ESI-1 / ESI-2)
   emergency: {
-    base: '#D32F2F',       // Primary alert red
+    base: '#FF2A55',       // High-visibility SOS neon red (First Response 911 spec)
     dark: '#9A0007',       // Pressed / deep contrast state
     light: '#FF6659',      // Subtle glow / outline
     surface: '#FEE2E2',    // Light alert background tint
     border: '#EF4444',     // High-visibility border
+    glow: 'rgba(255, 42, 85, 0.35)', // Concentric neon pulsating glow
     contrastText: '#FFFFFF',
+  },
+
+  // First Response 911 Console Dark Theme Tokens
+  console: {
+    background: '#080D1A',
+    card: '#0E1726',
+    cardBorder: '#1E293B',
+    primary: '#FF2A55',
+    primaryGlow: 'rgba(255, 42, 85, 0.35)',
+    cyan: '#00E5FF',
+    emerald: '#10B981',
+    amber: '#F59E0B',
+    text: '#F8FAFC',
+    textMuted: '#94A3B8',
   },
 
   // Action & Positive: Medical Teal / Green (Affirmative actions, verified status, active duty)
