@@ -315,3 +315,103 @@ export interface ResponderLocationTelemetry {
   isOnDuty: boolean;
   activeIncidentId?: string | null;
 }
+
+// ============================================================================
+// On-Demand Medical Transport (ride-hailing model)
+// Wire format mirrors the FastAPI schemas in backend/app/schemas/rides.py (snake_case).
+// ============================================================================
+
+export type MedicalServiceType = 'EMERGENCY_AMBULANCE' | 'PATIENT_TRANSPORT';
+
+export type RidePhase =
+  | 'SEARCHING'
+  | 'MATCHED'
+  | 'ARRIVING'
+  | 'ARRIVED'
+  | 'ON_TRIP'
+  | 'COMPLETED'
+  | 'CANCELLED'
+  | 'REJECTED';
+
+export type TransportVehicleType = 'ALS_AMBULANCE' | 'BLS_AMBULANCE' | 'PATIENT_TRANSPORT_VAN';
+
+export interface RideGeoPoint {
+  latitude: number;
+  longitude: number;
+  label?: string | null;
+}
+
+export interface RideFareEstimateRequest {
+  service_type: MedicalServiceType;
+  pickup: RideGeoPoint;
+  dropoff?: RideGeoPoint | null;
+}
+
+export interface RideFareEstimate {
+  service_type: MedicalServiceType;
+  currency: 'JOD';
+  trip_distance_km: number;
+  estimated_fare_jod: number;
+  fare_breakdown: Record<string, number>;
+  available_units: number;
+  nearest_unit_eta_minutes: number | null;
+  payment_method: 'CASH';
+  disclaimer_ar: string;
+  disclaimer_en: string;
+}
+
+export interface CreateRideRequestPayload extends RideFareEstimateRequest {
+  category?: string;
+  notes?: string | null;
+  governorate?: string;
+  scheduled_for?: string | null;
+  idempotency_key?: string | null;
+}
+
+export interface RideAssignedUnit {
+  responder_profile_id: string;
+  display_name: string;
+  profession: string;
+  vehicle_type: TransportVehicleType | null;
+  vehicle_plate: string | null;
+  organization_name_ar: string | null;
+  organization_name_en: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  location_updated_at: string | null;
+}
+
+export interface RideTracking {
+  incident_id: string;
+  status: IncidentOperationalStatus;
+  phase: RidePhase;
+  service_type: MedicalServiceType;
+  pickup: RideGeoPoint;
+  dropoff: RideGeoPoint | null;
+  scheduled_for: string | null;
+  trip_distance_km: number | null;
+  estimated_fare_jod: number | null;
+  final_fare_jod: number | null;
+  payment_method: 'CASH';
+  eta_minutes: number | null;
+  unit: RideAssignedUnit | null;
+  citizen_rating: number | null;
+  created_at: string;
+  version: number;
+  is_simulated: boolean;
+}
+
+export interface RideDispatchOffer {
+  offer_id: string;
+  incident_id: string;
+  service_type: MedicalServiceType;
+  category: string;
+  pickup: RideGeoPoint;
+  dropoff: RideGeoPoint | null;
+  distance_to_pickup_km: number;
+  trip_distance_km: number | null;
+  estimated_fare_jod: number | null;
+  offered_at: string;
+  expires_at: string;
+  notes: string | null;
+}

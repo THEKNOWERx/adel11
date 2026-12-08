@@ -20,6 +20,7 @@ import {
 import { useResponderAuth } from '../../src/auth/ResponderAuthContext';
 import { SAMPLE_ASSIGNED_INCIDENTS } from '../../src/data/responderDispatches';
 import { DutyLocationService } from '../../src/services/dutyLocationService';
+import { IncomingRideOffer } from '../../src/components/IncomingRideOffer';
 
 export default function ResponderDashboardScreen() {
   const router = useRouter();
@@ -72,6 +73,9 @@ export default function ResponderDashboardScreen() {
         contentContainerStyle={[styles.scrollContent, { direction: isRTL ? 'rtl' : 'ltr' }]}
         showsVerticalScrollIndicator={false}
       >
+        {/* Incoming on-demand transport offer (30s countdown) */}
+        <IncomingRideOffer isOnDuty={isOnDuty} />
+
         {/* 3. Controlled Simulation Warning Barrier */}
         <View style={styles.simulatedBanner}>
           <Text style={styles.simulatedText}>

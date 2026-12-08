@@ -24,3 +24,4 @@ export * from './components/EmptyState';
 export * from './components/ConfirmationDialog';
 export * from './components/PermissionDialog';
 export * from './components/NetworkStatusIndicator';
+export * from './components/TripMap';

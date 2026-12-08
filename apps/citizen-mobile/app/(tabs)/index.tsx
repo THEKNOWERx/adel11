@@ -301,6 +301,35 @@ export default function HomeScreen() {
             {/* IF NO INCIDENT IS ACTIVE: 4 FAST 1-TAP EMERGENCY DISPATCH BUTTONS */}
             {!activeIncident ? (
               <View style={{ gap: 10 }}>
+                {/* ON-DEMAND MEDICAL TRANSPORT (ride-hailing style) */}
+                <TouchableOpacity
+                  style={[styles.emergencyBtnCard, { borderColor: '#14B8A6', borderWidth: 2 }]}
+                  onPress={() => router.push('/ride/request')}
+                  activeOpacity={0.85}
+                  accessibilityRole="button"
+                  accessibilityLabel="اطلب إسعاف أو نقل مريض"
+                >
+                  <View
+                    style={[
+                      styles.btnIconCircle,
+                      { backgroundColor: 'rgba(20, 184, 166, 0.15)', borderColor: '#14B8A6' },
+                    ]}
+                  >
+                    <Text style={{ fontSize: 28 }}>🚑</Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.btnCardTitle, { color: '#14B8A6' }]}>
+                      اطلب إسعاف / نقل مريض
+                    </Text>
+                    <Text style={styles.btnCardSub}>
+                      أقرب سيارة إسعاف متاحة، تتبع مباشر، سعر تقديري والدفع نقداً
+                    </Text>
+                  </View>
+                  <View style={[styles.actionPill, { backgroundColor: '#14B8A6' }]}>
+                    <Text style={[styles.actionPillText, { color: '#080D1A' }]}>اطلب الآن ←</Text>
+                  </View>
+                </TouchableOpacity>
+
                 <Text style={styles.sectionTitle}>🚨 اطلب النجدة الطارئة فوراً بنقرة واحدة:</Text>
                 <Text style={styles.sectionSubtitle}>
                   يتم إرسال إحداثيات موقعك الجغرافي مباشرة وتنبيه غرف العمليات والمستجيبين القريبين:

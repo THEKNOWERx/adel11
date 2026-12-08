@@ -603,6 +603,9 @@ class IncidentService:
 
         if to_status == IncidentStatus.COMPLETED:
             incident.resolved_at = datetime.now(UTC)
+            # On-demand transport: the estimated cash fare becomes the final fare
+            if incident.estimated_fare_jod is not None and incident.final_fare_jod is None:
+                incident.final_fare_jod = incident.estimated_fare_jod
 
         history = IncidentStatusHistory(
             incident_id=incident.id,

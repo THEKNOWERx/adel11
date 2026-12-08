@@ -129,6 +129,8 @@ class ResponderProfile(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     license_number: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     is_on_duty: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
     operating_radius_meters: Mapped[int] = mapped_column(Integer, default=5000, nullable=False)
+    vehicle_type: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    vehicle_plate: Mapped[str | None] = mapped_column(String(20), nullable=True)
     verification_status: Mapped[str] = mapped_column(
         String(20), default="PENDING", nullable=False, index=True
     )
@@ -154,6 +156,10 @@ class ResponderProfile(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         CheckConstraint(
             "operating_radius_meters >= 500 AND operating_radius_meters <= 25000",
             name="check_responder_radius_range",
+        ),
+        CheckConstraint(
+            "vehicle_type IS NULL OR vehicle_type IN ('ALS_AMBULANCE', 'BLS_AMBULANCE', 'PATIENT_TRANSPORT_VAN')",
+            name="check_responder_vehicle_type",
         ),
     )
 
@@ -212,7 +218,7 @@ class Organization(Base, UUIDPrimaryKeyMixin, TimestampMixin):
 
     __table_args__ = (
         CheckConstraint(
-            "org_type IN ('MINISTRY_OF_HEALTH', 'ROYAL_MEDICAL_SERVICES', 'PRIVATE_HOSPITAL', 'PHARMACY_CHAIN', 'RED_CRESCENT', 'DISPATCH_CENTER')",
+            "org_type IN ('MINISTRY_OF_HEALTH', 'ROYAL_MEDICAL_SERVICES', 'PRIVATE_HOSPITAL', 'PHARMACY_CHAIN', 'RED_CRESCENT', 'DISPATCH_CENTER', 'PRIVATE_AMBULANCE_COMPANY')",
             name="check_organization_type",
         ),
     )

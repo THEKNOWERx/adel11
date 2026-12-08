@@ -90,6 +90,21 @@ class Incident(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     is_simulated: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False, index=True)
 
+    # On-demand medical transport (ride-hailing style) fields
+    service_type: Mapped[str] = mapped_column(
+        String(30), default="EMERGENCY_AMBULANCE", nullable=False, index=True
+    )
+    dropoff_latitude: Mapped[float | None] = mapped_column(Numeric(10, 7), nullable=True)
+    dropoff_longitude: Mapped[float | None] = mapped_column(Numeric(10, 7), nullable=True)
+    dropoff_label: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    scheduled_for: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    trip_distance_km: Mapped[float | None] = mapped_column(Numeric(7, 2), nullable=True)
+    estimated_fare_jod: Mapped[float | None] = mapped_column(Numeric(8, 2), nullable=True)
+    final_fare_jod: Mapped[float | None] = mapped_column(Numeric(8, 2), nullable=True)
+    payment_method: Mapped[str] = mapped_column(String(20), default="CASH", nullable=False)
+    citizen_rating: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    citizen_rating_comment: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
     # Relationships
     location: Mapped["IncidentLocation | None"] = relationship(
         back_populates="incident", uselist=False, cascade="all, delete-orphan"
@@ -130,6 +145,15 @@ class Incident(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         CheckConstraint(
             "governorate IN ('Amman', 'Zarqa', 'Irbid', 'Aqaba', 'Mafraq', 'Jerash', 'Ajloun', 'Balqa', 'Madaba', 'Karak', 'Tafilah', 'Maan')",
             name="check_incident_governorate",
+        ),
+        CheckConstraint(
+            "service_type IN ('EMERGENCY_AMBULANCE', 'PATIENT_TRANSPORT')",
+            name="check_incident_service_type",
+        ),
+        CheckConstraint("payment_method IN ('CASH')", name="check_incident_payment_method"),
+        CheckConstraint(
+            "citizen_rating IS NULL OR (citizen_rating >= 1 AND citizen_rating <= 5)",
+            name="check_incident_citizen_rating",
         ),
     )
 

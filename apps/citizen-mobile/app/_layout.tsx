@@ -39,6 +39,11 @@ export default function RootLayout() {
             <Stack.Screen name="emergency-info" options={{ headerShown: false }} />
             <Stack.Screen name="notifications" options={{ headerShown: false }} />
             <Stack.Screen name="privacy-settings" options={{ headerShown: false }} />
+            <Stack.Screen name="ride/request" options={{ headerShown: false }} />
+            <Stack.Screen
+              name="ride/[id]"
+              options={{ headerShown: false, gestureEnabled: false }}
+            />
           </Stack>
         </AuthProvider>
       </ThemeProvider>
