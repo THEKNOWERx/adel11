@@ -1,4 +1,5 @@
 # MED-RESCUE Jordan: UAT Test Scenarios & Scripts
+
 **Structured Field Test Scenarios Across All Five Stakeholder Personas**
 
 > **Environment**: Staging Pilot Cluster (`is_simulated = True`)  
@@ -26,6 +27,7 @@ journey
 ```
 
 ### Scenario CIT-01: Rapid Emergency 911 Direct Calling (الاتصال المباشر برقم الطوارئ 911)
+
 - **Target Persona**: Elderly citizen or stressed bystander encountering an unconscious individual in Amman.
 - **Context**: High stress, zero patience for navigation or account creation.
 - **Pre-conditions**: Citizen has installed MED-RESCUE, opened app for the first time, not logged in.
@@ -43,6 +45,7 @@ journey
 ---
 
 ### Scenario CIT-02: Submitting an In-App Incident with Live GPS Accuracy (إرسال بلاغ طوارئ مع تحديد الموقع بدقة)
+
 - **Target Persona**: Citizen witnessing a severe road traffic incident near University of Jordan (Queen Rania Street).
 - **Context**: Urgent, but user wants to provide exact location to aid response coordinates.
 - **Pre-conditions**: Device GPS enabled, user granted location permission.
@@ -61,6 +64,7 @@ journey
 ---
 
 ### Scenario CIT-03: Finding Nearest 24/7 Hospital with Emergency Room (البحث عن أقرب مستشفى طوارئ)
+
 - **Target Persona**: Mother seeking nearest emergency department with pediatric and burn capability in Irbid.
 - **Context**: Urgent medical need, needs immediate driving directions and contact phone.
 - **Pre-conditions**: User located in Irbid; network connectivity active.
@@ -79,6 +83,7 @@ journey
 ---
 
 ### Scenario CIT-04: Offline CPR & Choking Guidance in Arabic/English (الإسعافات الأولية بدون إنترنت)
+
 - **Target Persona**: University student at home assisting a choking family member while mobile data is disconnected.
 - **Context**: High adrenaline, smartphone in airplane mode (zero internet).
 - **Pre-conditions**: Application cached on phone; airplane mode enabled.
@@ -97,6 +102,7 @@ journey
 ---
 
 ### Scenario CIT-05: Incident Cancellation Workflow (إلغاء البلاغ عند زوال الخطر)
+
 - **Target Persona**: Citizen who submitted a simulated incident by accident or situation resolved before dispatch.
 - **Context**: Needs to cancel safely without causing administrative confusion.
 - **Pre-conditions**: Incident in `SUBMITTED` or `PENDING_REVIEW` state.
@@ -137,6 +143,7 @@ sequenceDiagram
 ```
 
 ### Scenario RESP-01: Verification & Duty Shift Activation with Consent (تسجيل الدخول وبدء الوردية الميدانية)
+
 - **Target Persona**: Certified paramedic affiliated with Jordan Red Crescent Amman Branch.
 - **Context**: Starting a scheduled 8-hour field response shift.
 - **Pre-conditions**: Paramedic account verified; Syndicate license `JMA-XXXXXX` active.
@@ -155,6 +162,7 @@ sequenceDiagram
 ---
 
 ### Scenario RESP-02: Incident Dispatch Notification & Acceptance (استلام إشعار التعيين وقبول المهمة)
+
 - **Target Persona**: Paramedic on duty in ambulance vehicle stationed near 7th Circle Amman.
 - **Context**: High-urgency alert arrives while vehicle is moving.
 - **Pre-conditions**: Responder is `ON_DUTY`; incident assigned by central dispatch.
@@ -171,6 +179,7 @@ sequenceDiagram
 ---
 
 ### Scenario RESP-03: Real-Time Lifecycle Progression (تحديثات مراحل الاستجابة الميدانية)
+
 - **Target Persona**: Responder navigating and treating patient on scene.
 - **Context**: Field paramedic must update dispatch with one hand while managing clinical equipment.
 - **Pre-conditions**: Incident in `ACCEPTED` state.
@@ -187,6 +196,7 @@ sequenceDiagram
 ---
 
 ### Scenario RESP-04: Intermittent Cellular Network Outage on Desert Highway (التعامل مع انقطاع الإنترنت)
+
 - **Target Persona**: Responder transporting a patient on the Amman-Aqaba Desert Highway through cellular dead zones.
 - **Context**: Cellular network drops for 8 minutes during transit.
 - **Pre-conditions**: Responder actively `EN_ROUTE`; device network toggled off.
@@ -203,6 +213,7 @@ sequenceDiagram
 ---
 
 ### Scenario RESP-05: Off-Duty Telemetry Termination Verification (إنهاء الوردية ووقف التتبع فوراً)
+
 - **Target Persona**: Responder concluding work shift at 16:00.
 - **Context**: Strict privacy mandate under Jordan PDPL: zero off-duty tracking permitted.
 - **Pre-conditions**: All assigned incidents are in terminal state (`COMPLETED`).
@@ -230,6 +241,7 @@ graph TD
 ```
 
 ### Scenario DISP-01: Incident Intake, Review & ESI Triage (استلام البلاغ وفرز درجة الخطورة)
+
 - **Target Persona**: Emergency Operations Dispatcher in Central Amman Command Center.
 - **Context**: Monitoring incoming queue of citizen in-app reports and telephone dispatches.
 - **Pre-conditions**: Dispatcher authenticated in Operations Dashboard.
@@ -248,6 +260,7 @@ graph TD
 ---
 
 ### Scenario DISP-02: Responder Proximity Matching & Assignment (مطابقة المسعف الأقرب وتكليف الوحدة)
+
 - **Target Persona**: Dispatcher matching nearest ambulance unit to approved incident.
 - **Context**: Urgency to minimize response latency in Amman traffic.
 - **Pre-conditions**: Incident in `APPROVED` status; at least two responder units active on map.
@@ -264,6 +277,7 @@ graph TD
 ---
 
 ### Scenario DISP-03: Live GIS Map Telemetry & Stale Detection (مراقبة الخريطة الحية واكتشاف الإشارات المتعطلة)
+
 - **Target Persona**: Dispatcher monitoring field units across Greater Amman.
 - **Context**: Needs reliable situational awareness; must never mistake frozen GPS for live location.
 - **Pre-conditions**: Multiple responders broadcasting coordinates; one responder offline $> 5\text{ minutes}$.
@@ -282,6 +296,7 @@ graph TD
 ---
 
 ### Scenario DISP-04: Multi-Tenant Organization Data Isolation (عزل البيانات بين المنظمات المختلفة)
+
 - **Target Persona**: Regional Supervisor for Jordan Red Crescent (Irbid Branch).
 - **Context**: Multi-tenant security check; must NOT see other hospitals' private records.
 - **Pre-conditions**: Supervisor logged in with `org_admin` role for Jordan Red Crescent.
@@ -296,6 +311,7 @@ graph TD
 ---
 
 ### Scenario DISP-05: Exporting Authorized Daily Operational Report (تصدير التقارير التشغيلية المعتمدة)
+
 - **Target Persona**: Operations Director compiling daily emergency volume.
 - **Context**: Generating statistical report for Ministry of Health liaison without leaking citizen PII.
 - **Pre-conditions**: Authorized with `reports:export` permission.
@@ -322,6 +338,7 @@ graph LR
 ```
 
 ### Scenario HOSP-01: Updating Emergency Room Capacity & Divert Status (تحديث حالة استيعاب قسم الطوارئ)
+
 - **Target Persona**: Emergency Department Operations Manager at Jordan University Hospital.
 - **Context**: Mass trauma intake in Amman; ED reaching capacity; needs to signal high demand.
 - **Pre-conditions**: Facility Administrator authenticated for assigned hospital.
@@ -338,6 +355,7 @@ graph LR
 ---
 
 ### Scenario HOSP-02: Updating 24/7 Specialty Medical Services (تحديث الخدمات التخصصية المتاحة)
+
 - **Target Persona**: Hospital Medical Director updating specialized department availability.
 - **Context**: Cardiac catheterization lab (قسطرة قلبية) open 24/7; Burn unit temporarily closed for maintenance.
 - **Pre-conditions**: Hospital profile in registry.
@@ -353,6 +371,7 @@ graph LR
 ---
 
 ### Scenario HOSP-03: Inbound Ambulance Handover Verification (استقبال الحالة والتأكيد من الإسعاف)
+
 - **Target Persona**: ED Triage Nurse receiving inbound patient from Jordan Red Crescent ambulance.
 - **Context**: Ambulance arriving with acute stroke patient.
 - **Pre-conditions**: Incident in `IN_PROGRESS` state with destination facility set.
@@ -367,6 +386,7 @@ graph LR
 ---
 
 ### Scenario HOSP-04: Submitting Facility Registry Corrections (تقديم تصحيح بيانات المنشأة)
+
 - **Target Persona**: Clinic administrator submitting updated emergency landline and GPS entrance coordinates.
 - **Context**: Hospital opened a new dedicated emergency room entrance on Queen Rania Street.
 - **Pre-conditions**: Administrator logged in.
@@ -393,6 +413,7 @@ graph LR
 ```
 
 ### Scenario MED-01: Reviewing Evidence-Based CPR Protocol (مراجعة بروتوكول الإنعاش القلبي الرئوي)
+
 - **Target Persona**: Emergency Medicine Consultant / Jordan Resuscitation Council Reviewer.
 - **Context**: Reviewing updated bystander CPR guide against 2020-2025 ILCOR/AHA resuscitation guidelines.
 - **Pre-conditions**: Reviewer logged in with `medical_supervisor` role.
@@ -412,6 +433,7 @@ graph LR
 ---
 
 ### Scenario MED-02: Jordanian Arabic Terminology Verification (التحقق من المواءمة اللغوية والمصطلحات الدارجة)
+
 - **Target Persona**: Jordanian physician checking medical terminology for public clarity.
 - **Context**: Medical instructions must be instantly understood by citizens across Amman, rural governorates, and refugee communities.
 - **Pre-conditions**: Draft guide open in editor.
@@ -428,6 +450,7 @@ graph LR
 ---
 
 ### Scenario MED-03: Clinical Approval & Digital Sign-off (الاعتماد الطبي الرسمي للبروتوكول)
+
 - **Target Persona**: Medical Reviewer approving first-aid guide for public app publication.
 - **Context**: Formal clinical sign-off required before content is pushed to citizen mobile devices.
 - **Pre-conditions**: Clinical review complete.
@@ -444,6 +467,7 @@ graph LR
 ---
 
 ### Scenario MED-04: Detecting Stale Clinical Content (اكتشاف ومراجعة المحتوى الطبي المنتهي)
+
 - **Target Persona**: Clinical Governance Officer auditing guidelines older than 180 days.
 - **Context**: Ensuring no outdated emergency advice remains live on citizen mobile devices.
 - **Pre-conditions**: At least one medical guide published $> 180\text{ days}$ ago.

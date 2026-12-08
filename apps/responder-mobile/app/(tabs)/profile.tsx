@@ -7,14 +7,12 @@ import {
   SafeAreaView,
   StatusBar,
   TouchableOpacity,
-  Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   useTheme,
   AppHeader,
   StatusBadge,
-  PrimaryButton,
   SecondaryButton,
   ConfirmationDialog,
 } from '@med-rescue/ui-components';
@@ -22,7 +20,7 @@ import { useResponderAuth } from '../../src/auth/ResponderAuthContext';
 
 export default function ResponderProfileScreen() {
   const router = useRouter();
-  const { tokens, t, isRTL, toggleLocale } = useTheme();
+  const { t, isRTL, toggleLocale } = useTheme();
   const { profile, logout } = useResponderAuth();
 
   const [showLogoutModal, setShowLogoutModal] = useState(false);
@@ -50,10 +48,7 @@ export default function ResponderProfileScreen() {
       />
 
       <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          { direction: isRTL ? 'rtl' : 'ltr' },
-        ]}
+        contentContainerStyle={[styles.scrollContent, { direction: isRTL ? 'rtl' : 'ltr' }]}
       >
         {/* Profile Identity Card */}
         <View style={styles.card}>
@@ -66,14 +61,17 @@ export default function ResponderProfileScreen() {
                 {profile ? `${profile.firstName} ${profile.lastName}` : 'مسعف ميداني معتمد'}
               </Text>
               <Text style={styles.professionText}>
-                {profile?.profession === 'PARAMEDIC' ? 'مسعف طوارئ متقدم (Paramedic)' : 'كوادر طبية معتمدة'}
+                {profile?.profession === 'PARAMEDIC'
+                  ? 'مسعف طوارئ متقدم (Paramedic)'
+                  : 'كوادر طبية معتمدة'}
               </Text>
             </View>
             <StatusBadge
-              status={profile?.verificationStatus || 'VERIFIED'}
+              value={profile?.verificationStatus || 'VERIFIED'}
               labelAr={profile?.verificationStatus === 'VERIFIED' ? 'معتمد' : 'معلق'}
               labelEn={profile?.verificationStatus === 'VERIFIED' ? 'Verified' : 'Suspended'}
-              variant={profile?.verificationStatus === 'VERIFIED' ? 'success' : 'danger'}
+              type="custom"
+              customColor={profile?.verificationStatus === 'VERIFIED' ? '#0F766E' : '#B71C1C'}
             />
           </View>
 
@@ -99,15 +97,25 @@ export default function ResponderProfileScreen() {
 
         {/* Credentials & Certifications */}
         <View style={styles.card}>
-          <Text style={styles.sectionHeader}>{t('الشهادات الطارئة والتراخيص السارية', 'Active Clinical Certifications')}</Text>
+          <Text style={styles.sectionHeader}>
+            {t('الشهادات الطارئة والتراخيص السارية', 'Active Clinical Certifications')}
+          </Text>
 
           <View style={styles.credItem}>
             <View style={{ flex: 1 }}>
               <Text style={styles.credTitle}>BLS / ACLS Basic Life Support</Text>
-              <Text style={styles.credSub}>نقابة الأطباء الأردنية • Jordan Medical Association</Text>
+              <Text style={styles.credSub}>
+                نقابة الأطباء الأردنية • Jordan Medical Association
+              </Text>
               <Text style={styles.credExpiry}>صالحة حتى: 2027-01-15</Text>
             </View>
-            <StatusBadge status="ACTIVE" labelAr="ساري" labelEn="Valid" variant="success" />
+            <StatusBadge
+              value="ACTIVE"
+              labelAr="ساري"
+              labelEn="Valid"
+              type="custom"
+              customColor="#0F766E"
+            />
           </View>
 
           <View style={[styles.credItem, { marginTop: 10 }]}>
@@ -116,27 +124,36 @@ export default function ResponderProfileScreen() {
               <Text style={styles.credSub}>مديرية الدفاع المدني • Jordan Civil Defense</Text>
               <Text style={styles.credExpiry}>صالحة حتى: 2026-12-31</Text>
             </View>
-            <StatusBadge status="ACTIVE" labelAr="ساري" labelEn="Valid" variant="success" />
+            <StatusBadge
+              value="ACTIVE"
+              labelAr="ساري"
+              labelEn="Valid"
+              type="custom"
+              customColor="#0F766E"
+            />
           </View>
         </View>
 
         {/* Quick Settings Shortcuts */}
         <View style={styles.card}>
-          <Text style={styles.sectionHeader}>{t('إعدادات الحساب والأمان', 'Security & Shift Settings')}</Text>
+          <Text style={styles.sectionHeader}>
+            {t('إعدادات الحساب والأمان', 'Security & Shift Settings')}
+          </Text>
 
           <TouchableOpacity
             style={styles.menuRow}
             onPress={() => router.push('/security-settings')}
           >
-            <Text style={styles.menuText}>🛡️ {t('إعدادات الأمان وجلسات الأجهزة', 'Security & Device Sessions')}</Text>
+            <Text style={styles.menuText}>
+              🛡️ {t('إعدادات الأمان وجلسات الأجهزة', 'Security & Device Sessions')}
+            </Text>
             <Text style={styles.chevron}>›</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.menuRow}
-            onPress={() => router.push('/availability')}
-          >
-            <Text style={styles.menuText}>📍 {t('إعدادات الجاهزية ونطاق التغطية', 'Duty Readiness & Radius')}</Text>
+          <TouchableOpacity style={styles.menuRow} onPress={() => router.push('/availability')}>
+            <Text style={styles.menuText}>
+              📍 {t('إعدادات الجاهزية ونطاق التغطية', 'Duty Readiness & Radius')}
+            </Text>
             <Text style={styles.chevron}>›</Text>
           </TouchableOpacity>
         </View>
@@ -144,8 +161,8 @@ export default function ResponderProfileScreen() {
         {/* Logout Button */}
         <View style={{ marginTop: 10 }}>
           <SecondaryButton
-            labelAr="تسجيل الخروج وإنهاء المناوبة"
-            labelEn="Logout & End Duty Shift"
+            titleAr="تسجيل الخروج وإنهاء المناوبة"
+            titleEn="Logout & End Duty Shift"
             onPress={() => setShowLogoutModal(true)}
           />
         </View>
@@ -158,13 +175,13 @@ export default function ResponderProfileScreen() {
         titleEn="Confirm Logout"
         messageAr="هل أنت متأكد من تسجيل الخروج؟ سيتم إيقاف تتبع الموقع وإلغاء اتصالك بغرفة العمليات."
         messageEn="Are you sure? You will be put off-duty and disconnected from emergency dispatch."
-        confirmLabelAr="نعم، تسجيل الخروج"
-        confirmLabelEn="Yes, Logout"
-        cancelLabelAr="إلغاء"
-        cancelLabelEn="Cancel"
+        confirmTitleAr="نعم، تسجيل الخروج"
+        confirmTitleEn="Yes, Logout"
+        cancelTitleAr="إلغاء"
+        cancelTitleEn="Cancel"
         onConfirm={handleLogout}
         onCancel={() => setShowLogoutModal(false)}
-        variant="danger"
+        isDestructive
       />
     </SafeAreaView>
   );

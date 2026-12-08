@@ -45,8 +45,8 @@ export function useIncidentStatus(incidentId: string | null) {
     enabled: !!incidentId,
     refetchInterval: (query) => {
       const status = query.state.data?.status;
-      // Poll every 5 seconds while in progress; stop when resolved or cancelled
-      if (status === 'RESOLVED' || status === 'CANCELLED') return false;
+      // Poll every 5 seconds while in progress; stop once the incident reaches a terminal state
+      if (status === 'COMPLETED' || status === 'REJECTED' || status === 'CANCELLED') return false;
       return 5000;
     },
   });

@@ -26,7 +26,10 @@ export interface IncidentStateTransitionResult {
   isConflict?: boolean;
 }
 
-export const PERMITTED_RESPONDER_TRANSITIONS: Record<IncidentOperationalStatus, IncidentOperationalStatus[]> = {
+export const PERMITTED_RESPONDER_TRANSITIONS: Record<
+  IncidentOperationalStatus,
+  IncidentOperationalStatus[]
+> = {
   SUBMITTED: [],
   PENDING_REVIEW: [],
   UNDER_REVIEW: [],
@@ -37,7 +40,7 @@ export const PERMITTED_RESPONDER_TRANSITIONS: Record<IncidentOperationalStatus, 
   ARRIVED: ['IN_PROGRESS', 'CANCELLED'],
   IN_PROGRESS: ['COMPLETED', 'CANCELLED'],
   COMPLETED: [], // Terminal
-  REJECTED: [],  // Terminal
+  REJECTED: [], // Terminal
   CANCELLED: [], // Terminal
 };
 
@@ -47,7 +50,7 @@ export class ResponderIncidentService {
    */
   public static canTransition(
     currentStatus: IncidentOperationalStatus,
-    targetStatus: IncidentOperationalStatus
+    targetStatus: IncidentOperationalStatus,
   ): boolean {
     const allowed = PERMITTED_RESPONDER_TRANSITIONS[currentStatus] || [];
     return allowed.includes(targetStatus);
@@ -73,7 +76,7 @@ export class ResponderIncidentService {
       notes?: string;
       currentUserId?: string;
       version?: number;
-    }
+    },
   ): Promise<IncidentStateTransitionResult> {
     const currentStatus = incident.status as IncidentOperationalStatus;
 
@@ -101,7 +104,7 @@ export class ResponderIncidentService {
         incident.id,
         targetStatus,
         options?.version,
-        options?.notes
+        options?.notes,
       );
 
       if (res.success && res.data) {
@@ -142,7 +145,7 @@ export class ResponderIncidentService {
   public static async submitIncidentNote(
     incidentId: string,
     noteType: 'OPERATIONAL' | 'HANDOVER_RECORD' | 'FIRST_AID_ACTION' | 'DISPATCHER_LOG',
-    content: string
+    content: string,
   ): Promise<{ success: boolean; note?: IncidentNote; error?: string }> {
     const cleanContent = this.sanitizeOperationalNote(content);
     if (!cleanContent) {
@@ -173,7 +176,10 @@ export class ResponderIncidentService {
   /**
    * Helper: Formats ESI level to localized triage label
    */
-  public static formatEsiSeverity(level: EmergencySeverityLevel, locale: 'ar' | 'en' = 'ar'): {
+  public static formatEsiSeverity(
+    level: EmergencySeverityLevel,
+    locale: 'ar' | 'en' = 'ar',
+  ): {
     label: string;
     variant: 'danger' | 'warning' | 'info' | 'success';
   } {

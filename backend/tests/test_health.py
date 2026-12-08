@@ -17,7 +17,3 @@ def test_health_check_returns_healthy() -> None:
     assert "version" in response.data
     assert "uptimeSeconds" in response.data
     assert response.data["environment"] is not None
-
-
-
-

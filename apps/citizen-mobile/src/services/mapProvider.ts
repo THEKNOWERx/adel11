@@ -63,12 +63,15 @@ export class MapProviderAdapter {
   public static async launchTurnByTurnNavigation(
     destinationLat: number,
     destinationLng: number,
-    facilityName: string = 'Medical Facility'
+    facilityName: string = 'Medical Facility',
   ): Promise<boolean> {
     if (!isWithinJordanBounds(destinationLat, destinationLng)) {
       const rn = await getRN();
       if (rn) {
-        rn.Alert.alert('خطأ في الإحداثيات / Coordinate Error', 'موقع المنشأة يقع خارج حدود المملكة الأردنية الهاشمية.');
+        rn.Alert.alert(
+          'خطأ في الإحداثيات / Coordinate Error',
+          'موقع المنشأة يقع خارج حدود المملكة الأردنية الهاشمية.',
+        );
       }
       return false;
     }
@@ -105,7 +108,7 @@ export class MapProviderAdapter {
     } catch {
       rn.Alert.alert(
         'الملاحة / Navigation',
-        `الإحداثيات: ${destinationLat}, ${destinationLng}\nتعذر فتح تطبيق الملاحة تلقائياً.`
+        `الإحداثيات: ${destinationLat}, ${destinationLng}\nتعذر فتح تطبيق الملاحة تلقائياً.`,
       );
       return false;
     }
@@ -138,7 +141,12 @@ export class MapProviderAdapter {
   /**
    * Freshness badge colors and labels
    */
-  public static getFreshnessBadge(status: string): { labelAr: string; labelEn: string; color: string; bgColor: string } {
+  public static getFreshnessBadge(status: string): {
+    labelAr: string;
+    labelEn: string;
+    color: string;
+    bgColor: string;
+  } {
     switch (status) {
       case 'FRESH':
         return {

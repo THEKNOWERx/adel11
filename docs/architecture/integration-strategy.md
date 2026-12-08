@@ -2,9 +2,10 @@
 
 ## 1. Integration Philosophy: Unconnected & Zero-Trust by Default
 
-MED-RESCUE operates in an environment where access to official government and healthcare IT backends may be delayed, rate-limited, partitioned, or subject to strict accreditation. 
+MED-RESCUE operates in an environment where access to official government and healthcare IT backends may be delayed, rate-limited, partitioned, or subject to strict accreditation.
 
 ### Core Architectural Principles
+
 1. **Unconnected by Default**: Every external integration point is implemented behind an abstract Port-and-Adapter (Hexagonal) interface. The default implementation in development, testing, and staging is a strictly isolated **Mock Adapter**.
 2. **Never Assume Access to Government APIs**: Software architecture must function autonomously without requiring real-time callbacks from Jordan Civil Defense Directorate (CDD) dispatch servers.
 3. **Graceful Degradation to Telephony**: When digital integrations are down or unauthorized, the platform gracefully degrades to protocolized, direct telephone dispatch (`tel:911` for citizens, direct emergency desk lines for hospitals).
@@ -104,10 +105,10 @@ flowchart LR
 
 ## 4. Fallback & Emergency Degradation Matrix
 
-| External Dependency | Failure Scenario | Automated Platform Fallback | Citizen / Responder Impact |
-| :--- | :--- | :--- | :--- |
-| **Jordan 911 / CDD Gateway** | Network partition, API timeout, or uncertified staging environment. | App UI highlights prominent single-tap `tel:911` dialer; Internal Dashboard alerts dispatcher to place voice call. | Zero disruption to citizen's ability to summon emergency aid. |
-| **Hospital Intake Systems** | Hospital HIS offline or unverified bed capacity. | System displays facility as "Operating Hours Verified; Call Ahead for Emergency Intake" with direct phone link. | Prevents patient from being directed to closed emergency ward based on stale data. |
-| **Mapbox / SaaS Tile Provider** | SaaS billing error or international CDN cut. | Client switches to cached offline vector tiles; routing falls back to self-hosted OSRM engine. | Minor visual degradation in map satellite imagery; routing remains fully functional. |
-| **FCM / APNs Push Network** | Cloud push delivery delay (> 60s). | Background task worker triggers SMS fallback via Jordan telecom gateways. | Responder receives alert via SMS if push notification fails. |
-| **Jordan SMS Aggregator** | Telco SMS queue congestion. | Alert escalates to dispatcher telephone console; responder paged via secondary app notification sound. | Responder alerted via multi-channel redundancy. |
+| External Dependency             | Failure Scenario                                                    | Automated Platform Fallback                                                                                        | Citizen / Responder Impact                                                           |
+| :------------------------------ | :------------------------------------------------------------------ | :----------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------- |
+| **Jordan 911 / CDD Gateway**    | Network partition, API timeout, or uncertified staging environment. | App UI highlights prominent single-tap `tel:911` dialer; Internal Dashboard alerts dispatcher to place voice call. | Zero disruption to citizen's ability to summon emergency aid.                        |
+| **Hospital Intake Systems**     | Hospital HIS offline or unverified bed capacity.                    | System displays facility as "Operating Hours Verified; Call Ahead for Emergency Intake" with direct phone link.    | Prevents patient from being directed to closed emergency ward based on stale data.   |
+| **Mapbox / SaaS Tile Provider** | SaaS billing error or international CDN cut.                        | Client switches to cached offline vector tiles; routing falls back to self-hosted OSRM engine.                     | Minor visual degradation in map satellite imagery; routing remains fully functional. |
+| **FCM / APNs Push Network**     | Cloud push delivery delay (> 60s).                                  | Background task worker triggers SMS fallback via Jordan telecom gateways.                                          | Responder receives alert via SMS if push notification fails.                         |
+| **Jordan SMS Aggregator**       | Telco SMS queue congestion.                                         | Alert escalates to dispatcher telephone console; responder paged via secondary app notification sound.             | Responder alerted via multi-channel redundancy.                                      |

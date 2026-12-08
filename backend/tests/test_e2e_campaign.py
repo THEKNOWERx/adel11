@@ -20,21 +20,17 @@ Validates the complete mission-critical operational workflow:
    - Audit trail integrity check: Append-only history and comprehensive audit logs verify end-to-end chain of custody.
 """
 
-from datetime import datetime, timezone
 import uuid
+from datetime import UTC, datetime
+
 import pytest
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
-from app.core.errors import AppErrorCode, BadRequestException
+from app.core.errors import BadRequestException
 from app.models.base import Base
 from app.models.emergency import (
-    DutySession,
-    Incident,
-    IncidentAssignment,
-    IncidentLocation,
     IncidentStatusHistory,
-    ResponderLocation,
 )
 from app.models.facilities import HealthcareFacility
 from app.models.identity import Organization, OrganizationMember, ResponderProfile, User
@@ -44,10 +40,8 @@ from app.schemas.incidents import (
     AssignIncidentRequest,
     CreateIncidentRequest,
     IncidentCategory,
-    IncidentResponse,
     IncidentSource,
     IncidentStatus,
-    ReviewIncidentRequest,
 )
 from app.schemas.responder_location import StartDutySessionRequest, SubmitLocationRequest
 from app.services.facility_service import FacilityService
@@ -228,11 +222,13 @@ def test_e2e_complete_incident_lifecycle_and_facility_handoff(mock_db: MockAsync
         source=IncidentSource.IN_APP_INCIDENT_RECORD,
         idempotency_key=f"idemp-e2e-{uuid.uuid4().hex[:12]}",
     )
-    incident, is_replay = run_coroutine(IncidentService.create_incident(
-        payload=create_req,
-        reporter_user_id=citizen_user.id,
-        db=mock_db,
-    ))
+    incident, is_replay = run_coroutine(
+        IncidentService.create_incident(
+            payload=create_req,
+            reporter_user_id=citizen_user.id,
+            db=mock_db,
+        )
+    )
     assert is_replay is False
     assert incident.status == IncidentStatus.SUBMITTED.value
     assert incident.is_simulated is True
@@ -242,26 +238,30 @@ def test_e2e_complete_incident_lifecycle_and_facility_handoff(mock_db: MockAsync
     # Phase 2: Dispatcher Triage & Approval
     # -------------------------------------------------------------------------
     # Step 2a: Start Review
-    reviewed_inc = run_coroutine(IncidentService.review_incident(
-        incident_id=incident.id,
-        action="START_REVIEW",
-        notes="Dispatcher 102 intake: verifying caller information and urgency",
-        severity_level="ESI_1",
-        actor=dispatcher_actor,
-        db=mock_db,
-    ))
+    reviewed_inc = run_coroutine(
+        IncidentService.review_incident(
+            incident_id=incident.id,
+            action="START_REVIEW",
+            notes="Dispatcher 102 intake: verifying caller information and urgency",
+            severity_level="ESI_1",
+            actor=dispatcher_actor,
+            db=mock_db,
+        )
+    )
     assert reviewed_inc.status == IncidentStatus.UNDER_REVIEW.value
     assert reviewed_inc.version == 2
 
     # Step 2b: Approve Incident
-    approved_inc = run_coroutine(IncidentService.review_incident(
-        incident_id=incident.id,
-        action="APPROVE",
-        notes="Emergency verified: immediate paramedic dispatch required",
-        severity_level="ESI_1",
-        actor=dispatcher_actor,
-        db=mock_db,
-    ))
+    approved_inc = run_coroutine(
+        IncidentService.review_incident(
+            incident_id=incident.id,
+            action="APPROVE",
+            notes="Emergency verified: immediate paramedic dispatch required",
+            severity_level="ESI_1",
+            actor=dispatcher_actor,
+            db=mock_db,
+        )
+    )
     assert approved_inc.status == IncidentStatus.APPROVED.value
     assert approved_inc.version == 3
 
@@ -276,24 +276,28 @@ def test_e2e_complete_incident_lifecycle_and_facility_handoff(mock_db: MockAsync
         initial_longitude=35.9120,
         initial_accuracy_meters=12.0,
     )
-    duty_session = run_coroutine(ResponderLocationService.start_duty_session(
-        caller=responder_actor,
-        payload=duty_start_req,
-        db=mock_db,
-    ))
+    duty_session = run_coroutine(
+        ResponderLocationService.start_duty_session(
+            caller=responder_actor,
+            payload=duty_start_req,
+            db=mock_db,
+        )
+    )
     assert duty_session.status == "ACTIVE"
 
     # Dispatcher assigns responder with optimistic locking (expected_version = 3)
-    assigned_inc = run_coroutine(IncidentService.assign_incident(
-        incident_id=incident.id,
-        payload=AssignIncidentRequest(
-            assigned_organization_id=org.id,
-            assigned_responder_id=responder_profile.id,
-            expected_version=3,
-        ),
-        actor=dispatcher_actor,
-        db=mock_db,
-    ))
+    assigned_inc = run_coroutine(
+        IncidentService.assign_incident(
+            incident_id=incident.id,
+            payload=AssignIncidentRequest(
+                assigned_organization_id=org.id,
+                assigned_responder_id=responder_profile.id,
+                expected_version=3,
+            ),
+            actor=dispatcher_actor,
+            db=mock_db,
+        )
+    )
     assert assigned_inc.status == IncidentStatus.ASSIGNED.value
     assert assigned_inc.assigned_responder_id == responder_profile.id
     assert assigned_inc.version == 4
@@ -302,25 +306,29 @@ def test_e2e_complete_incident_lifecycle_and_facility_handoff(mock_db: MockAsync
     # Phase 4: Responder Status Transitions & GPS Telemetry Stream
     # -------------------------------------------------------------------------
     # Step 4a: Responder ACCEPTS the assignment
-    accepted_inc = run_coroutine(IncidentService.update_status(
-        incident_id=incident.id,
-        to_status=IncidentStatus.ACCEPTED,
-        notes="Responder accepted dispatch and preparing kit",
-        expected_version=None,
-        actor=responder_actor,
-        db=mock_db,
-    ))
+    accepted_inc = run_coroutine(
+        IncidentService.update_status(
+            incident_id=incident.id,
+            to_status=IncidentStatus.ACCEPTED,
+            notes="Responder accepted dispatch and preparing kit",
+            expected_version=None,
+            actor=responder_actor,
+            db=mock_db,
+        )
+    )
     assert accepted_inc.status == IncidentStatus.ACCEPTED.value
 
     # Step 4b: Responder goes EN_ROUTE and streams location
-    en_route_inc = run_coroutine(IncidentService.update_status(
-        incident_id=incident.id,
-        to_status=IncidentStatus.EN_ROUTE,
-        notes="Ambulance en route with sirens",
-        expected_version=None,
-        actor=responder_actor,
-        db=mock_db,
-    ))
+    en_route_inc = run_coroutine(
+        IncidentService.update_status(
+            incident_id=incident.id,
+            to_status=IncidentStatus.EN_ROUTE,
+            notes="Ambulance en route with sirens",
+            expected_version=None,
+            actor=responder_actor,
+            db=mock_db,
+        )
+    )
     assert en_route_inc.status == IncidentStatus.EN_ROUTE.value
 
     # Responder submits real-time GPS telemetry
@@ -328,48 +336,56 @@ def test_e2e_complete_incident_lifecycle_and_facility_handoff(mock_db: MockAsync
         latitude=31.9550,
         longitude=35.9112,
         accuracy_meters=9.0,
-        recorded_at=datetime.now(timezone.utc),
+        recorded_at=datetime.now(UTC),
     )
-    loc_rec = run_coroutine(ResponderLocationService.record_location(
-        caller=responder_actor,
-        payload=loc_payload,
-        db=mock_db,
-    ))
+    loc_rec = run_coroutine(
+        ResponderLocationService.record_location(
+            caller=responder_actor,
+            payload=loc_payload,
+            db=mock_db,
+        )
+    )
     assert float(loc_rec.latitude) == 31.9550
 
     # Step 4c: Responder ARRIVES on scene
-    arrived_inc = run_coroutine(IncidentService.update_status(
-        incident_id=incident.id,
-        to_status=IncidentStatus.ARRIVED,
-        notes="On-scene at Abdoun Circle. Patient visual contact established.",
-        expected_version=None,
-        actor=responder_actor,
-        db=mock_db,
-    ))
+    arrived_inc = run_coroutine(
+        IncidentService.update_status(
+            incident_id=incident.id,
+            to_status=IncidentStatus.ARRIVED,
+            notes="On-scene at Abdoun Circle. Patient visual contact established.",
+            expected_version=None,
+            actor=responder_actor,
+            db=mock_db,
+        )
+    )
     assert arrived_inc.status == IncidentStatus.ARRIVED.value
 
     # Step 4d: Responder starts medical treatment IN_PROGRESS
-    in_prog_inc = run_coroutine(IncidentService.update_status(
-        incident_id=incident.id,
-        to_status=IncidentStatus.IN_PROGRESS,
-        notes="AED applied, CPR ongoing, pulse restored",
-        expected_version=None,
-        actor=responder_actor,
-        db=mock_db,
-    ))
+    in_prog_inc = run_coroutine(
+        IncidentService.update_status(
+            incident_id=incident.id,
+            to_status=IncidentStatus.IN_PROGRESS,
+            notes="AED applied, CPR ongoing, pulse restored",
+            expected_version=None,
+            actor=responder_actor,
+            db=mock_db,
+        )
+    )
     assert in_prog_inc.status == IncidentStatus.IN_PROGRESS.value
 
     # -------------------------------------------------------------------------
     # Phase 5: Nearest Healthcare Facility Search & Resolution Handoff
     # -------------------------------------------------------------------------
     # Query nearest emergency hospital for patient transport
-    facilities = run_coroutine(FacilityService.get_nearby_facilities(
-        latitude=31.9539,
-        longitude=35.9106,
-        radius_km=15.0,
-        emergency_only=True,
-        db=mock_db,
-    ))
+    facilities = run_coroutine(
+        FacilityService.get_nearby_facilities(
+            latitude=31.9539,
+            longitude=35.9106,
+            radius_km=15.0,
+            emergency_only=True,
+            db=mock_db,
+        )
+    )
     assert len(facilities) >= 1
     nearest_hosp = facilities[0]
     assert nearest_hosp.has_emergency_room is True
@@ -377,14 +393,16 @@ def test_e2e_complete_incident_lifecycle_and_facility_handoff(mock_db: MockAsync
     assert nearest_hosp.distance_km < 15.0
 
     # Step 5b: Patient safely handed over to Jordan University Hospital ED -> COMPLETED
-    completed_inc = run_coroutine(IncidentService.update_status(
-        incident_id=incident.id,
-        to_status=IncidentStatus.COMPLETED,
-        notes=f"Patient delivered to {nearest_hosp.name_en} Emergency Department. Vitals stable.",
-        expected_version=None,
-        actor=responder_actor,
-        db=mock_db,
-    ))
+    completed_inc = run_coroutine(
+        IncidentService.update_status(
+            incident_id=incident.id,
+            to_status=IncidentStatus.COMPLETED,
+            notes=f"Patient delivered to {nearest_hosp.name_en} Emergency Department. Vitals stable.",
+            expected_version=None,
+            actor=responder_actor,
+            db=mock_db,
+        )
+    )
     assert completed_inc.status == IncidentStatus.COMPLETED.value
 
     # -------------------------------------------------------------------------
@@ -392,14 +410,16 @@ def test_e2e_complete_incident_lifecycle_and_facility_handoff(mock_db: MockAsync
     # -------------------------------------------------------------------------
     # Invariant 1: Terminal status cannot be modified or re-opened
     with pytest.raises(BadRequestException):
-        run_coroutine(IncidentService.update_status(
-            incident_id=incident.id,
-            to_status=IncidentStatus.IN_PROGRESS,
-            notes="Illegal attempt to reopen completed case",
-            expected_version=None,
-            actor=responder_actor,
-            db=mock_db,
-        ))
+        run_coroutine(
+            IncidentService.update_status(
+                incident_id=incident.id,
+                to_status=IncidentStatus.IN_PROGRESS,
+                notes="Illegal attempt to reopen completed case",
+                expected_version=None,
+                actor=responder_actor,
+                db=mock_db,
+            )
+        )
 
     # Invariant 2: Complete status history records every stage in order
     status_history_stmt = (

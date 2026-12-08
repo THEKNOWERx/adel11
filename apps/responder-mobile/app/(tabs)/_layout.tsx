@@ -3,7 +3,7 @@ import { Tabs } from 'expo-router';
 import { useTheme } from '@med-rescue/ui-components';
 
 export default function ResponderTabsLayout() {
-  const { tokens, isRTL, t } = useTheme();
+  const { t } = useTheme();
 
   return (
     <Tabs

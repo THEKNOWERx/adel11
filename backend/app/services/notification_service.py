@@ -52,7 +52,9 @@ class NotificationService:
         """Dispatches an alert with idempotency deduplication, persistence, and multi-channel delivery."""
         # 1. Idempotency Check
         if request.idempotency_key:
-            stmt = select(Notification).where(Notification.idempotency_key == request.idempotency_key)
+            stmt = select(Notification).where(
+                Notification.idempotency_key == request.idempotency_key
+            )
             res = await db.execute(stmt)
             existing = res.scalars().first()
             if existing:
@@ -199,7 +201,12 @@ class NotificationService:
         if unread_only:
             filters.append(Notification.is_read == False)
 
-        stmt = select(Notification).where(*filters).order_by(Notification.created_at.desc()).limit(limit)
+        stmt = (
+            select(Notification)
+            .where(*filters)
+            .order_by(Notification.created_at.desc())
+            .limit(limit)
+        )
         res = await db.execute(stmt)
         return list(res.scalars().all())
 

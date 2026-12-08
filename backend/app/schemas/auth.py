@@ -10,7 +10,9 @@ from app.core.security import normalize_jordan_phone
 class OtpRequestPayload(BaseModel):
     """Payload to request an emergency verification OTP via SMS."""
 
-    phone: str = Field(..., description="Jordanian mobile number (e.g. +962791234567 or 0791234567)")
+    phone: str = Field(
+        ..., description="Jordanian mobile number (e.g. +962791234567 or 0791234567)"
+    )
     channel: Literal["sms", "whatsapp"] = "sms"
     preferred_locale: Literal["ar", "en"] = "ar"
 
@@ -25,8 +27,12 @@ class OtpVerifyPayload(BaseModel):
 
     phone: str = Field(..., description="Jordanian mobile number")
     otp: str = Field(..., min_length=6, max_length=6, description="6-digit numeric OTP code")
-    device_fingerprint: str = Field(..., min_length=8, description="Unique client device fingerprint")
-    device_platform: str = Field(default="ANDROID", description="Platform: ANDROID, IOS, or WEB_ADMIN")
+    device_fingerprint: str = Field(
+        ..., min_length=8, description="Unique client device fingerprint"
+    )
+    device_platform: str = Field(
+        default="ANDROID", description="Platform: ANDROID, IOS, or WEB_ADMIN"
+    )
     app_version: str = Field(default="0.1.0")
 
     @field_validator("device_platform")
@@ -62,7 +68,9 @@ class RefreshTokenPayload(BaseModel):
 class LogoutPayload(BaseModel):
     """Payload to revoke active session."""
 
-    refresh_token: str | None = Field(default=None, description="Optional specific refresh token to revoke")
+    refresh_token: str | None = Field(
+        default=None, description="Optional specific refresh token to revoke"
+    )
 
 
 class UserProfileSummary(BaseModel):

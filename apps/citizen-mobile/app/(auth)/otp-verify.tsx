@@ -17,7 +17,7 @@ import { OtpSchema } from '../../src/validation/authSchemas';
 import { callEmergencyCivilDefense } from '../../src/services/phoneDialer';
 
 export default function OtpVerifyScreen() {
-  const { tokens, t, isRTL } = useTheme();
+  const { t, isRTL } = useTheme();
   const { verifyOtp, requestOtp } = useAuth();
   const params = useLocalSearchParams<{ phoneNumber?: string; fullName?: string }>();
   const phoneNumber = params.phoneNumber || '07XXXXXXXX';
@@ -93,7 +93,10 @@ export default function OtpVerifyScreen() {
           </Text>
 
           <Text style={[styles.subtitle, { textAlign: isRTL ? 'right' : 'left' }]}>
-            {t('أرسلنا رمز التحقق المكون من 6 أرقام إلى رقم هاتفك:', 'We sent a 6-digit code to your phone:')}
+            {t(
+              'أرسلنا رمز التحقق المكون من 6 أرقام إلى رقم هاتفك:',
+              'We sent a 6-digit code to your phone:',
+            )}
           </Text>
           <Text style={[styles.phoneHighlight, { textAlign: isRTL ? 'right' : 'left' }]}>
             {phoneNumber}
@@ -132,7 +135,10 @@ export default function OtpVerifyScreen() {
           <View style={styles.resendRow}>
             {secondsRemaining > 0 ? (
               <Text style={styles.timerText}>
-                {t(`إعادة الإرسال بعد ${secondsRemaining} ثانية`, `Resend available in ${secondsRemaining}s`)}
+                {t(
+                  `إعادة الإرسال بعد ${secondsRemaining} ثانية`,
+                  `Resend available in ${secondsRemaining}s`,
+                )}
               </Text>
             ) : (
               <TouchableOpacity onPress={handleResend}>
@@ -145,12 +151,13 @@ export default function OtpVerifyScreen() {
         </View>
 
         {/* Emergency Backup */}
-        <TouchableOpacity
-          style={styles.emergencyBar}
-          onPress={callEmergencyCivilDefense}
-        >
+        <TouchableOpacity style={styles.emergencyBar} onPress={callEmergencyCivilDefense}>
           <Text style={styles.emergencyText}>
-            🚨 {t('في الحالات الإسعافية الطارئة اتصل فوراً بـ 911', 'Emergency? Dial 911 directly without waiting')}
+            🚨{' '}
+            {t(
+              'في الحالات الإسعافية الطارئة اتصل فوراً بـ 911',
+              'Emergency? Dial 911 directly without waiting',
+            )}
           </Text>
         </TouchableOpacity>
       </KeyboardAvoidingView>

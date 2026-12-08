@@ -8,7 +8,6 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-  Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
@@ -23,7 +22,7 @@ import { useResponderAuth } from '../../src/auth/ResponderAuthContext';
 
 export default function ResponderLoginScreen() {
   const router = useRouter();
-  const { tokens, t, isRTL, toggleLocale } = useTheme();
+  const { t, isRTL, toggleLocale } = useTheme();
   const { requestOtp } = useResponderAuth();
 
   const [phoneNumber, setPhoneNumber] = useState('0791234567');
@@ -52,7 +51,12 @@ export default function ResponderLoginScreen() {
         setErrorMsg(res.message);
       }
     } catch {
-      setErrorMsg(t('حدث خطأ في الاتصال بنظام الاستجابة الطبية', 'Connection error to responder dispatch system'));
+      setErrorMsg(
+        t(
+          'حدث خطأ في الاتصال بنظام الاستجابة الطبية',
+          'Connection error to responder dispatch system',
+        ),
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -73,28 +77,28 @@ export default function ResponderLoginScreen() {
           onPress: toggleLocale,
         }}
       />
-      <NetworkStatusIndicator isConnected={true} />
+      <NetworkStatusIndicator isOffline={false} />
 
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
         <ScrollView
-          contentContainerStyle={[
-            styles.scrollContent,
-            { direction: isRTL ? 'rtl' : 'ltr' },
-          ]}
+          contentContainerStyle={[styles.scrollContent, { direction: isRTL ? 'rtl' : 'ltr' }]}
           keyboardShouldPersistTaps="handled"
         >
           {/* Security Banner */}
           <View style={styles.badgeBanner}>
             <Text style={styles.badgeTitle}>
-              {t('نظام الاستجابة الطبية الطارئة - المملكة الأردنية الهاشمية', 'MED-RESCUE Hashemite Kingdom of Jordan')}
+              {t(
+                'نظام الاستجابة الطبية الطارئة - المملكة الأردنية الهاشمية',
+                'MED-RESCUE Hashemite Kingdom of Jordan',
+              )}
             </Text>
             <Text style={styles.badgeSubtitle}>
               {t(
                 'يتطلب هذا التطبيق اعتماداً مهنياً سارياً من نقابة الأطباء أو نقابة المهن الصحية أو الدفاع المدني.',
-                'Requires an active clinical license from Jordan Medical Syndicate or Civil Defense Directorate.'
+                'Requires an active clinical license from Jordan Medical Syndicate or Civil Defense Directorate.',
               )}
             </Text>
           </View>
@@ -107,7 +111,8 @@ export default function ResponderLoginScreen() {
             <SearchInput
               value={phoneNumber}
               onChangeText={setPhoneNumber}
-              placeholder={t('07XXXXXXXX', '07XXXXXXXX')}
+              placeholderAr={'07XXXXXXXX'}
+              placeholderEn={'07XXXXXXXX'}
               style={styles.inputField}
             />
 
@@ -117,7 +122,8 @@ export default function ResponderLoginScreen() {
             <SearchInput
               value={licenseNumber}
               onChangeText={setLicenseNumber}
-              placeholder={t('مثال: JMA-EMT-2026-9921', 'e.g. JMA-EMT-2026-9921')}
+              placeholderAr={'مثال: JMA-EMT-2026-9921'}
+              placeholderEn={'e.g. JMA-EMT-2026-9921'}
               style={styles.inputField}
             />
 
@@ -129,10 +135,10 @@ export default function ResponderLoginScreen() {
 
             <View style={{ marginTop: 24 }}>
               <PrimaryButton
-                labelAr="طلب رمز التحقق الفوري (OTP)"
-                labelEn="Request Verification OTP"
+                titleAr="طلب رمز التحقق الفوري (OTP)"
+                titleEn="Request Verification OTP"
                 onPress={handleSendOtp}
-                loading={isSubmitting}
+                isLoading={isSubmitting}
                 disabled={isSubmitting}
               />
             </View>
@@ -143,7 +149,7 @@ export default function ResponderLoginScreen() {
             <Text style={styles.complianceText}>
               {t(
                 '🔒 تخضع كافة عمليات تسجيل الدخول والمهام الميدانية والمواقع الجغرافية لرقابة وإشراف مركز العمليات الطبية وسجلات التدقيق غير القابلة للتعديل بموجب قانون حماية البيانات الشخصية الأردني.',
-                '🔒 All logins, dispatch runs, and GPS telemetries are monitored and logged in compliance with Jordan Personal Data Protection Law.'
+                '🔒 All logins, dispatch runs, and GPS telemetries are monitored and logged in compliance with Jordan Personal Data Protection Law.',
               )}
             </Text>
           </View>

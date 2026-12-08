@@ -178,7 +178,10 @@ class FirstAidService:
         )
         existing = (await db.execute(stmt)).scalar_one_or_none()
         if existing:
-            raise BadRequestException("Reviewer account or syndicate ID is already registered.", code=AppErrorCode.CONFLICT)
+            raise BadRequestException(
+                "Reviewer account or syndicate ID is already registered.",
+                code=AppErrorCode.CONFLICT,
+            )
 
         reviewer = MedicalReviewer(
             user_id=user_id,
@@ -346,7 +349,9 @@ class FirstAidService:
         art = (await db.execute(stmt)).scalar_one_or_none()
 
         if not art:
-            raise NotFoundException(f"First aid protocol '{slug}' not found.", code=AppErrorCode.NOT_FOUND)
+            raise NotFoundException(
+                f"First aid protocol '{slug}' not found.", code=AppErrorCode.NOT_FOUND
+            )
 
         if cls._is_expired(art.review_valid_until):
             art.review_status = "REVIEW_EXPIRED"
@@ -389,12 +394,16 @@ class FirstAidService:
         cat_stmt = select(FirstAidCategory).where(FirstAidCategory.code == payload.category_code)
         category = (await db.execute(cat_stmt)).scalar_one_or_none()
         if not category:
-            raise NotFoundException(f"Category '{payload.category_code}' does not exist.", code=AppErrorCode.NOT_FOUND)
+            raise NotFoundException(
+                f"Category '{payload.category_code}' does not exist.", code=AppErrorCode.NOT_FOUND
+            )
 
         slug_stmt = select(FirstAidArticle).where(FirstAidArticle.slug == payload.slug)
         existing = (await db.execute(slug_stmt)).scalar_one_or_none()
         if existing:
-            raise BadRequestException(f"Article with slug '{payload.slug}' already exists.", code=AppErrorCode.CONFLICT)
+            raise BadRequestException(
+                f"Article with slug '{payload.slug}' already exists.", code=AppErrorCode.CONFLICT
+            )
 
         article = FirstAidArticle(
             category_id=category.id,
@@ -493,14 +502,23 @@ class FirstAidService:
         reviewer = (await db.execute(rev_stmt)).scalar_one_or_none()
 
         # Guard: Caller MUST be a verified, active reviewer
-        if not reviewer or not reviewer.is_verified or reviewer.verification_status != "VERIFIED" or not reviewer.is_active_reviewer:
+        if (
+            not reviewer
+            or not reviewer.is_verified
+            or reviewer.verification_status != "VERIFIED"
+            or not reviewer.is_active_reviewer
+        ):
             raise ForbiddenException(
                 "Unauthorized clinical approval: Caller is not a verified medical reviewer registered with the Jordan Medical Association.",
                 code=AppErrorCode.FORBIDDEN,
             )
 
         now = datetime.now(UTC)
-        valid_until = now + timedelta(days=payload.valid_days) if payload.review_status == "APPROVED" else None
+        valid_until = (
+            now + timedelta(days=payload.valid_days)
+            if payload.review_status == "APPROVED"
+            else None
+        )
 
         review_record = MedicalReview(
             article_id=art.id,
@@ -670,11 +688,17 @@ class FirstAidService:
         )
         version_record = (await db.execute(v_stmt)).scalar_one_or_none()
         if not version_record:
-            raise NotFoundException(f"Version {target_version} does not exist for this article.", code=AppErrorCode.NOT_FOUND)
+            raise NotFoundException(
+                f"Version {target_version} does not exist for this article.",
+                code=AppErrorCode.NOT_FOUND,
+            )
 
         snapshot = version_record.content_snapshot
         if not snapshot:
-            raise BadRequestException(f"Historical version {target_version} has no content snapshot.", code=AppErrorCode.VALIDATION_ERROR)
+            raise BadRequestException(
+                f"Historical version {target_version} has no content snapshot.",
+                code=AppErrorCode.VALIDATION_ERROR,
+            )
 
         # Restore content fields
         art.title_ar = snapshot.get("title_ar", art.title_ar)
@@ -686,8 +710,12 @@ class FirstAidService:
         art.approved_steps = snapshot.get("approved_steps", art.approved_steps)
         art.actions_to_avoid_ar = snapshot.get("actions_to_avoid_ar", art.actions_to_avoid_ar)
         art.actions_to_avoid_en = snapshot.get("actions_to_avoid_en", art.actions_to_avoid_en)
-        art.escalation_instructions_ar = snapshot.get("escalation_instructions_ar", art.escalation_instructions_ar)
-        art.escalation_instructions_en = snapshot.get("escalation_instructions_en", art.escalation_instructions_en)
+        art.escalation_instructions_ar = snapshot.get(
+            "escalation_instructions_ar", art.escalation_instructions_ar
+        )
+        art.escalation_instructions_en = snapshot.get(
+            "escalation_instructions_en", art.escalation_instructions_en
+        )
         art.references_list = snapshot.get("references", art.references_list)
 
         # Mandatory Safety: Must re-enter DRAFT for clinical review
@@ -702,7 +730,11 @@ class FirstAidService:
             resource_type="first_aid_article",
             resource_id=str(art.id),
             old_state={"version": art.current_version - 1},
-            new_state={"version": art.current_version, "rolled_back_to": target_version, "reason": reason},
+            new_state={
+                "version": art.current_version,
+                "rolled_back_to": target_version,
+                "reason": reason,
+            },
             correlation_id=f"fa-roll-{art.id}-{target_version}",
             ip_address_hash="internal-pipeline",
         )
@@ -719,8 +751,6 @@ class FirstAidService:
             FirstAidArticle.is_published.is_(True),
             FirstAidArticle.review_valid_until.is_not(None),
         )
-        if db is None:
-            return []
 
         articles = (await db.execute(stmt)).scalars().all()
         count = 0
@@ -855,8 +885,16 @@ class FirstAidService:
                 "escalation_instructions_ar": "المريض لا يستجيب، التنفس معدوم أو شهقات احتضار، أو جهاز AED يوصي بصدمة.",
                 "escalation_instructions_en": "Casualty remains unresponsive, gasping/agonal breathing, or AED advises shock.",
                 "references": [
-                    {"title": "2020 American Heart Association Guidelines for CPR and ECC", "organization": "AHA", "year": 2020},
-                    {"title": "European Resuscitation Council Guidelines 2021: Basic Life Support", "organization": "ERC", "year": 2021},
+                    {
+                        "title": "2020 American Heart Association Guidelines for CPR and ECC",
+                        "organization": "AHA",
+                        "year": 2020,
+                    },
+                    {
+                        "title": "European Resuscitation Council Guidelines 2021: Basic Life Support",
+                        "organization": "ERC",
+                        "year": 2021,
+                    },
                 ],
             },
             {
@@ -914,7 +952,11 @@ class FirstAidService:
                 "escalation_instructions_ar": "فقدان الوعي، ازرقاق الشفتين، أو عدم خروج الجسم الغريب خلال دقيقة واحدة.",
                 "escalation_instructions_en": "Casualty collapses unconscious, cyanosis (blue lips), or failure to dislodge object.",
                 "references": [
-                    {"title": "International First Aid and Resuscitation Guidelines 2020", "organization": "IFRC", "year": 2020},
+                    {
+                        "title": "International First Aid and Resuscitation Guidelines 2020",
+                        "organization": "IFRC",
+                        "year": 2020,
+                    },
                 ],
             },
             {
@@ -974,7 +1016,11 @@ class FirstAidService:
                 "escalation_instructions_ar": "نزيف شرياني نابض، علامات الصدمة (شحوب، تعرق بارد، دوخة)، أو عدم توقف الدم.",
                 "escalation_instructions_en": "Pulsatile arterial bleed, shock signs (pallor, cold clammy skin, altered mental status).",
                 "references": [
-                    {"title": "Hartford Consensus Compendium on Active Shooter and Bleeding Control", "organization": "ACS", "year": 2016},
+                    {
+                        "title": "Hartford Consensus Compendium on Active Shooter and Bleeding Control",
+                        "organization": "ACS",
+                        "year": 2016,
+                    },
                 ],
             },
             {
@@ -1035,7 +1081,11 @@ class FirstAidService:
                 "escalation_instructions_ar": "حروق الوجه واليدين والأعضاء التناسلية، الحروق الكبيرة (>10% من الجسم)، أو حروق الأطفال.",
                 "escalation_instructions_en": "Burns involving face, hands, joints, or genitalia; burns >10% TBSA; pediatric burns.",
                 "references": [
-                    {"title": "British Burn Association First Aid Guidelines", "organization": "BBA", "year": 2018},
+                    {
+                        "title": "British Burn Association First Aid Guidelines",
+                        "organization": "BBA",
+                        "year": 2018,
+                    },
                 ],
             },
             {
@@ -1093,7 +1143,11 @@ class FirstAidService:
                 "escalation_instructions_ar": "عظم بارز خارج الجلد (كسر مفتوح)، فقدان الإحساس أو برودة وزرقة في أطراف الأصابع.",
                 "escalation_instructions_en": "Open compound fracture (bone piercing skin), loss of distal pulse, or blue cold limb.",
                 "references": [
-                    {"title": "Advanced Trauma Life Support (ATLS) Student Manual", "organization": "ACS", "year": 2018},
+                    {
+                        "title": "Advanced Trauma Life Support (ATLS) Student Manual",
+                        "organization": "ACS",
+                        "year": 2018,
+                    },
                 ],
             },
             {
@@ -1151,7 +1205,11 @@ class FirstAidService:
                 "escalation_instructions_ar": "استمرار النوبة أكثر من 5 دقائق، تكرار النوبة دون استعادة الوعي، أو حدوثها لامرأة حامل.",
                 "escalation_instructions_en": "Seizure lasting >5 minutes (Status Epilepticus), multiple seizures, or pregnant female.",
                 "references": [
-                    {"title": "Clinical Practice Guidelines for Seizure First Aid", "organization": "Epilepsy Foundation", "year": 2020},
+                    {
+                        "title": "Clinical Practice Guidelines for Seizure First Aid",
+                        "organization": "Epilepsy Foundation",
+                        "year": 2020,
+                    },
                 ],
             },
             {
@@ -1201,7 +1259,11 @@ class FirstAidService:
                 "escalation_instructions_ar": "ضيق حاد في القصبة الهوائية (صرير)، زرقة، انخفاض الضغط، أو عدم تحسن الحالة بعد 5 دقائق.",
                 "escalation_instructions_en": "Stridor, throat constriction, hypotension, or symptoms persisting >5 min after first injection.",
                 "references": [
-                    {"title": "World Allergy Organization Anaphylaxis Guidance 2020", "organization": "WAO", "year": 2020},
+                    {
+                        "title": "World Allergy Organization Anaphylaxis Guidance 2020",
+                        "organization": "WAO",
+                        "year": 2020,
+                    },
                 ],
             },
             {
@@ -1259,7 +1321,11 @@ class FirstAidService:
                 "escalation_instructions_ar": "أي علامة إيجابية في فحص FAST تعد حالة طوارئ عصبية قصوى تستوجب النقل لمستشفى مجهز.",
                 "escalation_instructions_en": "Any positive FAST indicator requires immediate ambulance transport to a stroke-ready center.",
                 "references": [
-                    {"title": "AHA/ASA Guidelines for the Early Management of Patients With Acute Ischemic Stroke", "organization": "AHA/ASA", "year": 2019},
+                    {
+                        "title": "AHA/ASA Guidelines for the Early Management of Patients With Acute Ischemic Stroke",
+                        "organization": "AHA/ASA",
+                        "year": 2019,
+                    },
                 ],
             },
             {
@@ -1317,7 +1383,11 @@ class FirstAidService:
                 "escalation_instructions_ar": "توقف التنفس (ابدأ CPR فوراً)، صدور أصوات حشرجة أو غرغرة، أو استمرار فقدان الوعي > دقيقة.",
                 "escalation_instructions_en": "Cessation of breathing, abnormal gurgling respirations, or unconsciousness >1 minute.",
                 "references": [
-                    {"title": "ERC Guidelines 2021: First Aid & Basic Life Support", "organization": "ERC", "year": 2021},
+                    {
+                        "title": "ERC Guidelines 2021: First Aid & Basic Life Support",
+                        "organization": "ERC",
+                        "year": 2021,
+                    },
                 ],
             },
             {
@@ -1375,8 +1445,16 @@ class FirstAidService:
                 "escalation_instructions_ar": "اشتعال النيران، تسرب الوقود، احتجاز الركاب، أو الشكوى من خدر كامل في الأطراف.",
                 "escalation_instructions_en": "Vehicle fire, fuel leakage, entrapment requiring hydraulic cutting tools, or limb paralysis.",
                 "references": [
-                    {"title": "Prehospital Trauma Life Support (PHTLS) Military Edition", "organization": "NAEMT", "year": 2019},
-                    {"title": "Jordan Civil Defense Traffic Incident First Responder Directives", "organization": "JCD", "year": 2022},
+                    {
+                        "title": "Prehospital Trauma Life Support (PHTLS) Military Edition",
+                        "organization": "NAEMT",
+                        "year": 2019,
+                    },
+                    {
+                        "title": "Jordan Civil Defense Traffic Incident First Responder Directives",
+                        "organization": "JCD",
+                        "year": 2022,
+                    },
                 ],
             },
         ]
@@ -1386,7 +1464,9 @@ class FirstAidService:
             stmt = select(FirstAidArticle).where(FirstAidArticle.slug == proto["slug"])
             existing = (await db.execute(stmt)).scalar_one_or_none()
 
-            cat_stmt = select(FirstAidCategory).where(FirstAidCategory.code == proto["category_code"])
+            cat_stmt = select(FirstAidCategory).where(
+                FirstAidCategory.code == proto["category_code"]
+            )
             category = (await db.execute(cat_stmt)).scalar_one_or_none()
             if not category:
                 continue

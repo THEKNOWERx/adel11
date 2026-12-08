@@ -1,4 +1,5 @@
 # Medical Content & Store Policy Compliance Audit: MED-RESCUE
+
 **Document ID**: `STORE-POL-AUDIT-004`  
 **Version**: 1.0.0  
 **Target Jurisdictions**: Apple App Store Review Guidelines & Google Play Developer Program Policies  
@@ -24,26 +25,30 @@
 ```
 
 ### 1.1 Detailed Audit of Guideline 1.4.1 (Medical Apps)
-Apple Guideline 1.4.1 mandates:
-> *"Medical apps that provide inaccurate data or information, or that could be used for diagnosis or treatment, may be rejected. Apps must clearly disclose data and sources for all health data, provide disclaimers stating that the app is for informational purposes only, and remind users to consult a doctor."*
 
-* **Platform Compliance Implementation**:
+Apple Guideline 1.4.1 mandates:
+
+> _"Medical apps that provide inaccurate data or information, or that could be used for diagnosis or treatment, may be rejected. Apps must clearly disclose data and sources for all health data, provide disclaimers stating that the app is for informational purposes only, and remind users to consult a doctor."_
+
+- **Platform Compliance Implementation**:
   1. **Strictly Non-Diagnostic**: MED-RESCUE contains **zero algorithmic symptom checkers**, probability calculations, or machine-learning diagnostic models.
   2. **Mandatory Source Attribution**: Every first-aid guide card includes an explicit citation:
-     * *"Protocol validated by the Ministry of Health Jordan (MoH) Emergency Medicine Directorate in accordance with Jordan Red Crescent Society (JRCS) standards."*
+     - _"Protocol validated by the Ministry of Health Jordan (MoH) Emergency Medicine Directorate in accordance with Jordan Red Crescent Society (JRCS) standards."_
   3. **Universal Medical Disclaimer**: Displayed during onboarding and accessible via the persistent "Legal & Medical Safety" menu:
-     * *"MED-RESCUE is an informational guide and facility directory. It does not provide medical diagnosis, prescription advice, or direct clinical treatment. In life-threatening emergencies, immediately call Civil Defense at 911."*
+     - _"MED-RESCUE is an informational guide and facility directory. It does not provide medical diagnosis, prescription advice, or direct clinical treatment. In life-threatening emergencies, immediately call Civil Defense at 911."_
   4. **Single-Action 911 Dialing**: Available on 100% of views to prevent delay of professional emergency intervention.
 
 ### 1.2 Detailed Audit of Guideline 2.5.4 (Background Multitasking)
-* **Citizen Mobile (`jo.medrescue.citizen`)**: Uses **zero** background location modes (`UIBackgroundModes` is empty). Location is strictly foreground `WhenInUse`.
-* **Responder Mobile (`jo.medrescue.responder`)**: Declares `UIBackgroundModes: ["location", "fetch", "remote-notification"]`.
-  * *Compliance Justification*: Location tracking is active **only** while a responder has explicitly toggled `ON_DUTY` for an authorized emergency drill shift. The operating system displays the blue location pill in the status bar, and tracking ceases immediately upon shift exit.
+
+- **Citizen Mobile (`jo.medrescue.citizen`)**: Uses **zero** background location modes (`UIBackgroundModes` is empty). Location is strictly foreground `WhenInUse`.
+- **Responder Mobile (`jo.medrescue.responder`)**: Declares `UIBackgroundModes: ["location", "fetch", "remote-notification"]`.
+  - _Compliance Justification_: Location tracking is active **only** while a responder has explicitly toggled `ON_DUTY` for an authorized emergency drill shift. The operating system displays the blue location pill in the status bar, and tracking ceases immediately upon shift exit.
 
 ### 1.3 Detailed Audit of Guideline 5.1.1(v) (Account Deletion)
-* Both applications include an in-app "Request Account & Data Deletion" button located directly in settings.
-* Deletion initiates an immediate purge of personal identifiers, phone numbers, and device tokens without requiring email correspondence or customer support intervention.
-* Supplementary web deletion portals are maintained at `https://medrescue.jo/account/delete`.
+
+- Both applications include an in-app "Request Account & Data Deletion" button located directly in settings.
+- Deletion initiates an immediate purge of personal identifiers, phone numbers, and device tokens without requiring email correspondence or customer support intervention.
+- Supplementary web deletion portals are maintained at `https://medrescue.jo/account/delete`.
 
 ---
 
@@ -64,15 +69,17 @@ Apple Guideline 1.4.1 mandates:
 ```
 
 ### 2.1 Health Content & Government Affiliation Policy
-* **Government Relationship Disclosure**: MED-RESCUE is submitted under an authorized partnership with the Ministry of Health Jordan. The formal MoU and MoH certification letter are uploaded directly to the Google Play Console "Government Apps" declaration section.
-* **Health Declarations**: In the Play Console "Health Apps Declaration", MED-RESCUE is classified as:
-  * *Category*: Emergency Response & Healthcare Navigation (Informational).
-  * *Features*: Emergency facility directory, certified first-aid references, and volunteer drill coordination.
+
+- **Government Relationship Disclosure**: MED-RESCUE is submitted under an authorized partnership with the Ministry of Health Jordan. The formal MoU and MoH certification letter are uploaded directly to the Google Play Console "Government Apps" declaration section.
+- **Health Declarations**: In the Play Console "Health Apps Declaration", MED-RESCUE is classified as:
+  - _Category_: Emergency Response & Healthcare Navigation (Informational).
+  - _Features_: Emergency facility directory, certified first-aid references, and volunteer drill coordination.
 
 ### 2.2 Background Location Prominent In-App Disclosure (Responder App)
+
 Google Play requires a dedicated, full-screen disclosure before the system runtime permission dialog appears.
 
-* **In-App Modal Implementation**:
+- **In-App Modal Implementation**:
   ```
   +---------------------------------------------------------------+
   |                 مشاركة الموقع الجغرافي أثناء النوبة               |
@@ -94,30 +101,33 @@ Google Play requires a dedicated, full-screen disclosure before the system runti
   ```
 
 ### 2.3 Android 14 Foreground Service Types (`FOREGROUND_SERVICE_LOCATION`)
-* The responder app initiates `startForeground()` strictly when entering `ON_DUTY` mode.
-* The foreground service is tagged with `android:foregroundServiceType="location"`.
-* A persistent, non-dismissible notification is pinned to the Android notification drawer:
-  * *"مسعف: نوبة عمل ميداني نشطة • يتم تحديث موقعك لتنسيق التمارين"*
+
+- The responder app initiates `startForeground()` strictly when entering `ON_DUTY` mode.
+- The foreground service is tagged with `android:foregroundServiceType="location"`.
+- A persistent, non-dismissible notification is pinned to the Android notification drawer:
+  - _"مسعف: نوبة عمل ميداني نشطة • يتم تحديث موقعك لتنسيق التمارين"_
 
 ### 2.4 Google Play Data Safety Form Declarations
 
-| Data Category | Data Element | Collected | Shared | Purpose | Ephemeral / Stored |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Location** | Approximate & Precise Location | Yes | No | App functionality (Proximity search & drill dispatch) | Ephemeral (Wiped after 24 hrs) |
-| **Personal Info** | Phone Number | Yes | No | Account management & authentication (OTP) | Encrypted storage |
-| **Health Info** | Medical / Health Data | **NO** | **NO** | N/A (App does not collect patient health records) | Not Stored |
-| **Device IDs** | Push Notification Token (FCM) | Yes | No | Dispatch alerts & system notifications | Deleted upon logout |
+| Data Category     | Data Element                   | Collected | Shared | Purpose                                               | Ephemeral / Stored             |
+| :---------------- | :----------------------------- | :-------- | :----- | :---------------------------------------------------- | :----------------------------- |
+| **Location**      | Approximate & Precise Location | Yes       | No     | App functionality (Proximity search & drill dispatch) | Ephemeral (Wiped after 24 hrs) |
+| **Personal Info** | Phone Number                   | Yes       | No     | Account management & authentication (OTP)             | Encrypted storage              |
+| **Health Info**   | Medical / Health Data          | **NO**    | **NO** | N/A (App does not collect patient health records)     | Not Stored                     |
+| **Device IDs**    | Push Notification Token (FCM)  | Yes       | No     | Dispatch alerts & system notifications                | Deleted upon logout            |
 
 ---
 
 ## 3. Sovereign Regulatory & Life-Safety Boundaries
 
 ### 3.1 Civil Defense Directorate (CDD / 911) Non-Interference Mandate
+
 1. **Zero Fake Emergency Response**: The application contains no simulated CAD channels that connect to live 911 dispatch lines.
 2. **Explicit Pilot Distinction**: Every responder exercise is cryptographically watermarked as a simulation.
 3. **No Unverified Real-Time Ambulance Claims**: The application explicitly disclaims the ability to summon a government ambulance directly through the app until official MoH/CDD integration is certified.
 
 ### 3.2 Jordan Personal Data Protection Law (PDPL) No. 24 of 2023
-* All data at rest is encrypted using AES-256 in sovereign Jordanian data centers.
-* Zero cross-border transfers to non-approved international cloud jurisdictions.
-* Complete data subject access and erasure workflows verified.
+
+- All data at rest is encrypted using AES-256 in sovereign Jordanian data centers.
+- Zero cross-border transfers to non-approved international cloud jurisdictions.
+- Complete data subject access and erasure workflows verified.

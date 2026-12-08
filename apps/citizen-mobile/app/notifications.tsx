@@ -1,13 +1,5 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  SafeAreaView,
-  StatusBar,
-  TouchableOpacity,
-} from 'react-native';
+import { View, Text, ScrollView, StyleSheet, SafeAreaView, StatusBar } from 'react-native';
 import { router } from 'expo-router';
 import { useTheme, AppHeader } from '@med-rescue/ui-components';
 
@@ -23,7 +15,7 @@ interface NotificationItem {
 }
 
 export default function NotificationsScreen() {
-  const { tokens, t, isRTL } = useTheme();
+  const { t } = useTheme();
 
   const [notifications, setNotifications] = useState<NotificationItem[]>([
     {
@@ -31,8 +23,10 @@ export default function NotificationsScreen() {
       type: 'CIVIL_DEFENSE',
       titleAr: 'تنبيه دفاع مدني: منخفض جوي وسيول',
       titleEn: 'Civil Defense Alert: Heavy Rain & Flash Floods',
-      bodyAr: 'تهيب مديرية الأمن العام / الدفاع المدني بالمواطنين تجنب مجاري السيول والأودية في كافة المحافظات.',
-      bodyEn: 'Public Security / Civil Defense urges citizens to avoid flood channels and valleys across all governorates.',
+      bodyAr:
+        'تهيب مديرية الأمن العام / الدفاع المدني بالمواطنين تجنب مجاري السيول والأودية في كافة المحافظات.',
+      bodyEn:
+        'Public Security / Civil Defense urges citizens to avoid flood channels and valleys across all governorates.',
       timestamp: 'منذ ساعتين / 2h ago',
       isRead: false,
     },
@@ -41,8 +35,10 @@ export default function NotificationsScreen() {
       type: 'HEALTH_ADVISORY',
       titleAr: 'تحديث جاهزية أقسام الطوارئ',
       titleEn: 'Emergency Department Readiness Update',
-      bodyAr: 'أقسام الطوارئ في مستشفيات البشير والجامعة الأردنية وحمزة تعمل بكامل طاقتها الاستيعابية.',
-      bodyEn: 'Emergency departments at Al-Bashir, JUH, and Prince Hamzah operating at full 24/7 readiness.',
+      bodyAr:
+        'أقسام الطوارئ في مستشفيات البشير والجامعة الأردنية وحمزة تعمل بكامل طاقتها الاستيعابية.',
+      bodyEn:
+        'Emergency departments at Al-Bashir, JUH, and Prince Hamzah operating at full 24/7 readiness.',
       timestamp: 'منذ يوم / 1d ago',
       isRead: true,
     },
@@ -74,20 +70,20 @@ export default function NotificationsScreen() {
         {notifications.length === 0 ? (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyIcon}>🔔</Text>
-            <Text style={styles.emptyTitle}>{t('لا توجد إشعارات جديدة', 'No notifications at this time')}</Text>
+            <Text style={styles.emptyTitle}>
+              {t('لا توجد إشعارات جديدة', 'No notifications at this time')}
+            </Text>
           </View>
         ) : (
           notifications.map((item) => (
-            <View
-              key={item.id}
-              style={[
-                styles.notifCard,
-                !item.isRead && styles.unreadCard,
-              ]}
-            >
+            <View key={item.id} style={[styles.notifCard, !item.isRead && styles.unreadCard]}>
               <View style={styles.iconCircle}>
                 <Text style={{ fontSize: 20 }}>
-                  {item.type === 'CIVIL_DEFENSE' ? '🚨' : item.type === 'HEALTH_ADVISORY' ? '🏥' : '📋'}
+                  {item.type === 'CIVIL_DEFENSE'
+                    ? '🚨'
+                    : item.type === 'HEALTH_ADVISORY'
+                      ? '🏥'
+                      : '📋'}
                 </Text>
               </View>
 

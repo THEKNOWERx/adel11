@@ -66,7 +66,12 @@ export interface OrganizationRecord {
   nameAr: string;
   nameEn: string;
   code: string;
-  orgType: 'MINISTRY_OF_HEALTH' | 'ROYAL_MEDICAL_SERVICES' | 'PRIVATE_HOSPITAL' | 'RED_CRESCENT' | 'DISPATCH_CENTER';
+  orgType:
+    | 'MINISTRY_OF_HEALTH'
+    | 'ROYAL_MEDICAL_SERVICES'
+    | 'PRIVATE_HOSPITAL'
+    | 'RED_CRESCENT'
+    | 'DISPATCH_CENTER';
   governorate: string;
   activeRespondersCount: number;
   totalIncidentsHandled: number;
@@ -130,7 +135,12 @@ export interface AuditLogRecord {
 export interface SecurityEventRecord {
   id: string;
   timestamp: string;
-  eventType: 'FAILED_LOGIN' | 'BRUTE_FORCE_BLOCK' | 'CROSS_TENANT_BLOCKED' | 'SESSION_REVOKED' | 'TAMPERED_TOKEN';
+  eventType:
+    | 'FAILED_LOGIN'
+    | 'BRUTE_FORCE_BLOCK'
+    | 'CROSS_TENANT_BLOCKED'
+    | 'SESSION_REVOKED'
+    | 'TAMPERED_TOKEN';
   severity: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
   sourceIp: string;
   targetedUserPhone?: string;
@@ -224,7 +234,8 @@ export const SYNTHETIC_INCIDENTS: IncidentRecord[] = [
     latitude: 31.9632,
     longitude: 35.9014,
     status: 'COMPLETED',
-    description: 'أعراض جلطة دماغية حادة (FAST) - صعوبة نطق وخزل في الجانب الأيمن، تم الإسعاف والتحويل لمستشفى الأردن',
+    description:
+      'أعراض جلطة دماغية حادة (FAST) - صعوبة نطق وخزل في الجانب الأيمن، تم الإسعاف والتحويل لمستشفى الأردن',
     citizenPhoneMasked: '079****112',
     assignedResponderId: 'resp-001',
     assignedResponderName: 'أحمد النجار (مسعف متقدم)',
@@ -636,7 +647,8 @@ export const SYNTHETIC_SECURITY_EVENTS: SecurityEventRecord[] = [
     eventType: 'CROSS_TENANT_BLOCKED',
     severity: 'HIGH',
     sourceIp: '192.168.4.15',
-    description: 'تم حظر محاولة استعلام عبر المنظمات: مستخدم من الهلال الأحمر حاول الوصول لبلاغات الخدمات الطبية الملكية',
+    description:
+      'تم حظر محاولة استعلام عبر المنظمات: مستخدم من الهلال الأحمر حاول الوصول لبلاغات الخدمات الطبية الملكية',
     isMitigated: true,
   },
   {
@@ -646,7 +658,8 @@ export const SYNTHETIC_SECURITY_EVENTS: SecurityEventRecord[] = [
     severity: 'CRITICAL',
     sourceIp: '82.212.90.11',
     targetedUserPhone: '079****001',
-    description: 'تم حظر عنوان IP تلقائياً لتجاوز الحد الأقصى لمحاولات إدخال رمز التحقق OTP (5 محاولات خاطئة متتالية)',
+    description:
+      'تم حظر عنوان IP تلقائياً لتجاوز الحد الأقصى لمحاولات إدخال رمز التحقق OTP (5 محاولات خاطئة متتالية)',
     isMitigated: true,
   },
   {

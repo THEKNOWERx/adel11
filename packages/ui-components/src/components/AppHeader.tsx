@@ -1,35 +1,54 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-  StyleSheet,
-  Linking,
-  ViewStyle,
-  StyleProp,
-} from 'react-native';
+import { View, Text, Pressable, StyleSheet, Linking, ViewStyle, StyleProp } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
+
+export interface AppHeaderAction {
+  labelAr: string;
+  labelEn: string;
+  onPress: () => void;
+}
 
 export interface AppHeaderProps {
   titleAr: string;
   titleEn: string;
+  subtitleAr?: string;
+  subtitleEn?: string;
   onBack?: () => void;
+  /** Alias of `onBack`. */
+  onBackPress?: () => void;
+  /** Defaults to showing the back button whenever a back handler is provided. */
   showBack?: boolean;
+  /** Alias of `showBack`. */
+  showBackButton?: boolean;
   showLanguageToggle?: boolean;
   show911Call?: boolean;
+  /** Alias of `show911Call`. */
+  showCall911?: boolean;
+  /** Optional trailing text action. Replaces the built-in language toggle when provided. */
+  rightAction?: AppHeaderAction;
   style?: StyleProp<ViewStyle>;
 }
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
   titleAr,
   titleEn,
+  subtitleAr,
+  subtitleEn,
   onBack,
-  showBack = false,
+  onBackPress,
+  showBack,
+  showBackButton,
   showLanguageToggle = true,
-  show911Call = true,
+  show911Call,
+  showCall911,
+  rightAction,
   style,
 }) => {
   const { tokens, t, isRTL, locale, toggleLocale } = useTheme();
+  const backHandler = onBack ?? onBackPress;
+  const shouldShowBack = (showBack ?? showBackButton ?? true) && backHandler !== undefined;
+  const shouldShow911 = show911Call ?? showCall911 ?? true;
+  const hasSubtitle = Boolean(subtitleAr || subtitleEn);
 
   const handleCall911 = () => {
     Linking.openURL('tel:911').catch(() => {
@@ -52,18 +71,16 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     >
       {/* Leading Section: Back Button */}
       <View style={styles.leading}>
-        {showBack && onBack ? (
+        {shouldShowBack ? (
           <Pressable
             accessible={true}
             accessibilityRole="button"
             accessibilityLabel={t('الرجوع للخلف', 'Go back')}
-            onPress={onBack}
+            onPress={backHandler}
             style={styles.backButton}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
           >
-            <Text style={styles.backIcon}>
-              {isRTL ? '→' : '←'}
-            </Text>
+            <Text style={styles.backIcon}>{isRTL ? '→' : '←'}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -75,7 +92,9 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           style={[
             styles.title,
             {
-              fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+              fontFamily: isRTL
+                ? tokens.typography.fontFamily.arabic
+                : tokens.typography.fontFamily.latin,
               fontSize: tokens.typography.fontSize.title3,
               color: tokens.colors.brand.contrastText,
             },
@@ -83,20 +102,35 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         >
           {t(titleAr, titleEn)}
         </Text>
+        {hasSubtitle ? (
+          <Text
+            numberOfLines={1}
+            style={[
+              styles.subtitle,
+              {
+                fontFamily: isRTL
+                  ? tokens.typography.fontFamily.arabic
+                  : tokens.typography.fontFamily.latin,
+                fontSize: tokens.typography.fontSize.caption1,
+                color: tokens.colors.brand.contrastText,
+              },
+            ]}
+          >
+            {t(subtitleAr ?? subtitleEn ?? '', subtitleEn ?? subtitleAr ?? '')}
+          </Text>
+        ) : null}
       </View>
 
       {/* Trailing Section: 911 Call Pill & Language Toggle */}
-      <View
-        style={[
-          styles.trailing,
-          { flexDirection: isRTL ? 'row-reverse' : 'row' },
-        ]}
-      >
-        {show911Call && (
+      <View style={[styles.trailing, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
+        {shouldShow911 && (
           <Pressable
             accessible={true}
             accessibilityRole="button"
-            accessibilityLabel={t('اتصال مباشر بطوارئ الدفاع المدني 911', 'Call Civil Defense 911 emergency directly')}
+            accessibilityLabel={t(
+              'اتصال مباشر بطوارئ الدفاع المدني 911',
+              'Call Civil Defense 911 emergency directly',
+            )}
             onPress={handleCall911}
             style={[
               styles.call911Button,
@@ -111,7 +145,26 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           </Pressable>
         )}
 
-        {showLanguageToggle && (
+        {rightAction ? (
+          <Pressable
+            accessible={true}
+            accessibilityRole="button"
+            accessibilityLabel={t(rightAction.labelAr, rightAction.labelEn)}
+            onPress={rightAction.onPress}
+            style={[
+              styles.langButton,
+              {
+                borderColor: tokens.colors.brand.primaryLight,
+                borderRadius: tokens.radii.sm,
+                marginStart: tokens.spacing.xs,
+              },
+            ]}
+          >
+            <Text style={styles.langText}>{t(rightAction.labelAr, rightAction.labelEn)}</Text>
+          </Pressable>
+        ) : null}
+
+        {showLanguageToggle && !rightAction && (
           <Pressable
             accessible={true}
             accessibilityRole="button"
@@ -126,9 +179,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               },
             ]}
           >
-            <Text style={styles.langText}>
-              {locale === 'ar' ? 'EN' : 'عربي'}
-            </Text>
+            <Text style={styles.langText}>{locale === 'ar' ? 'EN' : 'عربي'}</Text>
           </Pressable>
         )}
       </View>
@@ -162,6 +213,11 @@ const styles = StyleSheet.create({
   title: {
     fontWeight: '600',
     textAlign: 'center',
+  },
+  subtitle: {
+    opacity: 0.85,
+    textAlign: 'center',
+    marginTop: 2,
   },
   trailing: {
     alignItems: 'center',

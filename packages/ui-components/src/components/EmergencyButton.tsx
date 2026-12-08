@@ -1,13 +1,5 @@
 import React, { useState, useRef } from 'react';
-import {
-  Pressable,
-  Text,
-  View,
-  StyleSheet,
-  ViewStyle,
-  StyleProp,
-  Vibration,
-} from 'react-native';
+import { Pressable, Text, View, StyleSheet, ViewStyle, StyleProp, Vibration } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
 
 export interface EmergencyButtonProps {
@@ -112,7 +104,9 @@ export const EmergencyButton: React.FC<EmergencyButtonProps> = ({
               width: tokens.touchTargets.emergencySosButtonDiameterPx,
               height: tokens.touchTargets.emergencySosButtonDiameterPx,
               borderRadius: tokens.radii.full,
-              backgroundColor: pressed ? tokens.colors.emergency.dark : tokens.colors.emergency.base,
+              backgroundColor: pressed
+                ? tokens.colors.emergency.dark
+                : tokens.colors.emergency.base,
               shadowColor: tokens.colors.emergency.base,
             },
             style,
@@ -123,7 +117,9 @@ export const EmergencyButton: React.FC<EmergencyButtonProps> = ({
               styles.label,
               {
                 color: tokens.colors.emergency.contrastText,
-                fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+                fontFamily: isRTL
+                  ? tokens.typography.fontFamily.arabic
+                  : tokens.typography.fontFamily.latin,
                 fontSize: tokens.typography.fontSize.title1,
                 fontWeight: tokens.typography.fontWeight.heavy,
               },
@@ -132,11 +128,7 @@ export const EmergencyButton: React.FC<EmergencyButtonProps> = ({
             {t(labelAr, labelEn)}
           </Text>
 
-          {isHolding && (
-            <Text style={styles.progressText}>
-              {holdProgress}%
-            </Text>
-          )}
+          {isHolding && <Text style={styles.progressText}>{holdProgress}%</Text>}
         </Pressable>
       </View>
 
@@ -145,7 +137,9 @@ export const EmergencyButton: React.FC<EmergencyButtonProps> = ({
           styles.sublabel,
           {
             color: tokens.colors.text.primary,
-            fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+            fontFamily: isRTL
+              ? tokens.typography.fontFamily.arabic
+              : tokens.typography.fontFamily.latin,
             fontSize: tokens.typography.fontSize.subhead,
             fontWeight: tokens.typography.fontWeight.bold,
           },

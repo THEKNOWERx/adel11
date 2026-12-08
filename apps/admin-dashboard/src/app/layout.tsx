@@ -8,17 +8,11 @@ export const metadata: Metadata = {
   description: 'Healthcare navigation and emergency administration portal for Jordan',
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ar" dir="rtl">
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased font-sans">
-        <Providers>
-          {children}
-        </Providers>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

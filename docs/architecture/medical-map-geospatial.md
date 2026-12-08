@@ -12,6 +12,7 @@
 The **MED-RESCUE Medical Map System** provides real-time, clinically-verified geographic discovery of accredited healthcare facilities across all twelve governorates of the Hashemite Kingdom of Jordan.
 
 ### Core Architectural Principles
+
 1. **WGS84 EPSG:4326 PostGIS Geometry:** Spatial point representations indexed with high-performance Generalized Search Tree (`GiST`) indexes.
 2. **Approved Map Provider Abstraction:** A vendor-neutral adapter architecture decoupling client applications from proprietary map SDK lock-in (supporting Apple Maps, Google Maps, and OpenStreetMap).
 3. **Turn-by-Turn Navigation Handoff:** Native OS deep-linking protocol for safe route guidance during medical crises.
@@ -38,12 +39,12 @@ CREATE TABLE healthcare_facilities (
     district VARCHAR(100),
     address_description_ar TEXT NOT NULL,
     address_description_en TEXT,
-    
+
     -- Geographic Columns (WGS84 EPSG:4326)
     latitude NUMERIC(10, 7) NOT NULL,
     longitude NUMERIC(10, 7) NOT NULL,
     geom geometry(Point, 4326) NOT NULL,
-    
+
     -- Operational & Clinical Capabilities
     operating_status VARCHAR(30) DEFAULT 'NORMAL' NOT NULL,
     has_emergency_room BOOLEAN DEFAULT FALSE NOT NULL,
@@ -54,13 +55,13 @@ CREATE TABLE healthcare_facilities (
     updated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
 
     -- Constraints & Territory Boundaries
-    CONSTRAINT check_facility_jordan_coordinates 
+    CONSTRAINT check_facility_jordan_coordinates
         CHECK (latitude >= 29.18 AND latitude <= 33.38 AND longitude >= 34.95 AND longitude <= 39.30),
-    CONSTRAINT check_facility_governorate 
+    CONSTRAINT check_facility_governorate
         CHECK (governorate IN ('Amman', 'Zarqa', 'Irbid', 'Aqaba', 'Mafraq', 'Jerash', 'Ajloun', 'Balqa', 'Madaba', 'Karak', 'Tafilah', 'Maan')),
-    CONSTRAINT check_facility_type 
+    CONSTRAINT check_facility_type
         CHECK (facility_type IN ('EMERGENCY_HOSPITAL', 'PUBLIC_HOSPITAL', 'PRIVATE_HOSPITAL', 'COMPREHENSIVE_CENTER', 'PRIMARY_CENTER', 'PHARMACY_24_7', 'POISON_CENTER')),
-    CONSTRAINT check_facility_operating_status 
+    CONSTRAINT check_facility_operating_status
         CHECK (operating_status IN ('NORMAL', 'HIGH_DEMAND', 'CRITICAL_DIVERT', 'CLOSED_TEMPORARY', 'UNVERIFIED'))
 );
 
@@ -75,7 +76,9 @@ CREATE INDEX ix_facility_geom_gist ON healthcare_facilities USING gist (geom);
 All endpoints are mounted under `/api/v1/facilities` and return the standardized `ApiResponseEnvelope[T]`.
 
 ### 3.1 `GET /api/v1/facilities`
+
 Lists accredited medical facilities with administrative and operational filters.
+
 - **Query Parameters:**
   - `governorate` (string, optional): e.g. `'Amman'`, `'Irbid'`, `'Aqaba'`.
   - `type` (string, optional): Facility category code.
@@ -84,7 +87,9 @@ Lists accredited medical facilities with administrative and operational filters.
   - `limit` (int, default 50) & `offset` (int, default 0).
 
 ### 3.2 `GET /api/v1/facilities/nearby`
+
 Performs spherical geospatial radius search relative to citizen coordinates.
+
 - **Query Parameters:**
   - `lat` (float, required): WGS84 Latitude (enforces 29.18 to 33.38).
   - `lng` (float, required): WGS84 Longitude (enforces 34.95 to 39.30).
@@ -100,19 +105,25 @@ Performs spherical geospatial radius search relative to citizen coordinates.
   ```
 
 ### 3.3 `GET /api/v1/facilities/{facility_id}`
+
 Retrieves complete verified facility profile:
+
 - Weekly operating hours (`FacilityOperatingHour` 0=Sunday to 6=Saturday).
 - Available clinical services (`FacilityService`, e.g., `ADULT_ICU`, `ANTIVENOM_SERUM`, `BURNS_UNIT`).
 - Direct emergency phone extensions (`FacilityContact`).
 - Verification audit trail (`FacilityVerificationRecord`).
 
 ### 3.4 `GET /api/v1/facilities/search`
+
 Bilingual fuzzy search with Arabic diacritic normalization:
+
 - **Query Parameters:** `q` (string, min 2 chars), `governorate`, `type`.
 - Normalizes hamzas (`أ`, `إ`, `آ` -> `ا`), taa marbuta (`ة` -> `ه`), and removes tashkeel diacritics.
 
 ### 3.5 `GET /api/v1/facilities/categories`
+
 Returns taxonomy of facility types with current national distribution metrics:
+
 - `EMERGENCY_HOSPITAL` (24/7 Trauma Centers)
 - `PUBLIC_HOSPITAL` (MoH, Royal Medical Services, University Hospitals)
 - `PRIVATE_HOSPITAL` (Accredited Private Hospitals)
@@ -150,7 +161,9 @@ Client applications interact with the map engine through the `MapProviderAdapter
 ```
 
 ### Turn-by-Turn Navigation Handoff Architecture
+
 When a citizen initiates navigation to a hospital or pharmacy:
+
 1. **Target Validation:** Asserts coordinates fall within Jordanian borders (`isWithinJordanBounds`).
 2. **Platform Deep-Link Dispatch:**
    - **iOS:** Dispatches `maps://app?daddr={lat},{lng}&q={name}&dirflg=d` (Apple Maps).

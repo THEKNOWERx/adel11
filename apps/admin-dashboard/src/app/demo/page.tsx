@@ -6,16 +6,46 @@ import { ConsoleHeader } from '../../components/layout/ConsoleHeader';
 
 // 11 Canonical Emergency Categories from First Response 911
 const EMERGENCY_CATEGORIES = [
-  { id: 'cardiac', labelAr: 'طارئ قلبي', labelEn: 'Cardiac Emergency', icon: '🫀', color: '#FF2A55' },
-  { id: 'respiratory', labelAr: 'صعوبة تنفس', labelEn: 'Respiratory Distress', icon: '🫁', color: '#00E5FF' },
+  {
+    id: 'cardiac',
+    labelAr: 'طارئ قلبي',
+    labelEn: 'Cardiac Emergency',
+    icon: '🫀',
+    color: '#FF2A55',
+  },
+  {
+    id: 'respiratory',
+    labelAr: 'صعوبة تنفس',
+    labelEn: 'Respiratory Distress',
+    icon: '🫁',
+    color: '#00E5FF',
+  },
   { id: 'traffic', labelAr: 'حادث سير', labelEn: 'Traffic Accident', icon: '🚗', color: '#F59E0B' },
-  { id: 'trauma', labelAr: 'نزيف وإصابات', labelEn: 'Bleeding & Trauma', icon: '🩹', color: '#FF2A55' },
-  { id: 'unconscious', labelAr: 'فقدان وعي', labelEn: 'Unconsciousness', icon: '👤', color: '#8B5CF6' },
+  {
+    id: 'trauma',
+    labelAr: 'نزيف وإصابات',
+    labelEn: 'Bleeding & Trauma',
+    icon: '🩹',
+    color: '#FF2A55',
+  },
+  {
+    id: 'unconscious',
+    labelAr: 'فقدان وعي',
+    labelEn: 'Unconsciousness',
+    icon: '👤',
+    color: '#8B5CF6',
+  },
   { id: 'fire', labelAr: 'حريق', labelEn: 'Fire Incident', icon: '🔥', color: '#EF4444' },
   { id: 'poisoning', labelAr: 'تسمم', labelEn: 'Poisoning', icon: '⚠️', color: '#F97316' },
   { id: 'choking', labelAr: 'اختناق', labelEn: 'Choking', icon: '🌬️', color: '#06B6D4' },
   { id: 'seizure', labelAr: 'تشنجات ونوبات', labelEn: 'Seizures', icon: '⚡', color: '#EC4899' },
-  { id: 'fracture', labelAr: 'سقوط وكسور', labelEn: 'Falls & Fractures', icon: '🦴', color: '#EAB308' },
+  {
+    id: 'fracture',
+    labelAr: 'سقوط وكسور',
+    labelEn: 'Falls & Fractures',
+    icon: '🦴',
+    color: '#EAB308',
+  },
   { id: 'other', labelAr: 'طارئ طبي آخر', labelEn: 'Other Medical', icon: '🩺', color: '#10B981' },
 ];
 
@@ -28,8 +58,8 @@ const QUICK_SCENARIOS = [
 export default function InteractiveDemoPage() {
   const [currentStep, setCurrentStep] = useState<number>(1);
   const [selectedCategory, setSelectedCategory] = useState<string>('cardiac');
-  const [incidentText, setIncidentText] = useState<string>(QUICK_SCENARIOS[0]);
-  const [inLifeDanger, setInLifeDanger] = useState<boolean>(true);
+  const [incidentText, setIncidentText] = useState<string>(QUICK_SCENARIOS[0] ?? '');
+  const [, setInLifeDanger] = useState<boolean>(true);
   const [isRecording, setIsRecording] = useState<boolean>(false);
   const [cprCount, setCprCount] = useState<number>(0);
   const [cprRunning, setCprRunning] = useState<boolean>(false);
@@ -105,8 +135,8 @@ export default function InteractiveDemoPage() {
                   idx + 1 === currentStep
                     ? 'bg-[#FF2A55] shadow-lg shadow-[#FF2A55]/50'
                     : idx + 1 < currentStep
-                    ? 'bg-[#00E5FF]'
-                    : 'bg-[#1E293B]'
+                      ? 'bg-[#00E5FF]'
+                      : 'bg-[#1E293B]'
                 }`}
                 title={`الخطوة ${idx + 1}`}
               />
@@ -127,7 +157,8 @@ export default function InteractiveDemoPage() {
               منظومة الاستجابة الطارئة الأولى
             </h2>
             <p className="text-sm text-slate-400 mb-10 max-w-md mx-auto leading-relaxed">
-              إذا كنت تواجه حالة إسعافية حرجة، اضغط زر النجدة الفوري لإشعار الدفاع المدني وأقرب المستجيبين المرخصين في محيطك فوراً.
+              إذا كنت تواجه حالة إسعافية حرجة، اضغط زر النجدة الفوري لإشعار الدفاع المدني وأقرب
+              المستجيبين المرخصين في محيطك فوراً.
             </p>
 
             {/* Glowing Concentric Animated SOS Button */}
@@ -218,9 +249,15 @@ export default function InteractiveDemoPage() {
         {currentStep === 3 && (
           <div className="bg-[#0E1726] border border-[#1E293B] rounded-3xl p-6 sm:p-8 max-w-3xl mx-auto shadow-2xl">
             <div className="text-center mb-6">
-              <span className="text-xs font-mono text-[#FF2A55] uppercase">التصنيف السريري الفوري</span>
-              <h3 className="text-xl sm:text-2xl font-bold text-white mt-1">ما هو نوع الطارئ الطبي الذي تشهده؟</h3>
-              <p className="text-xs text-slate-400 mt-1">حدد الفئة الأقرب لتوجيه التخصص والمعدات المناسبة</p>
+              <span className="text-xs font-mono text-[#FF2A55] uppercase">
+                التصنيف السريري الفوري
+              </span>
+              <h3 className="text-xl sm:text-2xl font-bold text-white mt-1">
+                ما هو نوع الطارئ الطبي الذي تشهده؟
+              </h3>
+              <p className="text-xs text-slate-400 mt-1">
+                حدد الفئة الأقرب لتوجيه التخصص والمعدات المناسبة
+              </p>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
@@ -274,7 +311,9 @@ export default function InteractiveDemoPage() {
 
             {/* Quick Fill Preset Scenarios */}
             <div className="mb-4 space-y-2">
-              <span className="text-[11px] text-slate-400 block">سيناريوهات سريعة (اضغط للتعبئة):</span>
+              <span className="text-[11px] text-slate-400 block">
+                سيناريوهات سريعة (اضغط للتعبئة):
+              </span>
               <div className="flex flex-col gap-2">
                 {QUICK_SCENARIOS.map((scenario, i) => (
                   <button
@@ -326,7 +365,9 @@ export default function InteractiveDemoPage() {
         {/* ========================================================================= */}
         {currentStep === 5 && (
           <div className="bg-[#0E1726] border border-[#1E293B] rounded-3xl p-8 max-w-xl mx-auto shadow-2xl text-center">
-            <span className="text-xs font-mono text-[#FF2A55] uppercase">بوابة الفرز الطارئ الحاسم</span>
+            <span className="text-xs font-mono text-[#FF2A55] uppercase">
+              بوابة الفرز الطارئ الحاسم
+            </span>
             <div className="w-20 h-20 mx-auto my-4 rounded-full bg-[#FF2A55]/15 border border-[#FF2A55]/30 flex items-center justify-center text-4xl">
               ⚠️
             </div>
@@ -334,7 +375,8 @@ export default function InteractiveDemoPage() {
               هل يوجد شخص في خطر مباشر على الحياة؟
             </h3>
             <p className="text-xs text-slate-400 mb-8 max-w-md mx-auto leading-relaxed">
-              الإجابة بـ "نعم" ترفع فوراً مستوى الإنذار إلى (أحمر — حرج ESI-1) وتطلق تنبيهاً ذو أولوية قصوى لغرفة عمليات الدفاع المدني.
+              الإجابة بـ "نعم" ترفع فوراً مستوى الإنذار إلى (أحمر — حرج ESI-1) وتطلق تنبيهاً ذو أولوية
+              قصوى لغرفة عمليات الدفاع المدني.
             </p>
 
             <div className="grid grid-cols-2 gap-4 mb-6">
@@ -380,7 +422,9 @@ export default function InteractiveDemoPage() {
                       ● أحمر — حرجة مهددة للحياة
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400 mt-1">تم توجيه وحدة إسعاف ومستجيب أول معتمد</p>
+                  <p className="text-xs text-slate-400 mt-1">
+                    تم توجيه وحدة إسعاف ومستجيب أول معتمد
+                  </p>
                 </div>
 
                 <div className="text-left font-mono">
@@ -392,7 +436,7 @@ export default function InteractiveDemoPage() {
               {/* Simulated Visual Vector Map */}
               <div className="h-64 sm:h-80 bg-[#080D1A] rounded-2xl border border-[#1E293B] relative overflow-hidden flex items-center justify-center">
                 <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#00E5FF_1px,transparent_1px)] [background-size:16px_16px]" />
-                
+
                 {/* Caller Marker */}
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
                   <div className="w-10 h-10 rounded-full bg-[#FF2A55] text-white flex items-center justify-center font-bold text-lg shadow-lg shadow-[#FF2A55]/50 animate-pulse">
@@ -426,7 +470,9 @@ export default function InteractiveDemoPage() {
 
               {/* Milestone Timeline */}
               <div className="space-y-3">
-                <h4 className="text-xs font-mono text-slate-400 uppercase">سجل مراحل الاستجابة الفورية</h4>
+                <h4 className="text-xs font-mono text-slate-400 uppercase">
+                  سجل مراحل الاستجابة الفورية
+                </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <div className="p-2.5 rounded-xl bg-[#080D1A] border border-[#1E293B] flex items-center gap-2 text-emerald-400">
                     <span>✓</span> استلام البلاغ وتثبيت الـ GPS
@@ -450,7 +496,7 @@ export default function InteractiveDemoPage() {
                 <span className="text-[11px] font-mono text-[#10B981] uppercase block mb-3">
                   المستجيب الأول المعيّن لموقعك
                 </span>
-                
+
                 <div className="flex items-center gap-4 mb-4">
                   <div className="w-14 h-14 rounded-2xl bg-[#1E293B] border border-[#10B981] flex items-center justify-center text-2xl">
                     🩺
@@ -461,7 +507,9 @@ export default function InteractiveDemoPage() {
                       <span className="text-[#10B981] text-xs font-bold">✓ موثّق</span>
                     </h4>
                     <p className="text-xs text-slate-400">مسعف متقدم — مستشفى الجامعة الأردنية</p>
-                    <p className="text-[11px] text-emerald-400 font-mono mt-0.5">يبعد 3.6 كم · وصول خلال 4 دقائق</p>
+                    <p className="text-[11px] text-emerald-400 font-mono mt-0.5">
+                      يبعد 3.6 كم · وصول خلال 4 دقائق
+                    </p>
                   </div>
                 </div>
 
@@ -521,9 +569,7 @@ export default function InteractiveDemoPage() {
 
             <div className="bg-[#080D1A] border border-[#1E293B] rounded-2xl p-4 mb-6">
               <span className="text-[11px] text-slate-400 block mb-1">نص إفادة المتصل:</span>
-              <p className="text-xs text-amber-200 italic leading-relaxed">
-                "{incidentText}"
-              </p>
+              <p className="text-xs text-amber-200 italic leading-relaxed">"{incidentText}"</p>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -550,14 +596,20 @@ export default function InteractiveDemoPage() {
         {/* ========================================================================= */}
         {currentStep === 8 && (
           <div className="bg-[#0E1726] border border-[#1E293B] rounded-3xl p-6 sm:p-8 max-w-2xl mx-auto shadow-2xl text-center">
-            <span className="text-xs font-mono text-[#00E5FF] uppercase">ملاحة المهمة الميدانية الحية</span>
+            <span className="text-xs font-mono text-[#00E5FF] uppercase">
+              ملاحة المهمة الميدانية الحية
+            </span>
             <h3 className="text-xl font-bold text-white mt-1 mb-4">التوجّه إلى موقع المصاب</h3>
 
             <div className="h-64 bg-[#080D1A] rounded-2xl border border-[#1E293B] relative flex items-center justify-center mb-6 overflow-hidden">
               <div className="text-center space-y-2">
                 <span className="text-4xl animate-bounce inline-block">🧭</span>
-                <p className="text-sm font-bold text-white">المسار: شارع زهران باتجاه الدوار الرابع</p>
-                <p className="text-xs text-[#10B981] font-mono">السرعة: 45 كم/ساعة · المسافة المتبقية: 800 متر</p>
+                <p className="text-sm font-bold text-white">
+                  المسار: شارع زهران باتجاه الدوار الرابع
+                </p>
+                <p className="text-xs text-[#10B981] font-mono">
+                  السرعة: 45 كم/ساعة · المسافة المتبقية: 800 متر
+                </p>
               </div>
             </div>
 
@@ -576,9 +628,15 @@ export default function InteractiveDemoPage() {
         {currentStep === 9 && (
           <div className="bg-[#0E1726] border border-[#1E293B] rounded-3xl p-6 sm:p-8 max-w-2xl mx-auto shadow-2xl">
             <div className="text-center mb-6">
-              <span className="text-xs font-mono text-[#FF2A55] uppercase">أدوات الإنعاش في الميدان</span>
-              <h3 className="text-xl font-bold text-white mt-1">مساعد الإنعاش القلبي الرئوي (CPR Metronome)</h3>
-              <p className="text-xs text-slate-400 mt-1">معدل الضغط الموصى به طبياً: 100–120 ضغطة في الدقيقة</p>
+              <span className="text-xs font-mono text-[#FF2A55] uppercase">
+                أدوات الإنعاش في الميدان
+              </span>
+              <h3 className="text-xl font-bold text-white mt-1">
+                مساعد الإنعاش القلبي الرئوي (CPR Metronome)
+              </h3>
+              <p className="text-xs text-slate-400 mt-1">
+                معدل الضغط الموصى به طبياً: 100–120 ضغطة في الدقيقة
+              </p>
             </div>
 
             {/* CPR Metronome Circle */}
@@ -647,7 +705,9 @@ export default function InteractiveDemoPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div className="p-3.5 rounded-2xl bg-[#080D1A] border border-[#1E293B]">
                 <span className="text-slate-400 block mb-1">المستشفى المستهدف:</span>
-                <span className="font-bold text-white">مدينة الحسين الطبية (طوارئ الملكة رانيا)</span>
+                <span className="font-bold text-white">
+                  مدينة الحسين الطبية (طوارئ الملكة رانيا)
+                </span>
               </div>
               <div className="p-3.5 rounded-2xl bg-[#080D1A] border border-[#1E293B]">
                 <span className="text-slate-400 block mb-1">زمن الاستجابة الكلي:</span>
@@ -661,7 +721,9 @@ export default function InteractiveDemoPage() {
 
             {/* QA Checklist */}
             <div className="bg-[#080D1A] border border-[#1E293B] rounded-2xl p-4 space-y-2 text-xs">
-              <span className="font-bold text-slate-300 block mb-2">قائمة التحقق وضبط الجودة السريرية:</span>
+              <span className="font-bold text-slate-300 block mb-2">
+                قائمة التحقق وضبط الجودة السريرية:
+              </span>
               <div className="flex items-center gap-2 text-emerald-400">
                 <span>✓</span> تم حضور المستجيب الأول وتطبيق بروتوكول الإنعاش القلبي الرئوي
               </div>
@@ -669,7 +731,8 @@ export default function InteractiveDemoPage() {
                 <span>✓</span> وصول دورية إسعاف الدفاع المدني واستلام العلامات الحيوية
               </div>
               <div className="flex items-center gap-2 text-emerald-400">
-                <span>✓</span> تشفير وتوثيق سجل البيانات وفق قانون حماية البيانات الشخصية الأردني (2023)
+                <span>✓</span> تشفير وتوثيق سجل البيانات وفق قانون حماية البيانات الشخصية الأردني
+                (2023)
               </div>
             </div>
 

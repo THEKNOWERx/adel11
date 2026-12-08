@@ -18,9 +18,7 @@ export const ResponderLoginSchema = z.object({
   phoneNumber: z
     .string()
     .regex(JORDAN_PHONE_REGEX, 'يرجى إدخال رقم هاتف أردني صحيح (مثال: 0791234567)'),
-  licenseNumber: z
-    .string()
-    .min(4, 'رقم ترخيص النقابة / مزاولة المهنة مطلوب (على الأقل 4 خانات)'),
+  licenseNumber: z.string().min(4, 'رقم ترخيص النقابة / مزاولة المهنة مطلوب (على الأقل 4 خانات)'),
 });
 
 /**

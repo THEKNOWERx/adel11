@@ -105,7 +105,7 @@ describe('Citizen Emergency SOS: Submission Safeguards & Network Handling', () =
     const result = await sosManager.submitIncident(
       { category: 'CARDIAC', location: validLocation },
       mockApiClient,
-      { mode: 'mock', appEnv: 'development', isOnline: false }
+      { mode: 'mock', appEnv: 'development', isOnline: false },
     );
 
     assert.strictEqual(result.success, false);
@@ -133,14 +133,14 @@ describe('Citizen Emergency SOS: Submission Safeguards & Network Handling', () =
     const promise1 = sosManager.submitIncident(
       { category: 'CARDIAC', location: validLocation },
       mockApiClient,
-      { mode: 'mock', appEnv: 'development', isOnline: true }
+      { mode: 'mock', appEnv: 'development', isOnline: true },
     );
 
     // Immediate second tap while promise1 is in-flight
     const promise2 = sosManager.submitIncident(
       { category: 'CARDIAC', location: validLocation },
       mockApiClient,
-      { mode: 'mock', appEnv: 'development', isOnline: true }
+      { mode: 'mock', appEnv: 'development', isOnline: true },
     );
 
     const [res1, res2] = await Promise.all([promise1, promise2]);
@@ -162,7 +162,7 @@ describe('Citizen Emergency SOS: Submission Safeguards & Network Handling', () =
     const result = await sosManager.submitIncident(
       { category: 'TRAUMA', location: validLocation },
       mockApiClient,
-      { mode: 'mock', appEnv: 'development', isOnline: true }
+      { mode: 'mock', appEnv: 'development', isOnline: true },
     );
 
     assert.strictEqual(result.success, false);
@@ -196,7 +196,7 @@ describe('Citizen Emergency SOS: Submission Safeguards & Network Handling', () =
         location: validLocation,
       },
       mockApiClient,
-      { mode: 'mock', appEnv: 'development', isOnline: true }
+      { mode: 'mock', appEnv: 'development', isOnline: true },
     );
 
     assert.strictEqual(result.success, true);
@@ -209,7 +209,10 @@ describe('Citizen Emergency SOS: Submission Safeguards & Network Handling', () =
     const messageEn = result.confirmationMessageEn.toLowerCase();
     assert.strictEqual(messageEn.includes('minutes away'), false);
     assert.strictEqual(messageEn.includes('arriving in'), false);
-    assert.ok(result.confirmationMessageEn.includes('training mode') || result.confirmationMessageEn.includes('Simulated'));
+    assert.ok(
+      result.confirmationMessageEn.includes('training mode') ||
+        result.confirmationMessageEn.includes('Simulated'),
+    );
   });
 });
 
@@ -248,7 +251,10 @@ describe('Citizen Emergency SOS: Cancellation & Configuration Safety', () => {
     });
     assert.strictEqual(sosManager.getStatus(), 'SUBMITTED');
 
-    const cancelled = await sosManager.cancelEmergency('Accidental panic button press', mockApiClient);
+    const cancelled = await sosManager.cancelEmergency(
+      'Accidental panic button press',
+      mockApiClient,
+    );
     assert.strictEqual(cancelled, true);
     assert.strictEqual(sosManager.getStatus(), 'CANCELLED');
     assert.strictEqual(sosManager.getActiveIncidentId(), null);
@@ -274,7 +280,7 @@ describe('Citizen Emergency SOS: Cancellation & Configuration Safety', () => {
     const result = await sosManager.submitIncident(
       { category: 'CARDIAC', location: validLoc },
       mockApiClient,
-      { mode: 'live', appEnv: 'development', isOnline: true }
+      { mode: 'live', appEnv: 'development', isOnline: true },
     );
 
     assert.strictEqual(result.success, false);

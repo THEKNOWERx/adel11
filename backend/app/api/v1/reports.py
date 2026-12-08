@@ -3,6 +3,7 @@
 import json
 import uuid
 from datetime import UTC, datetime
+from typing import Any
 
 from fastapi import APIRouter, Depends, Header, Query, Request, Response
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -38,7 +39,7 @@ async def get_metric_definitions(
         )
     ),
     x_correlation_id: str | None = Header(None, alias="X-Correlation-ID"),
-) -> dict:
+) -> dict[str, Any]:
     """Returns canonical definitions, mathematical formulas, and baseline requirements."""
     correlation_id = x_correlation_id or f"def-{uuid.uuid4().hex[:8]}"
     definitions_dict = {k: v.model_dump() for k, v in METRIC_DEFINITIONS.items()}
@@ -55,7 +56,9 @@ async def get_operational_report(
     start_date: datetime | None = Query(None, description="Custom start date (ISO timestamp)"),
     end_date: datetime | None = Query(None, description="Custom end date (ISO timestamp)"),
     governorate: str | None = Query(None, description="Filter by Jordanian governorate or ALL"),
-    organization_id: uuid.UUID | None = Query(None, description="Filter by healthcare organization ID"),
+    organization_id: uuid.UUID | None = Query(
+        None, description="Filter by healthcare organization ID"
+    ),
     current_user: AuthenticatedUser = Depends(
         require_role(
             SystemRole.SYSTEM_ADMIN,
@@ -66,7 +69,7 @@ async def get_operational_report(
     ),
     db: AsyncSession = Depends(get_db_session),
     x_correlation_id: str | None = Header(None, alias="X-Correlation-ID"),
-) -> dict:
+) -> dict[str, Any]:
     """Computes all 8 operational metrics with strict privacy aggregation and multi-tenant scoping."""
     correlation_id = x_correlation_id or f"rep-{uuid.uuid4().hex[:8]}"
 
@@ -80,7 +83,9 @@ async def get_operational_report(
         organization_id=organization_id,
     )
 
-    return create_success_response(data=report.model_dump(mode="json"), correlation_id=correlation_id)
+    return create_success_response(
+        data=report.model_dump(mode="json"), correlation_id=correlation_id
+    )
 
 
 @router.get(
@@ -89,12 +94,14 @@ async def get_operational_report(
 )
 async def export_operational_report(
     request: Request,
-    format: str = Query("csv", regex="^(csv|json)$", description="Export format: csv or json"),
+    format: str = Query("csv", pattern="^(csv|json)$", description="Export format: csv or json"),
     preset: str | None = Query(None, description="Preset interval: 24h, 7d, 30d, 90d, custom"),
     start_date: datetime | None = Query(None, description="Custom start date (ISO timestamp)"),
     end_date: datetime | None = Query(None, description="Custom end date (ISO timestamp)"),
     governorate: str | None = Query(None, description="Filter by Jordanian governorate or ALL"),
-    organization_id: uuid.UUID | None = Query(None, description="Filter by healthcare organization ID"),
+    organization_id: uuid.UUID | None = Query(
+        None, description="Filter by healthcare organization ID"
+    ),
     current_user: AuthenticatedUser = Depends(
         require_role(
             SystemRole.SYSTEM_ADMIN,

@@ -17,7 +17,7 @@ import { EmergencyContactSchema } from '../src/validation/profileSchemas';
 import type { EmergencyContact } from '@med-rescue/shared-types';
 
 export default function EmergencyContactsScreen() {
-  const { tokens, t, isRTL } = useTheme();
+  const { t, isRTL } = useTheme();
 
   const [contacts, setContacts] = useState<EmergencyContact[]>([
     {
@@ -77,7 +77,10 @@ export default function EmergencyContactsScreen() {
   const handleDelete = (id: string) => {
     Alert.alert(
       t('حذف جهة الاتصال', 'Delete Contact'),
-      t('هل أنت متأكد من رغبتك في حذف جهة الاتصال هذه؟', 'Are you sure you want to delete this contact?'),
+      t(
+        'هل أنت متأكد من رغبتك في حذف جهة الاتصال هذه؟',
+        'Are you sure you want to delete this contact?',
+      ),
       [
         { text: t('إلغاء', 'Cancel'), style: 'cancel' },
         {
@@ -85,7 +88,7 @@ export default function EmergencyContactsScreen() {
           style: 'destructive',
           onPress: () => setContacts((prev) => prev.filter((c) => c.id !== id)),
         },
-      ]
+      ],
     );
   };
 
@@ -106,14 +109,16 @@ export default function EmergencyContactsScreen() {
         <Text style={[styles.heading, { textAlign: isRTL ? 'right' : 'left' }]}>
           {t(
             'سيتم إشعار جهات الاتصال الأساسية تلقائياً عند قيامك بإرسال طلب استغاثة SOS مؤكد.',
-            'Primary contacts will be notified automatically upon a confirmed SOS dispatch.'
+            'Primary contacts will be notified automatically upon a confirmed SOS dispatch.',
           )}
         </Text>
 
         {/* Add Contact Card / Form */}
         {isAdding ? (
           <View style={styles.addCard}>
-            <Text style={styles.addCardTitle}>{t('إضافة جهة اتصال طوارئ جديدة', 'Add Emergency Contact')}</Text>
+            <Text style={styles.addCardTitle}>
+              {t('إضافة جهة اتصال طوارئ جديدة', 'Add Emergency Contact')}
+            </Text>
 
             {formError && <Text style={styles.errorText}>{formError}</Text>}
 
@@ -126,7 +131,10 @@ export default function EmergencyContactsScreen() {
 
             <TextInput
               style={styles.input}
-              placeholder={t('صلة القرابة (أب، أم، زوج، طبيب)', 'Relationship (Father, Spouse, Doctor)')}
+              placeholder={t(
+                'صلة القرابة (أب، أم، زوج، طبيب)',
+                'Relationship (Father, Spouse, Doctor)',
+              )}
               value={relationship}
               onChangeText={setRelationship}
             />
@@ -139,10 +147,7 @@ export default function EmergencyContactsScreen() {
               onChangeText={setPhoneNumber}
             />
 
-            <TouchableOpacity
-              style={styles.primaryToggle}
-              onPress={() => setIsPrimary(!isPrimary)}
-            >
+            <TouchableOpacity style={styles.primaryToggle} onPress={() => setIsPrimary(!isPrimary)}>
               <View style={[styles.toggleBox, isPrimary && styles.toggleBoxActive]}>
                 {isPrimary && <Text style={{ color: '#FFF', fontWeight: 'bold' }}>✓</Text>}
               </View>
@@ -152,7 +157,11 @@ export default function EmergencyContactsScreen() {
             </TouchableOpacity>
 
             <View style={styles.formBtnRow}>
-              <PrimaryButton titleAr="حفظ جهة الاتصال" titleEn="Save Contact" onPress={handleAddContact} />
+              <PrimaryButton
+                titleAr="حفظ جهة الاتصال"
+                titleEn="Save Contact"
+                onPress={handleAddContact}
+              />
               <TouchableOpacity style={styles.cancelBtn} onPress={() => setIsAdding(false)}>
                 <Text style={styles.cancelBtnText}>{t('إلغاء', 'Cancel')}</Text>
               </TouchableOpacity>
@@ -160,7 +169,9 @@ export default function EmergencyContactsScreen() {
           </View>
         ) : (
           <TouchableOpacity style={styles.openAddBtn} onPress={() => setIsAdding(true)}>
-            <Text style={styles.openAddBtnText}>+ {t('إضافة جهة اتصال جديدة', 'Add New Emergency Contact')}</Text>
+            <Text style={styles.openAddBtnText}>
+              + {t('إضافة جهة اتصال جديدة', 'Add New Emergency Contact')}
+            </Text>
           </TouchableOpacity>
         )}
 

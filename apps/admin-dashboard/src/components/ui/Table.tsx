@@ -41,10 +41,7 @@ export function Table<T extends { id?: string | number }>({
         <tbody className="divide-y divide-slate-100">
           {data.length === 0 ? (
             <tr>
-              <td
-                colSpan={columns.length}
-                className="py-12 text-center text-sm text-slate-500"
-              >
+              <td colSpan={columns.length} className="py-12 text-center text-sm text-slate-500">
                 {emptyMessage}
               </td>
             </tr>
@@ -62,8 +59,8 @@ export function Table<T extends { id?: string | number }>({
                     {col.cell
                       ? col.cell(item)
                       : col.accessorKey
-                      ? (item[col.accessorKey] as unknown as React.ReactNode)
-                      : null}
+                        ? (item[col.accessorKey] as unknown as React.ReactNode)
+                        : null}
                   </td>
                 ))}
               </tr>

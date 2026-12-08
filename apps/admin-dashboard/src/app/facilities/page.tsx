@@ -4,25 +4,18 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { Card } from '../../components/ui/Card';
-import { Button } from '../../components/ui/Button';
 import { useLanguage } from '../../context/LanguageContext';
-import { useAuth } from '../../context/AuthContext';
 import { useQuery } from '../../hooks/useQuery';
-import { adminApiClient, DashboardFacility } from '../../services/adminApiClient';
+import { adminApiClient } from '../../services/adminApiClient';
 
 export default function FacilitiesPage() {
   const { t } = useLanguage();
-  const { user } = useAuth();
 
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [govFilter, setGovFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  const {
-    data: facilities,
-    isLoading,
-    refetch,
-  } = useQuery({
+  const { data: facilities, isLoading } = useQuery({
     queryKey: ['facilities-list', typeFilter, govFilter],
     queryFn: () => adminApiClient.getFacilities({ type: typeFilter, governorate: govFilter }),
   });
@@ -48,7 +41,7 @@ export default function FacilitiesPage() {
           <p className="text-sm text-slate-500 mt-1">
             {t(
               'المستشفيات، مراكز الطوارئ، ومحطات الإسعاف المعتمدة في كافة محافظات الأردن',
-              'Verified hospitals, emergency departments, trauma centers, and clinics in Jordan'
+              'Verified hospitals, emergency departments, trauma centers, and clinics in Jordan',
             )}
           </p>
         </div>
@@ -74,7 +67,10 @@ export default function FacilitiesPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t('ابحث باسم المستشفى أو المركز...', 'Search by hospital name or address...')}
+              placeholder={t(
+                'ابحث باسم المستشفى أو المركز...',
+                'Search by hospital name or address...',
+              )}
               className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#006699]"
             />
           </div>
@@ -142,7 +138,9 @@ export default function FacilitiesPage() {
                 filtered.map((facility) => (
                   <tr key={facility.id} className="hover:bg-slate-50 transition">
                     <td className="px-4 py-3">
-                      <div className="font-semibold text-slate-900">{t(facility.nameAr, facility.nameEn)}</div>
+                      <div className="font-semibold text-slate-900">
+                        {t(facility.nameAr, facility.nameEn)}
+                      </div>
                       <div className="text-xs text-slate-500">{facility.address}</div>
                     </td>
                     <td className="px-4 py-3 text-slate-700">{facility.governorate}</td>

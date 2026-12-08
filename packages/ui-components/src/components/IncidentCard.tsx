@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-  StyleSheet,
-  ViewStyle,
-  StyleProp,
-} from 'react-native';
+import { View, Text, Pressable, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
 import { StatusBadge } from './StatusBadge';
 
@@ -25,7 +18,6 @@ export interface IncidentCardProps {
 }
 
 export const IncidentCard: React.FC<IncidentCardProps> = ({
-  incidentId,
   categoryAr,
   categoryEn,
   severityLevel,
@@ -65,7 +57,7 @@ export const IncidentCard: React.FC<IncidentCardProps> = ({
           backgroundColor: tokens.colors.surface.card,
           borderRadius: tokens.radii.md,
           borderColor: tokens.colors.surface.border,
-          borderStartWidth: tokens.cards.triageIndicatorWidth,
+          borderStartWidth: tokens.components.cards.triageIndicatorWidth,
           borderStartColor: triageColor,
         },
         style,
@@ -74,12 +66,7 @@ export const IncidentCard: React.FC<IncidentCardProps> = ({
       accessibilityLabel={`${t(categoryAr, categoryEn)}, ${governorate}`}
     >
       {/* Header: ESI Badge and Time/Distance */}
-      <View
-        style={[
-          styles.headerRow,
-          { flexDirection: isRTL ? 'row-reverse' : 'row' },
-        ]}
-      >
+      <View style={[styles.headerRow, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
         <StatusBadge
           type="esi"
           value={severityLevel}
@@ -87,12 +74,7 @@ export const IncidentCard: React.FC<IncidentCardProps> = ({
           labelEn={severityLevel}
         />
 
-        <View
-          style={[
-            styles.metaContainer,
-            { flexDirection: isRTL ? 'row-reverse' : 'row' },
-          ]}
-        >
+        <View style={[styles.metaContainer, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
           {distanceMeters !== undefined && (
             <Text style={[styles.metaText, { color: tokens.colors.brand.primary }]}>
               📍 {(distanceMeters / 1000).toFixed(1)} {t('كم', 'km')}
@@ -100,12 +82,7 @@ export const IncidentCard: React.FC<IncidentCardProps> = ({
           )}
 
           {timeAgoMinutes !== undefined && (
-            <Text
-              style={[
-                styles.metaText,
-                { color: tokens.colors.text.tertiary, marginStart: 8 },
-              ]}
-            >
+            <Text style={[styles.metaText, { color: tokens.colors.text.tertiary, marginStart: 8 }]}>
               ⏱️ {t(`منذ ${timeAgoMinutes} دقيقة`, `${timeAgoMinutes}m ago`)}
             </Text>
           )}
@@ -118,7 +95,9 @@ export const IncidentCard: React.FC<IncidentCardProps> = ({
           styles.categoryTitle,
           {
             color: tokens.colors.text.primary,
-            fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+            fontFamily: isRTL
+              ? tokens.typography.fontFamily.arabic
+              : tokens.typography.fontFamily.latin,
             fontSize: tokens.typography.fontSize.callout,
             textAlign: isRTL ? 'right' : 'left',
           },
@@ -135,7 +114,9 @@ export const IncidentCard: React.FC<IncidentCardProps> = ({
             styles.landmarkText,
             {
               color: tokens.colors.text.secondary,
-              fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+              fontFamily: isRTL
+                ? tokens.typography.fontFamily.arabic
+                : tokens.typography.fontFamily.latin,
               textAlign: isRTL ? 'right' : 'left',
             },
           ]}
@@ -145,12 +126,7 @@ export const IncidentCard: React.FC<IncidentCardProps> = ({
       )}
 
       {/* Action Buttons */}
-      <View
-        style={[
-          styles.actionsRow,
-          { flexDirection: isRTL ? 'row-reverse' : 'row' },
-        ]}
-      >
+      <View style={[styles.actionsRow, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
         {onAccept && (
           <Pressable
             accessible={true}
@@ -162,9 +138,7 @@ export const IncidentCard: React.FC<IncidentCardProps> = ({
               { backgroundColor: tokens.colors.action.primary, borderRadius: tokens.radii.md },
             ]}
           >
-            <Text style={styles.acceptButtonText}>
-              {t('قبول والانطلاق ⚡', 'Accept & Go ⚡')}
-            </Text>
+            <Text style={styles.acceptButtonText}>{t('قبول والانطلاق ⚡', 'Accept & Go ⚡')}</Text>
           </Pressable>
         )}
 

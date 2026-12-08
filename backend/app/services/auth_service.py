@@ -150,7 +150,9 @@ class AuthService:
                 phone=normalized_phone,
                 is_active=True,
                 is_verified=True,
-                preferred_locale=payload.preferred_locale if hasattr(payload, "preferred_locale") else "ar",
+                preferred_locale=payload.preferred_locale
+                if hasattr(payload, "preferred_locale")
+                else "ar",
             )
             db.add(user)
             await db_flush(db)
@@ -240,19 +242,15 @@ class AuthService:
         presented_device_hash = hash_token(payload.device_fingerprint)
 
         # 2. Look up the device session
-        stmt = (
-            select(DeviceSession)
-            .where(DeviceSession.id == session_id)
-        )
+        stmt = select(DeviceSession).where(DeviceSession.id == session_id)
         result = await db_execute(db, stmt)
         session = result.scalar_one_or_none()
 
         # Replay Attack / Reuse Detection
         if not session or session.is_revoked or session.refresh_token_hash != presented_token_hash:
             # If an already revoked token is used, trigger emergency session invalidation for user!
-            revoke_all_stmt = (
-                select(DeviceSession)
-                .where(DeviceSession.user_id == user_id, DeviceSession.is_revoked.is_(False))
+            revoke_all_stmt = select(DeviceSession).where(
+                DeviceSession.user_id == user_id, DeviceSession.is_revoked.is_(False)
             )
             all_sessions = (await db_execute(db, revoke_all_stmt)).scalars().all()
             for s in all_sessions:
@@ -266,7 +264,11 @@ class AuthService:
 
         # 3. Check expiration
         now = datetime.now(UTC)
-        expires_at = session.expires_at if session.expires_at.tzinfo else session.expires_at.replace(tzinfo=UTC)
+        expires_at = (
+            session.expires_at
+            if session.expires_at.tzinfo
+            else session.expires_at.replace(tzinfo=UTC)
+        )
         if expires_at < now:
             session.is_revoked = True
             await db_commit(db)
@@ -298,7 +300,9 @@ class AuthService:
 
         if not user or not user.is_active:
             await db_commit(db)
-            raise ForbiddenException("User account is inactive or not found.", code=AppErrorCode.FORBIDDEN)
+            raise ForbiddenException(
+                "User account is inactive or not found.", code=AppErrorCode.FORBIDDEN
+            )
 
         user_roles = [ur.role.name for ur in user.user_roles if ur.role]
 

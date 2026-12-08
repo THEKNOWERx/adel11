@@ -16,7 +16,7 @@ import { callEmergencyCivilDefense } from '../../src/services/phoneDialer';
 
 export default function FirstAidArticleDetailScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
-  const { tokens, t, isRTL } = useTheme();
+  const { t, isRTL } = useTheme();
   const { data: article, isLoading } = useFirstAidArticle(slug || 'adult-cpr-cardiac');
 
   const [completedSteps, setCompletedSteps] = useState<Record<number, boolean>>({});
@@ -55,13 +55,15 @@ export default function FirstAidArticleDetailScreen() {
         />
         <View style={styles.centerContainer}>
           <Text style={styles.errorText}>
-            {t('لم يتم العثور على البروتوكول المطلوب.', 'The requested medical protocol could not be found.')}
+            {t(
+              'لم يتم العثور على البروتوكول المطلوب.',
+              'The requested medical protocol could not be found.',
+            )}
           </Text>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => router.back()}
-          >
-            <Text style={styles.backButtonText}>{t('العودة للمركز', 'Back to First Aid Center')}</Text>
+          <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+            <Text style={styles.backButtonText}>
+              {t('العودة للمركز', 'Back to First Aid Center')}
+            </Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -86,15 +88,16 @@ export default function FirstAidArticleDetailScreen() {
       {/* Offline Verified Indicator */}
       <View style={styles.offlineBanner}>
         <Text style={styles.offlineBannerText}>
-          ⚡ {t('متاح بدون إنترنت: محفوظ محلياً على جهازك', 'Offline Available: Certified Local Protocol')}
+          ⚡{' '}
+          {t(
+            'متاح بدون إنترنت: محفوظ محلياً على جهازك',
+            'Offline Available: Certified Local Protocol',
+          )}
         </Text>
       </View>
 
       <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          { direction: isRTL ? 'rtl' : 'ltr' },
-        ]}
+        contentContainerStyle={[styles.scrollContent, { direction: isRTL ? 'rtl' : 'ltr' }]}
         showsVerticalScrollIndicator={false}
       >
         {/* Severity & Audience Row */}
@@ -108,10 +111,14 @@ export default function FirstAidArticleDetailScreen() {
             <Text
               style={[
                 styles.severityBadgeText,
-                article.severityLevel === 'critical' ? styles.criticalBadgeText : styles.urgentBadgeText,
+                article.severityLevel === 'critical'
+                  ? styles.criticalBadgeText
+                  : styles.urgentBadgeText,
               ]}
             >
-              {article.severityLevel === 'critical' ? t('حالة حرجة جداً', 'Critical Emergency') : t('حالة عاجلة', 'Urgent Condition')}
+              {article.severityLevel === 'critical'
+                ? t('حالة حرجة جداً', 'Critical Emergency')
+                : t('حالة عاجلة', 'Urgent Condition')}
             </Text>
           </View>
 
@@ -123,9 +130,7 @@ export default function FirstAidArticleDetailScreen() {
         </View>
 
         {/* Summary */}
-        <Text style={styles.summaryText}>
-          {t(article.summaryAr, article.summaryEn)}
-        </Text>
+        <Text style={styles.summaryText}>{t(article.summaryAr, article.summaryEn)}</Text>
 
         {/* Red Flag Emergency Warning Callout */}
         {(article.emergencyWarningAr || article.emergencyWarningEn) && (
@@ -144,56 +149,55 @@ export default function FirstAidArticleDetailScreen() {
           {t('خطوات الإسعاف المعتمدة خطوة بخطوة:', 'Approved Step-by-Step Instructions:')}
         </Text>
 
-        {article.steps && article.steps.length > 0 ? (
-          article.steps.map((st) => {
-            const isDone = !!completedSteps[st.stepNumber];
-            return (
-              <TouchableOpacity
-                key={st.stepNumber}
-                style={[styles.stepCard, isDone && styles.stepCardDone]}
-                activeOpacity={0.8}
-                onPress={() => toggleStep(st.stepNumber)}
-              >
-                <View style={[styles.stepNumberBadge, isDone && styles.stepNumberBadgeDone]}>
-                  <Text style={styles.stepNumberText}>{isDone ? '✓' : st.stepNumber}</Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.stepTitle, isDone && styles.stepTextDone]}>
-                    {t(st.titleAr, st.titleEn)}
-                  </Text>
+        {article.steps && article.steps.length > 0
+          ? article.steps.map((st) => {
+              const isDone = !!completedSteps[st.stepNumber];
+              return (
+                <TouchableOpacity
+                  key={st.stepNumber}
+                  style={[styles.stepCard, isDone && styles.stepCardDone]}
+                  activeOpacity={0.8}
+                  onPress={() => toggleStep(st.stepNumber)}
+                >
+                  <View style={[styles.stepNumberBadge, isDone && styles.stepNumberBadgeDone]}>
+                    <Text style={styles.stepNumberText}>{isDone ? '✓' : st.stepNumber}</Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.stepTitle, isDone && styles.stepTextDone]}>
+                      {t(st.titleAr, st.titleEn)}
+                    </Text>
+                    <Text style={[styles.stepInstruction, isDone && styles.stepTextDone]}>
+                      {t(st.instructionAr, st.instructionEn)}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              );
+            })
+          : (isRTL ? article.stepsAr : article.stepsEn).map((stText, idx) => {
+              const isDone = !!completedSteps[idx + 1];
+              return (
+                <TouchableOpacity
+                  key={idx}
+                  style={[styles.stepCard, isDone && styles.stepCardDone]}
+                  activeOpacity={0.8}
+                  onPress={() => toggleStep(idx + 1)}
+                >
+                  <View style={[styles.stepNumberBadge, isDone && styles.stepNumberBadgeDone]}>
+                    <Text style={styles.stepNumberText}>{isDone ? '✓' : idx + 1}</Text>
+                  </View>
                   <Text style={[styles.stepInstruction, isDone && styles.stepTextDone]}>
-                    {t(st.instructionAr, st.instructionEn)}
+                    {stText}
                   </Text>
-                </View>
-              </TouchableOpacity>
-            );
-          })
-        ) : (
-          (isRTL ? article.stepsAr : article.stepsEn).map((stText, idx) => {
-            const isDone = !!completedSteps[idx + 1];
-            return (
-              <TouchableOpacity
-                key={idx}
-                style={[styles.stepCard, isDone && styles.stepCardDone]}
-                activeOpacity={0.8}
-                onPress={() => toggleStep(idx + 1)}
-              >
-                <View style={[styles.stepNumberBadge, isDone && styles.stepNumberBadgeDone]}>
-                  <Text style={styles.stepNumberText}>{isDone ? '✓' : idx + 1}</Text>
-                </View>
-                <Text style={[styles.stepInstruction, isDone && styles.stepTextDone]}>
-                  {stText}
-                </Text>
-              </TouchableOpacity>
-            );
-          })
-        )}
+                </TouchableOpacity>
+              );
+            })}
 
         {/* Actions to Avoid (What NOT to do) */}
         {article.actionsToAvoidAr && article.actionsToAvoidAr.length > 0 && (
           <View style={styles.actionsToAvoidBox}>
             <Text style={styles.actionsToAvoidTitle}>
-              ⛔ {t('ما يجب تجنبه تماماً (محظورات ومضاعفات):', 'Actions to Avoid (Contraindications):')}
+              ⛔{' '}
+              {t('ما يجب تجنبه تماماً (محظورات ومضاعفات):', 'Actions to Avoid (Contraindications):')}
             </Text>
             {(isRTL ? article.actionsToAvoidAr : article.actionsToAvoidEn || []).map((act, idx) => (
               <Text key={idx} style={styles.actionToAvoidItem}>
@@ -207,7 +211,8 @@ export default function FirstAidArticleDetailScreen() {
         {(article.escalationInstructionsAr || article.escalationInstructionsEn) && (
           <View style={styles.escalationBox}>
             <Text style={styles.escalationTitle}>
-              📞 {t('متى يجب التصعيد والاتصال بـ 911 فوراً:', 'When to Escalate to 911 Immediately:')}
+              📞{' '}
+              {t('متى يجب التصعيد والاتصال بـ 911 فوراً:', 'When to Escalate to 911 Immediately:')}
             </Text>
             <Text style={styles.escalationText}>
               {t(article.escalationInstructionsAr || '', article.escalationInstructionsEn || '')}
@@ -216,10 +221,7 @@ export default function FirstAidArticleDetailScreen() {
         )}
 
         {/* Direct Call 911 Action Button */}
-        <TouchableOpacity
-          style={styles.call911Button}
-          onPress={callEmergencyCivilDefense}
-        >
+        <TouchableOpacity style={styles.call911Button} onPress={callEmergencyCivilDefense}>
           <Text style={styles.call911ButtonText}>
             🚨 {t('اتصل بالدفاع المدني 911 الآن', 'Call Jordan Civil Defense 911 Now')}
           </Text>
@@ -234,16 +236,23 @@ export default function FirstAidArticleDetailScreen() {
             {article.reviewer?.fullName || 'د. عمر المجالي (استشاري طب الطوارئ)'}
           </Text>
           <Text style={styles.reviewerDetail}>
-            {t('رقم نقابة الأطباء الأردنية:', 'Jordan Medical Syndicate ID:')} {article.reviewer?.syndicateId || 'JMA-EM-4821'}
+            {t('رقم نقابة الأطباء الأردنية:', 'Jordan Medical Syndicate ID:')}{' '}
+            {article.reviewer?.syndicateId || 'JMA-EM-4821'}
           </Text>
           <Text style={styles.reviewerDetail}>
-            {t('الجهة السريرية:', 'Clinical Affiliation:')} {article.reviewer?.clinicalSpecialty || 'Consultant Emergency Medicine - King Hussein Medical Center'}
+            {t('الجهة السريرية:', 'Clinical Affiliation:')}{' '}
+            {article.reviewer?.clinicalSpecialty ||
+              'Consultant Emergency Medicine - King Hussein Medical Center'}
           </Text>
           <Text style={styles.reviewerDetail}>
-            {t('تاريخ آخر اعتماد سريري:', 'Last Clinical Audit:')} {article.lastReviewedAt ? new Date(article.lastReviewedAt).toLocaleDateString('en-GB') : '2026-11-20'}
+            {t('تاريخ آخر اعتماد سريري:', 'Last Clinical Audit:')}{' '}
+            {article.lastReviewedAt
+              ? new Date(article.lastReviewedAt).toLocaleDateString('en-GB')
+              : '2026-11-20'}
           </Text>
           <Text style={styles.reviewerDetail}>
-            {t('إصدار البروتوكول:', 'Protocol Version:')} v{article.version || 1} ({t('معتمد وموثق', 'Verified & Published')})
+            {t('إصدار البروتوكول:', 'Protocol Version:')} v{article.version || 1} (
+            {t('معتمد وموثق', 'Verified & Published')})
           </Text>
         </View>
 
@@ -255,7 +264,8 @@ export default function FirstAidArticleDetailScreen() {
             </Text>
             {article.references.map((ref, idx) => (
               <Text key={idx} style={styles.referenceText}>
-                [{idx + 1}] {ref.title} ({ref.organization}{ref.year ? `, ${ref.year}` : ''})
+                [{idx + 1}] {ref.title} ({ref.organization}
+                {ref.year ? `, ${ref.year}` : ''})
               </Text>
             ))}
           </View>
@@ -264,9 +274,10 @@ export default function FirstAidArticleDetailScreen() {
         {/* Mandatory Legal & Medical Disclaimer */}
         <View style={styles.disclaimerBox}>
           <Text style={styles.disclaimerText}>
-            ⚖️ {t(
+            ⚖️{' '}
+            {t(
               'تنبيه طبي وقانوني: إرشادات الإسعافات الأولية في MED-RESCUE هي تدابير دعم طارئة للمسعف الأولي فقط، ولا تعد تشخيصاً طبياً مستقلاً أو بديلاً عن الرعاية الصحية المتخصصة.',
-              'Clinical & Legal Disclaimer: MED-RESCUE first aid instructions are bystander emergency support measures only, not a clinical diagnosis, and do not substitute professional emergency care.'
+              'Clinical & Legal Disclaimer: MED-RESCUE first aid instructions are bystander emergency support measures only, not a clinical diagnosis, and do not substitute professional emergency care.',
             )}
           </Text>
         </View>
@@ -336,6 +347,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 6,
+  },
+  severityBadgeText: {
+    fontSize: 11,
   },
   criticalBadge: {
     backgroundColor: '#FEE2E2',

@@ -1,8 +1,10 @@
 """Automated Geospatial & Facility Discovery Test Suite for MED-RESCUE."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+
 import pytest
-from app.core.errors import BadRequestException, NotFoundException
+
+from app.core.errors import BadRequestException
 from app.services.facility_service import (
     FACILITY_CATEGORIES,
     FacilityService,
@@ -52,7 +54,7 @@ def test_arabic_text_normalization():
 
 def test_data_freshness_evaluation():
     """Verifies freshness indicator thresholds per architectural requirement."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     # 1. Verified <= 90 days ago -> FRESH
     recent_ver = now - timedelta(days=30)

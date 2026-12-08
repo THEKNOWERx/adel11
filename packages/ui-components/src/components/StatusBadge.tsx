@@ -25,7 +25,10 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
     if (type === 'esi') {
       switch (value) {
         case 'ESI_1':
-          return { bg: tokens.colors.emergency.surface, text: tokens.colors.triage.esi1Resuscitation };
+          return {
+            bg: tokens.colors.emergency.surface,
+            text: tokens.colors.triage.esi1Resuscitation,
+          };
         case 'ESI_2':
           return { bg: '#FFEDD5', text: tokens.colors.triage.esi2Emergent };
         case 'ESI_3':
@@ -47,12 +50,16 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
     if (type === 'status') {
       switch (value) {
         case 'RESOLVED':
+        case 'COMPLETED':
           return { bg: tokens.colors.status.successSurface, text: tokens.colors.status.success };
         case 'CANCELLED':
         case 'REJECTED':
           return { bg: tokens.colors.status.errorSurface, text: tokens.colors.status.error };
         case 'ON_SCENE':
         case 'RESPONDER_EN_ROUTE':
+        case 'EN_ROUTE':
+        case 'ARRIVED':
+        case 'IN_PROGRESS':
           return { bg: tokens.colors.action.surface, text: tokens.colors.action.dark };
         default:
           return { bg: tokens.colors.brand.surface, text: tokens.colors.brand.primary };
@@ -88,7 +95,9 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
           styles.text,
           {
             color: badgeStyle.text,
-            fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+            fontFamily: isRTL
+              ? tokens.typography.fontFamily.arabic
+              : tokens.typography.fontFamily.latin,
             fontSize: tokens.typography.fontSize.caption2,
             fontWeight: tokens.typography.fontWeight.bold,
           },

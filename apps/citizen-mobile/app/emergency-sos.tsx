@@ -28,7 +28,6 @@ import {
   useTheme,
   AppHeader,
   PrimaryButton,
-  SecondaryButton,
   NetworkStatusIndicator,
 } from '@med-rescue/ui-components';
 import { apiClient } from '../src/api/client';
@@ -40,7 +39,6 @@ import {
 import {
   getCurrentCitizenLocation,
   requestLocationPermission,
-  resolveJordanGovernorate,
 } from '../src/services/locationService';
 import { callEmergencyCivilDefense } from '../src/services/phoneDialer';
 
@@ -54,7 +52,7 @@ const EMERGENCY_CATEGORIES = [
 ];
 
 export default function EmergencySosScreen() {
-  const { tokens, t, isRTL } = useTheme();
+  const { t, isRTL } = useTheme();
 
   // Location State
   const [locationState, setLocationState] = useState<SosLocationState>({
@@ -73,7 +71,7 @@ export default function EmergencySosScreen() {
 
   // Result & Active Incident State
   const [submissionResult, setSubmissionResult] = useState<EmergencySubmissionResult | null>(null);
-  const [activeIncidentId, setActiveIncidentId] = useState<string | null>(null);
+  const [, setActiveIncidentId] = useState<string | null>(null);
 
   // Guard against duplicate taps
   const isTapInProgress = useRef(false);
@@ -111,8 +109,8 @@ export default function EmergencySosScreen() {
         t('إذن تحديد الموقع', 'Location Permission Required'),
         t(
           'يرجى السماح بالوصول للموقع لمشاركة إحداثياتك بدقة مع المستجيبين.',
-          'Please grant location access to share your exact coordinates with responders.'
-        )
+          'Please grant location access to share your exact coordinates with responders.',
+        ),
       );
     }
   };
@@ -141,7 +139,7 @@ export default function EmergencySosScreen() {
           mode: 'mock',
           appEnv: process.env.NODE_ENV || 'development',
           isOnline: true,
-        }
+        },
       );
 
       setSubmissionResult(result);
@@ -157,23 +155,29 @@ export default function EmergencySosScreen() {
   const handleCancelIncident = async () => {
     Alert.alert(
       t('تأكيد إلغاء البلاغ', 'Confirm Cancellation'),
-      t('هل أنت متأكد من رغبتك في إلغاء طلب النجدة؟', 'Are you sure you want to cancel this emergency request?'),
+      t(
+        'هل أنت متأكد من رغبتك في إلغاء طلب النجدة؟',
+        'Are you sure you want to cancel this emergency request?',
+      ),
       [
         { text: t('تراجع', 'Back'), style: 'cancel' },
         {
           text: t('نعم، إلغاء', 'Yes, Cancel'),
           style: 'destructive',
           onPress: async () => {
-            await sosManager.cancelEmergency('User requested cancellation via mobile screen', apiClient);
+            await sosManager.cancelEmergency(
+              'User requested cancellation via mobile screen',
+              apiClient,
+            );
             setActiveIncidentId(null);
             setSubmissionResult(null);
             Alert.alert(
               t('تم الإلغاء', 'Cancelled'),
-              t('تم إلغاء بلاغ النجدة بنجاح.', 'Emergency request cancelled successfully.')
+              t('تم إلغاء بلاغ النجدة بنجاح.', 'Emergency request cancelled successfully.'),
             );
           },
         },
-      ]
+      ],
     );
   };
 
@@ -189,21 +193,30 @@ export default function EmergencySosScreen() {
         onBackPress={() => router.back()}
       />
 
-      <NetworkStatusIndicator isConnected={true} />
+      <NetworkStatusIndicator isOffline={false} />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* 1. PRIMARY EMERGENCY ACTION: CALL 911 DIRECTLY */}
         <View style={styles.primaryCallCard}>
           <Text style={[styles.primaryCallEyebrow, { textAlign: isRTL ? 'right' : 'left' }]}>
-            {t('الخيار الأسرع والأساسي للحالات المهددة للحياة', 'Primary Action for Life-Threatening Emergencies')}
+            {t(
+              'الخيار الأسرع والأساسي للحالات المهددة للحياة',
+              'Primary Action for Life-Threatening Emergencies',
+            )}
           </Text>
 
           <TouchableOpacity
             style={styles.bigCallButton}
             onPress={handleDirect911Call}
             accessibilityRole="button"
-            accessibilityLabel={t('اتصال فوري برقم طوارئ الدفاع المدني الأردني 911', 'Call Jordan Civil Defense 911 Now')}
-            accessibilityHint={t('يقوم بفتح لوحة الاتصال برقم 911 فوراً بدون حاجة لإنترنت', 'Dials 911 immediately without requiring internet')}
+            accessibilityLabel={t(
+              'اتصال فوري برقم طوارئ الدفاع المدني الأردني 911',
+              'Call Jordan Civil Defense 911 Now',
+            )}
+            accessibilityHint={t(
+              'يقوم بفتح لوحة الاتصال برقم 911 فوراً بدون حاجة لإنترنت',
+              'Dials 911 immediately without requiring internet',
+            )}
           >
             <View style={styles.callIconBadge}>
               <Text style={styles.callIconText}>📞</Text>
@@ -217,7 +230,11 @@ export default function EmergencySosScreen() {
           </TouchableOpacity>
 
           <Text style={[styles.freeCallNotice, { textAlign: isRTL ? 'right' : 'left' }]}>
-            ℹ️ {t('رقم مجاني متاح 24/7 دون الحاجة لتسجيل الدخول أو توفر الإنترنت.', 'Toll-free 24/7 emergency line. Works offline without login.')}
+            ℹ️{' '}
+            {t(
+              'رقم مجاني متاح 24/7 دون الحاجة لتسجيل الدخول أو توفر الإنترنت.',
+              'Toll-free 24/7 emergency line. Works offline without login.',
+            )}
           </Text>
         </View>
 
@@ -231,10 +248,16 @@ export default function EmergencySosScreen() {
               </Text>
             </View>
             <Text style={styles.successDetailText}>
-              {isRTL ? submissionResult.confirmationMessageAr : submissionResult.confirmationMessageEn}
+              {isRTL
+                ? submissionResult.confirmationMessageAr
+                : submissionResult.confirmationMessageEn}
             </Text>
             <Text style={styles.truthNoticeText}>
-              ⚠️ {t('ملاحظة أمان: هذا النظام في بيئة تدريبية ومحاكاة معتمدة. لم يتم استدعاء مركبة إسعاف حقيقية.', 'Safety Notice: Controlled training simulation. No real ambulance has been dispatched.')}
+              ⚠️{' '}
+              {t(
+                'ملاحظة أمان: هذا النظام في بيئة تدريبية ومحاكاة معتمدة. لم يتم استدعاء مركبة إسعاف حقيقية.',
+                'Safety Notice: Controlled training simulation. No real ambulance has been dispatched.',
+              )}
             </Text>
 
             <TouchableOpacity style={styles.cancelIncidentBtn} onPress={handleCancelIncident}>
@@ -255,7 +278,9 @@ export default function EmergencySosScreen() {
               </Text>
             </View>
             <Text style={styles.failureDetailText}>
-              {isRTL ? submissionResult.confirmationMessageAr : submissionResult.confirmationMessageEn}
+              {isRTL
+                ? submissionResult.confirmationMessageAr
+                : submissionResult.confirmationMessageEn}
             </Text>
 
             <TouchableOpacity style={styles.failureCall911Btn} onPress={handleDirect911Call}>
@@ -291,12 +316,13 @@ export default function EmergencySosScreen() {
               {locationState.coords ? (
                 <View style={styles.locationDetailsBox}>
                   <Text style={styles.locationCoordsText}>
-                    {locationState.governorate} — {locationState.coords.latitude.toFixed(4)}, {locationState.coords.longitude.toFixed(4)}
+                    {locationState.governorate} — {locationState.coords.latitude.toFixed(4)},{' '}
+                    {locationState.coords.longitude.toFixed(4)}
                   </Text>
                   <Text style={styles.locationAccuracyText}>
                     {t(
                       `دقة الموقع: ±${locationState.accuracyMeters ? Math.round(locationState.accuracyMeters) : 10} أمتار`,
-                      `Accuracy: ±${locationState.accuracyMeters ? Math.round(locationState.accuracyMeters) : 10} meters`
+                      `Accuracy: ±${locationState.accuracyMeters ? Math.round(locationState.accuracyMeters) : 10} meters`,
                     )}
                   </Text>
                 </View>
@@ -347,7 +373,10 @@ export default function EmergencySosScreen() {
             </Text>
             <TextInput
               style={[styles.noteInput, { textAlign: isRTL ? 'right' : 'left' }]}
-              placeholder={t('مثال: المصاب داخل المنزل في الطابق الثاني...', 'e.g. Casualty is on the 2nd floor inside...')}
+              placeholder={t(
+                'مثال: المصاب داخل المنزل في الطابق الثاني...',
+                'e.g. Casualty is on the 2nd floor inside...',
+              )}
               placeholderTextColor="#94A3B8"
               value={briefNote}
               onChangeText={setBriefNote}
@@ -368,7 +397,10 @@ export default function EmergencySosScreen() {
                   titleAr="إرسال طلب النجدة الرقمي"
                   titleEn="Send Digital SOS"
                   onPress={handleSubmitDigitalSos}
-                  accessibilityLabel={t('إرسال طلب النجدة الرقمي لغرفة العمليات', 'Send Digital SOS to Operations Center')}
+                  accessibilityLabel={t(
+                    'إرسال طلب النجدة الرقمي لغرفة العمليات',
+                    'Send Digital SOS to Operations Center',
+                  )}
                 />
               )}
             </View>

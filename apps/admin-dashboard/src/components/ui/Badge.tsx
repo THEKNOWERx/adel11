@@ -1,14 +1,7 @@
 import React from 'react';
 
 export type BadgeVariant =
-  | 'default'
-  | 'success'
-  | 'warning'
-  | 'danger'
-  | 'info'
-  | 'neutral'
-  | 'live'
-  | 'stale';
+  'default' | 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'live' | 'stale';
 
 interface BadgeProps {
   children: React.ReactNode;
@@ -70,16 +63,38 @@ export function StatusBadge({ status }: { status: string }) {
   }
 }
 
-export function LiveIndicator({ isLive = true, label }: { isLive?: boolean; label?: string }) {
+const LIVE_STATUSES = new Set([
+  'LIVE',
+  'ASSIGNED',
+  'ACCEPTED',
+  'EN_ROUTE',
+  'ARRIVED',
+  'IN_PROGRESS',
+]);
+
+export function LiveIndicator({
+  isLive: isLiveProp = true,
+  label,
+  status,
+}: {
+  isLive?: boolean;
+  label?: string;
+  /** Optional status string; derives `isLive` (and the label) when provided. */
+  status?: string;
+}) {
+  const isLive = status !== undefined ? LIVE_STATUSES.has(status) : isLiveProp;
   return (
     <span className="inline-flex items-center gap-1.5 text-xs font-medium">
-      <span className={`w-2 h-2 rounded-full ${isLive ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`} />
+      <span
+        className={`w-2 h-2 rounded-full ${isLive ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`}
+      />
       {label && <span>{label}</span>}
     </span>
   );
 }
 
-export function EsiBadge({ level }: { level: string }) {
+export function EsiBadge({ level: rawLevel }: { level: string | number }) {
+  const level = typeof rawLevel === 'number' ? `ESI_${rawLevel}` : rawLevel;
   switch (level) {
     case 'ESI_1':
       return <Badge variant="danger">ESI-1 إنعاش فوري</Badge>;

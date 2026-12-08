@@ -7,9 +7,7 @@ import { AuthProvider } from '../../context/AuthContext';
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <LanguageProvider>
-      <AuthProvider>
-        {children}
-      </AuthProvider>
+      <AuthProvider>{children}</AuthProvider>
     </LanguageProvider>
   );
 }

@@ -6,15 +6,15 @@ To maintain strict code quality, security consistency, and maintainability acros
 
 ## 1. Directory & File Naming Conventions
 
-| Artifact | Convention | Example |
-| :--- | :--- | :--- |
-| **Monorepo Packages** | `kebab-case` | `packages/shared-types`, `apps/citizen-mobile` |
-| **TypeScript Files** | `kebab-case.ts` | `facility-service.ts`, `geo-bounds.ts` |
-| **React Components** | `PascalCase.tsx` | `EmergencyButton.tsx`, `HospitalCard.tsx` |
-| **Python Modules** | `snake_case.py` | `health_check.py`, `database_session.py` |
-| **Database Tables** | `snake_case` (plural) | `healthcare_facilities`, `responder_profiles` |
-| **Database Columns** | `snake_case` | `created_at`, `governorate_code`, `geom` |
-| **Environment Keys** | `SCREAMING_SNAKE_CASE` | `DATABASE_URL`, `EMERGENCY_DISPATCH_MODE` |
+| Artifact              | Convention             | Example                                        |
+| :-------------------- | :--------------------- | :--------------------------------------------- |
+| **Monorepo Packages** | `kebab-case`           | `packages/shared-types`, `apps/citizen-mobile` |
+| **TypeScript Files**  | `kebab-case.ts`        | `facility-service.ts`, `geo-bounds.ts`         |
+| **React Components**  | `PascalCase.tsx`       | `EmergencyButton.tsx`, `HospitalCard.tsx`      |
+| **Python Modules**    | `snake_case.py`        | `health_check.py`, `database_session.py`       |
+| **Database Tables**   | `snake_case` (plural)  | `healthcare_facilities`, `responder_profiles`  |
+| **Database Columns**  | `snake_case`           | `created_at`, `governorate_code`, `geom`       |
+| **Environment Keys**  | `SCREAMING_SNAKE_CASE` | `DATABASE_URL`, `EMERGENCY_DISPATCH_MODE`      |
 
 ---
 

@@ -28,7 +28,7 @@ export const accessibility = {
   motion: {
     allowReducedMotion: true,
     emergencyPulseDurationMs: 1500, // Calm, non-flashing breath pulse
-    screenTransitionMs: 200,        // Rapid, minimal transition for high responsiveness
+    screenTransitionMs: 200, // Rapid, minimal transition for high responsiveness
     modalTransitionMs: 150,
   },
 

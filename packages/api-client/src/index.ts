@@ -32,7 +32,10 @@ export class MedRescueApiClient {
     this.timeoutMs = config.timeoutMs ?? 10000;
   }
 
-  public async request<T>(endpoint: string, options: RequestInit = {}): Promise<ApiResponseEnvelope<T>> {
+  public async request<T>(
+    endpoint: string,
+    options: RequestInit = {},
+  ): Promise<ApiResponseEnvelope<T>> {
     const url = `${this.baseUrl}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
     const headers = new Headers(options.headers);
 
@@ -83,7 +86,10 @@ export class MedRescueApiClient {
   }
 
   // Authentication
-  public async requestOtp(phoneNumber: string, channel: 'SMS' | 'WHATSAPP' = 'SMS'): Promise<ApiResponseEnvelope<{ message: string; expiresInSeconds: number }>> {
+  public async requestOtp(
+    phoneNumber: string,
+    channel: 'SMS' | 'WHATSAPP' = 'SMS',
+  ): Promise<ApiResponseEnvelope<{ message: string; expiresInSeconds: number }>> {
     return this.request('/api/v1/auth/otp/request', {
       method: 'POST',
       body: JSON.stringify({ phone_number: phoneNumber, channel }),
@@ -93,7 +99,7 @@ export class MedRescueApiClient {
   public async verifyOtp(
     phoneNumber: string,
     otpCode: string,
-    deviceInfo: { deviceId: string; platform: 'ANDROID' | 'IOS' | 'WEB_ADMIN'; appVersion: string }
+    deviceInfo: { deviceId: string; platform: 'ANDROID' | 'IOS' | 'WEB_ADMIN'; appVersion: string },
   ): Promise<ApiResponseEnvelope<AuthTokens>> {
     return this.request('/api/v1/auth/otp/verify', {
       method: 'POST',
@@ -177,15 +183,19 @@ export class MedRescueApiClient {
     return this.request<HealthcareFacility[]>(`/api/v1/facilities/search?${query.toString()}`);
   }
 
-  public async getFacilityCategories(): Promise<ApiResponseEnvelope<Array<{
-    code: string;
-    name_ar: string;
-    name_en: string;
-    description_ar: string;
-    description_en: string;
-    icon_name: string;
-    count: number;
-  }>>> {
+  public async getFacilityCategories(): Promise<
+    ApiResponseEnvelope<
+      Array<{
+        code: string;
+        name_ar: string;
+        name_en: string;
+        description_ar: string;
+        description_en: string;
+        icon_name: string;
+        count: number;
+      }>
+    >
+  > {
     return this.request('/api/v1/facilities/categories');
   }
 
@@ -213,7 +223,10 @@ export class MedRescueApiClient {
   }
 
   // First Aid Articles
-  public async getFirstAidGuides(category?: string, search?: string): Promise<ApiResponseEnvelope<FirstAidGuide[]>> {
+  public async getFirstAidGuides(
+    category?: string,
+    search?: string,
+  ): Promise<ApiResponseEnvelope<FirstAidGuide[]>> {
     const params = new URLSearchParams();
     if (category && category !== 'all') params.set('category', category);
     if (search) params.set('q', search);
@@ -225,34 +238,44 @@ export class MedRescueApiClient {
     return this.request<FirstAidGuide>(`/api/v1/first-aid/articles/${slug}`);
   }
 
-  public async getFirstAidCategories(): Promise<ApiResponseEnvelope<Array<{
-    id: string;
-    code: string;
-    name_ar: string;
-    name_en: string;
-    icon_name: string;
-    display_order: number;
-    article_count: number;
-  }>>> {
+  public async getFirstAidCategories(): Promise<
+    ApiResponseEnvelope<
+      Array<{
+        id: string;
+        code: string;
+        name_ar: string;
+        name_en: string;
+        icon_name: string;
+        display_order: number;
+        article_count: number;
+      }>
+    >
+  > {
     return this.request('/api/v1/first-aid/categories');
   }
 
   // Profile preferences
-  public async updatePrivacyPreferences(prefs: PrivacyPreferences): Promise<ApiResponseEnvelope<PrivacyPreferences>> {
+  public async updatePrivacyPreferences(
+    prefs: PrivacyPreferences,
+  ): Promise<ApiResponseEnvelope<PrivacyPreferences>> {
     return this.request<PrivacyPreferences>('/api/v1/users/privacy', {
       method: 'PUT',
       body: JSON.stringify(prefs),
     });
   }
 
-  public async updateEmergencyContacts(contacts: EmergencyContact[]): Promise<ApiResponseEnvelope<EmergencyContact[]>> {
+  public async updateEmergencyContacts(
+    contacts: EmergencyContact[],
+  ): Promise<ApiResponseEnvelope<EmergencyContact[]>> {
     return this.request<EmergencyContact[]>('/api/v1/users/emergency-contacts', {
       method: 'PUT',
       body: JSON.stringify(contacts),
     });
   }
 
-  public async updateMedicalInfo(medicalInfo: EmergencyMedicalInfo): Promise<ApiResponseEnvelope<EmergencyMedicalInfo>> {
+  public async updateMedicalInfo(
+    medicalInfo: EmergencyMedicalInfo,
+  ): Promise<ApiResponseEnvelope<EmergencyMedicalInfo>> {
     return this.request<EmergencyMedicalInfo>('/api/v1/users/medical-info', {
       method: 'PUT',
       body: JSON.stringify(medicalInfo),
@@ -260,20 +283,24 @@ export class MedRescueApiClient {
   }
 
   // Responder Field Operations (Accredited Verified Responders)
-  public async getResponderDashboard(): Promise<ApiResponseEnvelope<{
-    status: string;
-    responder_id: string;
-    assigned_active_incidents: number;
-    profile?: ResponderProfile;
-  }>> {
+  public async getResponderDashboard(): Promise<
+    ApiResponseEnvelope<{
+      status: string;
+      responder_id: string;
+      assigned_active_incidents: number;
+      profile?: ResponderProfile;
+    }>
+  > {
     return this.request('/api/v1/responder/dashboard');
   }
 
-  public async toggleResponderDuty(isOnDuty?: boolean): Promise<ApiResponseEnvelope<{
-    is_on_duty: boolean;
-    responder_id: string;
-    updated_at: string;
-  }>> {
+  public async toggleResponderDuty(isOnDuty?: boolean): Promise<
+    ApiResponseEnvelope<{
+      is_on_duty: boolean;
+      responder_id: string;
+      updated_at: string;
+    }>
+  > {
     return this.request('/api/v1/responder/duty/toggle', {
       method: 'POST',
       body: JSON.stringify({ is_on_duty: isOnDuty }),
@@ -284,7 +311,7 @@ export class MedRescueApiClient {
     incidentId: string,
     toStatus: IncidentOperationalStatus,
     expectedVersion?: number,
-    notes?: string
+    notes?: string,
   ): Promise<ApiResponseEnvelope<EmergencyIncident>> {
     return this.request<EmergencyIncident>(`/api/v1/incidents/${incidentId}/status`, {
       method: 'POST',
@@ -303,7 +330,7 @@ export class MedRescueApiClient {
   public async addIncidentNote(
     incidentId: string,
     noteType: 'OPERATIONAL' | 'HANDOVER_RECORD' | 'FIRST_AID_ACTION' | 'DISPATCHER_LOG',
-    content: string
+    content: string,
   ): Promise<ApiResponseEnvelope<IncidentNote>> {
     return this.request<IncidentNote>(`/api/v1/incidents/${incidentId}/notes`, {
       method: 'POST',
@@ -319,7 +346,7 @@ export class MedRescueApiClient {
   }
 
   public async submitResponderTelemetry(
-    telemetry: ResponderLocationTelemetry
+    telemetry: ResponderLocationTelemetry,
   ): Promise<ApiResponseEnvelope<{ success: boolean; recordedAt: string }>> {
     return this.request('/api/v1/responder/telemetry', {
       method: 'POST',

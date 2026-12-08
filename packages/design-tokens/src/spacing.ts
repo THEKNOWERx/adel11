@@ -10,11 +10,11 @@ export const spacing = {
   xs: 4,
   sm: 8,
   md: 12,
-  base: 16,     // Default screen gutter and card padding
+  base: 16, // Default screen gutter and card padding
   lg: 20,
-  xl: 24,       // Section spacing
-  xxl: 32,      // Major component separation
-  xxxl: 48,     // Hero & layout separation
+  xl: 24, // Section spacing
+  xxl: 32, // Major component separation
+  xxxl: 48, // Hero & layout separation
   emergency: 64, // Generous breathing room around the primary SOS trigger
 } as const;
 

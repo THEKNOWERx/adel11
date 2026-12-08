@@ -12,31 +12,21 @@ Validates:
 9. RBAC permission guards on ingestion endpoints.
 """
 
-from datetime import datetime, timezone
-import json
-from pathlib import Path
 import uuid
+from pathlib import Path
+
 import pytest
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
-from app.core.errors import AppErrorCode, BadRequestException, ForbiddenException, UnauthorizedException
-from app.core.security import create_access_token
+from app.core.errors import BadRequestException
 from app.models.base import Base
 from app.models.facilities import (
     FacilityChangeHistory,
-    FacilityContact,
-    FacilityImportBatch,
-    FacilityStagingRecord,
     HealthcareFacility,
 )
 from app.models.system import AuditLog
 from app.permissions.rbac import AuthenticatedUser, SystemRole
-from app.schemas.facilities import (
-    ApproveStagingRecordRequest,
-    FacilityImportRequest,
-    RejectStagingRecordRequest,
-)
 from app.services.ingestion_service import FacilityIngestionService
 
 
@@ -109,6 +99,7 @@ def mock_async_db():
 # 1. Parsing Tests (CSV & GeoJSON)
 # ============================================================================
 
+
 def test_parse_csv_valid_content():
     """Verifies parsing of standard CSV facility datasets."""
     csv_data = (
@@ -162,6 +153,7 @@ def test_parse_geojson_invalid_payload_rejected():
 # ============================================================================
 # 2. Coordinate, Governorate & Category Validation
 # ============================================================================
+
 
 def test_validate_record_valid_jordan_facility():
     """Validates legitimate Jordanian facility records."""
@@ -236,6 +228,7 @@ def test_validate_record_rejects_invalid_governorate():
 # 3. Ingestion Process & Zero-Auto-Verification Mandate
 # ============================================================================
 
+
 def test_process_import_mandates_unverified_staging(mock_async_db: MockAsyncSession):
     """CRITICAL SAFETY RULE: Imported facilities must NEVER be auto-verified."""
     raw_records = [
@@ -294,6 +287,7 @@ def test_process_import_mandates_unverified_staging(mock_async_db: MockAsyncSess
 # 4. Duplicate Detection (Proximity <= 100m + Normalized Name)
 # ============================================================================
 
+
 def test_duplicate_detection_against_existing_live_facility(mock_async_db: MockAsyncSession):
     """Flags records with matching normalized name and proximity <= 100m as DUPLICATE."""
     # 1. Insert an existing live facility
@@ -350,6 +344,7 @@ def test_duplicate_detection_against_existing_live_facility(mock_async_db: MockA
 # ============================================================================
 # 5. Administrative Review Workflow (Approve & Reject)
 # ============================================================================
+
 
 def test_approve_staging_record_promotes_and_logs_audit(mock_async_db: MockAsyncSession):
     """Approving promotes staging record to live facility, sets verified=True, and preserves audit changelog."""
@@ -408,7 +403,9 @@ def test_approve_staging_record_promotes_and_logs_audit(mock_async_db: MockAsync
     assert refreshed_staged.promoted_facility_id == facility.id
 
     # 5. Verify Change History was recorded
-    history_stmt = select(FacilityChangeHistory).where(FacilityChangeHistory.facility_id == facility.id)
+    history_stmt = select(FacilityChangeHistory).where(
+        FacilityChangeHistory.facility_id == facility.id
+    )
     history = run_coroutine(mock_async_db.execute(history_stmt)).scalar_one_or_none()
     assert history is not None
     assert history.change_type == "IMPORT_CREATION"
@@ -459,7 +456,10 @@ def test_reject_staging_record(mock_async_db: MockAsyncSession):
         )
     )
     assert rejected.review_status == "REJECTED"
-    assert rejected.review_notes == "Facility was decommissioned and merged with Al-Hussein Center in 2024"
+    assert (
+        rejected.review_notes
+        == "Facility was decommissioned and merged with Al-Hussein Center in 2024"
+    )
     assert rejected.reviewed_by_user_id == admin_id
 
 
@@ -467,9 +467,10 @@ def test_reject_staging_record(mock_async_db: MockAsyncSession):
 # 6. Synthetic Sample Dataset Files Parsing
 # ============================================================================
 
+
 def test_synthetic_sample_csv_dataset():
     """Verifies that the generated sample CSV file parses correctly with realistic data."""
-    csv_path = Path("backend/app/data/sample_jordan_facilities.csv")
+    csv_path = Path(__file__).resolve().parents[1] / "app" / "data" / "sample_jordan_facilities.csv"
     assert csv_path.exists(), "Sample CSV dataset file must exist"
     content = csv_path.read_text(encoding="utf-8")
     records = FacilityIngestionService.parse_csv(content)
@@ -483,7 +484,9 @@ def test_synthetic_sample_csv_dataset():
 
 def test_synthetic_sample_geojson_dataset():
     """Verifies that the generated sample GeoJSON file parses correctly with realistic coordinates."""
-    geojson_path = Path("backend/app/data/sample_jordan_facilities.geojson")
+    geojson_path = (
+        Path(__file__).resolve().parents[1] / "app" / "data" / "sample_jordan_facilities.geojson"
+    )
     assert geojson_path.exists(), "Sample GeoJSON dataset file must exist"
     content = geojson_path.read_text(encoding="utf-8")
     records = FacilityIngestionService.parse_geojson(content)
@@ -499,6 +502,7 @@ def test_synthetic_sample_geojson_dataset():
 # ============================================================================
 # 7. Role-Based Access Control (RBAC) Guardrails
 # ============================================================================
+
 
 def test_rbac_citizen_and_responder_forbidden_on_admin_ingest():
     """Verifies that citizen and responder user principals lack system_admin permissions."""

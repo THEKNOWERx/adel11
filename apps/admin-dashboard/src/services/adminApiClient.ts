@@ -14,8 +14,7 @@ import {
   SYNTHETIC_SECURITY_EVENTS,
 } from './syntheticData.ts';
 
-export const BACKEND_API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+export const BACKEND_API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
 export interface ApiResponse<T> {
   success: boolean;
@@ -247,8 +246,18 @@ const localIncidents: DashboardIncident[] = SYNTHETIC_INCIDENTS.map((inc, idx) =
   const statusLower = inc.status.toLowerCase();
   return {
     id: inc.incidentNumber,
-    categoryAr: inc.category === 'CARDIAC' ? 'طوارئ قلبية وتنفسية حادة' : inc.category === 'TRAUMA' ? 'حادث سير وإصابة بليغة' : 'أزمة تنفسية واختناق',
-    categoryEn: inc.category === 'CARDIAC' ? 'Acute Cardiac Emergency' : inc.category === 'TRAUMA' ? 'Road Traffic Trauma' : 'Severe Respiratory Distress',
+    categoryAr:
+      inc.category === 'CARDIAC'
+        ? 'طوارئ قلبية وتنفسية حادة'
+        : inc.category === 'TRAUMA'
+          ? 'حادث سير وإصابة بليغة'
+          : 'أزمة تنفسية واختناق',
+    categoryEn:
+      inc.category === 'CARDIAC'
+        ? 'Acute Cardiac Emergency'
+        : inc.category === 'TRAUMA'
+          ? 'Road Traffic Trauma'
+          : 'Severe Respiratory Distress',
     severityLevel: esiNumber,
     address: `${inc.governorate} - شارع الملك عبدالله الثاني`,
     governorate: inc.governorate,
@@ -341,7 +350,11 @@ const localArticles: DashboardArticle[] = SYNTHETIC_MEDICAL_REVIEWS.map((m) => {
     reviewerCredentials: 'JMA-CONSULTANT-3310 (نقابة الأطباء الأردنية)',
     lastReviewDate: m.lastReviewedAt,
     reviewStatus: status,
-    references: ['AHA Guidelines 2025', 'Jordan Resuscitation Council ERC', 'WHO Emergency Triage Protocol'],
+    references: [
+      'AHA Guidelines 2025',
+      'Jordan Resuscitation Council ERC',
+      'WHO Emergency Triage Protocol',
+    ],
   };
 });
 
@@ -373,7 +386,9 @@ const localSecurityEvents: DashboardSecurityEvent[] = SYNTHETIC_SECURITY_EVENTS.
   severity: s.severity,
   eventType: s.eventType,
   sourceIp: s.sourceIp,
-  actionTaken: s.isMitigated ? 'تم الحظر والتصدي التلقائي (Auto Mitigated)' : 'قيد المتابعة والتدقيق',
+  actionTaken: s.isMitigated
+    ? 'تم الحظر والتصدي التلقائي (Auto Mitigated)'
+    : 'قيد المتابعة والتدقيق',
   details: s.description,
 }));
 
@@ -455,8 +470,12 @@ export const adminApiClient = {
 
     return {
       totalIncidents: localIncidents.length,
-      pendingReview: localIncidents.filter((i) => ['submitted', 'pending_review'].includes(i.status)).length,
-      assignedIncidents: localIncidents.filter((i) => ['assigned', 'en_route', 'arrived', 'in_progress'].includes(i.status)).length,
+      pendingReview: localIncidents.filter((i) =>
+        ['submitted', 'pending_review'].includes(i.status),
+      ).length,
+      assignedIncidents: localIncidents.filter((i) =>
+        ['assigned', 'en_route', 'arrived', 'in_progress'].includes(i.status),
+      ).length,
       activeResponders: localResponders.filter((r) => r.dutyStatus === 'on_duty').length,
       completedIncidents: localIncidents.filter((i) => i.status === 'completed').length,
       byGovernorate: govCounts,
@@ -482,7 +501,7 @@ export const adminApiClient = {
       result = result.filter(
         (i) =>
           i.categoryEn.toLowerCase().includes(params.category!.toLowerCase()) ||
-          i.categoryAr.includes(params.category!)
+          i.categoryAr.includes(params.category!),
       );
     }
     if (params?.governorate && params.governorate !== 'all') {
@@ -494,7 +513,7 @@ export const adminApiClient = {
         (i) =>
           i.id.toLowerCase().includes(q) ||
           i.address.toLowerCase().includes(q) ||
-          i.description.toLowerCase().includes(q)
+          i.description.toLowerCase().includes(q),
       );
     }
     if (params?.limit) {
@@ -508,7 +527,11 @@ export const adminApiClient = {
     return inc || null;
   },
 
-  async assignIncident(incidentId: string, responderId: string, responderName: string): Promise<boolean> {
+  async assignIncident(
+    incidentId: string,
+    responderId: string,
+    responderName: string,
+  ): Promise<boolean> {
     const inc = localIncidents.find((i) => i.id === incidentId);
     if (!inc) return false;
     inc.assignedResponderId = responderId;
@@ -573,7 +596,10 @@ export const adminApiClient = {
   },
 
   // 5. Facilities
-  async getFacilities(params?: { type?: string; governorate?: string }): Promise<DashboardFacility[]> {
+  async getFacilities(params?: {
+    type?: string;
+    governorate?: string;
+  }): Promise<DashboardFacility[]> {
     let result = [...localFacilities];
     if (params?.governorate && params.governorate !== 'all') {
       result = result.filter((f) => f.governorate.includes(params.governorate!));
@@ -586,11 +612,15 @@ export const adminApiClient = {
     return localArticles;
   },
 
-  async reviewArticle(articleId: string, action: 'approved' | 'rejected', notes?: string): Promise<boolean> {
+  async reviewArticle(
+    articleId: string,
+    action: 'approved' | 'rejected',
+    notes?: string,
+  ): Promise<boolean> {
     const article = localArticles.find((a) => a.id === articleId);
     if (!article) return false;
     article.reviewStatus = action;
-    article.lastReviewDate = new Date().toISOString().split('T')[0];
+    article.lastReviewDate = new Date().toISOString().slice(0, 10);
 
     localAuditLogs.unshift({
       id: `audit-${Date.now()}`,
@@ -632,7 +662,8 @@ export const adminApiClient = {
       actorName: 'نظام التطهير الآلي (PDPL Daemon)',
       resourceId: 'responder_locations_table',
       ipAddress: '127.0.0.1',
-      details: 'تطهير حتمي لإحداثيات المستجيبين المتجاوزة لـ 24 ساعة وفقاً لقانون حماية البيانات الشخصية الأردني',
+      details:
+        'تطهير حتمي لإحداثيات المستجيبين المتجاوزة لـ 24 ساعة وفقاً لقانون حماية البيانات الشخصية الأردني',
     });
 
     return {
@@ -653,11 +684,15 @@ export const adminApiClient = {
     if (params?.preset) queryParts.push(`preset=${encodeURIComponent(params.preset)}`);
     if (params?.startDate) queryParts.push(`start_date=${encodeURIComponent(params.startDate)}`);
     if (params?.endDate) queryParts.push(`end_date=${encodeURIComponent(params.endDate)}`);
-    if (params?.governorate) queryParts.push(`governorate=${encodeURIComponent(params.governorate)}`);
-    if (params?.organizationId) queryParts.push(`organization_id=${encodeURIComponent(params.organizationId)}`);
+    if (params?.governorate)
+      queryParts.push(`governorate=${encodeURIComponent(params.governorate)}`);
+    if (params?.organizationId)
+      queryParts.push(`organization_id=${encodeURIComponent(params.organizationId)}`);
 
     const queryString = queryParts.length > 0 ? `?${queryParts.join('&')}` : '';
-    const res = await this.request<OperationalReportData>(`/api/v1/reports/operational${queryString}`);
+    const res = await this.request<OperationalReportData>(
+      `/api/v1/reports/operational${queryString}`,
+    );
     if (res.success && res.data) {
       return res.data;
     }
@@ -695,30 +730,33 @@ export const adminApiClient = {
     filtered.forEach((inc) => {
       catCounts[inc.categoryEn] = (catCounts[inc.categoryEn] || 0) + 1;
       sevCounts[String(inc.severityLevel)] = (sevCounts[String(inc.severityLevel)] || 0) + 1;
-      if (!sevByCat[inc.categoryEn]) sevByCat[inc.categoryEn] = {};
-      sevByCat[inc.categoryEn][String(inc.severityLevel)] = (sevByCat[inc.categoryEn][String(inc.severityLevel)] || 0) + 1;
+      const catSev = (sevByCat[inc.categoryEn] ??= {});
+      catSev[String(inc.severityLevel)] = (catSev[String(inc.severityLevel)] || 0) + 1;
 
       govCounts[inc.governorate] = (govCounts[inc.governorate] || 0) + 1;
       statusCounts[inc.status] = (statusCounts[inc.status] || 0) + 1;
 
-      const d = inc.createdAt.split('T')[0];
+      const d = inc.createdAt.slice(0, 10);
       dailyMap[d] = (dailyMap[d] || 0) + 1;
       const hour = new Date(inc.createdAt).getHours();
       hourlyMap[hour] = (hourlyMap[hour] || 0) + 1;
     });
 
     Object.keys(catCounts).forEach((c) => {
-      catPercentages[c] = total > 0 ? parseFloat(((catCounts[c] / total) * 100).toFixed(2)) : 0;
+      catPercentages[c] =
+        total > 0 ? parseFloat((((catCounts[c] ?? 0) / total) * 100).toFixed(2)) : 0;
     });
 
     const govPercentages: Record<string, number> = {};
     Object.keys(govCounts).forEach((g) => {
-      govPercentages[g] = total > 0 ? parseFloat(((govCounts[g] / total) * 100).toFixed(2)) : 0;
+      govPercentages[g] =
+        total > 0 ? parseFloat((((govCounts[g] ?? 0) / total) * 100).toFixed(2)) : 0;
     });
 
     const statusPercentages: Record<string, number> = {};
     Object.keys(statusCounts).forEach((s) => {
-      statusPercentages[s] = total > 0 ? parseFloat(((statusCounts[s] / total) * 100).toFixed(2)) : 0;
+      statusPercentages[s] =
+        total > 0 ? parseFloat((((statusCounts[s] ?? 0) / total) * 100).toFixed(2)) : 0;
     });
 
     const completed = statusCounts['completed'] || 0;
@@ -737,7 +775,8 @@ export const adminApiClient = {
         unit: 'calls (count)',
         data_source: 'incidents.created_at',
         clinical_and_operational_significance: 'Measures central emergency intake demand.',
-        baseline_validation_requirement: 'Comparisons require equivalent pre-intervention monthly baselines.',
+        baseline_validation_requirement:
+          'Comparisons require equivalent pre-intervention monthly baselines.',
       },
       incident_categories: {
         metric_key: 'incident_categories',
@@ -777,7 +816,8 @@ export const adminApiClient = {
         unit: 'percentage (%) and seconds',
         data_source: 'incident_assignments.status, offered_at, responded_at',
         clinical_and_operational_significance: 'Evaluates crew availability and response speed.',
-        baseline_validation_requirement: 'Time to offer and acceptance require verified dispatch baselines.',
+        baseline_validation_requirement:
+          'Time to offer and acceptance require verified dispatch baselines.',
       },
       completion_rates: {
         metric_key: 'completion_rates',
@@ -786,8 +826,10 @@ export const adminApiClient = {
         formula: 'completion_rate = (Completed / Closed Calls) * 100; mean duration',
         unit: 'percentage (%) and minutes',
         data_source: 'incidents.status, resolved_at',
-        clinical_and_operational_significance: 'Assesses resolution rate and reasons for cancellation.',
-        baseline_validation_requirement: 'Notice: Resolution durations represent timestamp math. No performance improvement claims are asserted without an authorized baseline.',
+        clinical_and_operational_significance:
+          'Assesses resolution rate and reasons for cancellation.',
+        baseline_validation_requirement:
+          'Notice: Resolution durations represent timestamp math. No performance improvement claims are asserted without an authorized baseline.',
       },
       data_freshness: {
         metric_key: 'data_freshness',
@@ -833,7 +875,10 @@ export const adminApiClient = {
       incident_volume: {
         total_incidents: total,
         daily_volume: Object.entries(dailyMap).map(([d, c]) => ({ date: d, count: c })),
-        hourly_distribution: Object.entries(hourlyMap).map(([h, c]) => ({ hour: parseInt(h, 10), count: c })),
+        hourly_distribution: Object.entries(hourlyMap).map(([h, c]) => ({
+          hour: parseInt(h, 10),
+          count: c,
+        })),
         peak_volume_period: { peak_hour: '14:00 - 15:00', volume_at_peak: 4 },
       },
       incident_categories: {
@@ -851,7 +896,10 @@ export const adminApiClient = {
       incident_status_distribution: {
         status_counts: statusCounts,
         status_percentages: statusPercentages,
-        triage_progression_rate: total > 0 ? parseFloat((((total - (statusCounts['submitted'] || 0)) / total) * 100).toFixed(2)) : 0,
+        triage_progression_rate:
+          total > 0
+            ? parseFloat((((total - (statusCounts['submitted'] || 0)) / total) * 100).toFixed(2))
+            : 0,
       },
       assignment_statistics: {
         total_assignments_offered: 6,
@@ -860,7 +908,8 @@ export const adminApiClient = {
         timed_out_assignments: 0,
         acceptance_rate: 83.33,
         unassigned_incidents_count: statusCounts['submitted'] || 0,
-        unassigned_rate: total > 0 ? parseFloat((((statusCounts['submitted'] || 0) / total) * 100).toFixed(2)) : 0,
+        unassigned_rate:
+          total > 0 ? parseFloat((((statusCounts['submitted'] || 0) / total) * 100).toFixed(2)) : 0,
         average_time_to_first_offer_seconds: 42.5,
         average_time_to_acceptance_seconds: 28.1,
         assignments_by_organization: {
@@ -960,20 +1009,20 @@ export const adminApiClient = {
       '--- SECTION 2: MEDICAL CATEGORIES & SEVERITY (ESI) ---',
       'Medical Category,Count,Percentage (%)',
       ...Object.entries(report.incident_categories.category_counts).map(
-        ([c, cnt]) => `${c},${cnt},${report.incident_categories.category_percentages[c]}%`
+        ([c, cnt]) => `${c},${cnt},${report.incident_categories.category_percentages[c]}%`,
       ),
       '',
       '--- SECTION 3: GEOGRAPHIC DISTRIBUTION (GOVERNORATES) ---',
       'Jordanian Governorate,Incident Count,Percentage (%)',
       ...Object.entries(report.geographic_distribution.governorate_counts).map(
-        ([g, cnt]) => `${g},${cnt},${report.geographic_distribution.governorate_percentages[g]}%`
+        ([g, cnt]) => `${g},${cnt},${report.geographic_distribution.governorate_percentages[g]}%`,
       ),
       `Geofence Boundary Compliance Rate,${report.geographic_distribution.geofence_compliance_rate}%`,
       '',
       '--- SECTION 4: INCIDENT LIFECYCLE STATUS (12-STATE) ---',
       'Status,Count,Percentage (%)',
       ...Object.entries(report.incident_status_distribution.status_counts).map(
-        ([s, cnt]) => `${s},${cnt},${report.incident_status_distribution.status_percentages[s]}%`
+        ([s, cnt]) => `${s},${cnt},${report.incident_status_distribution.status_percentages[s]}%`,
       ),
       `Triage Progression Rate,${report.incident_status_distribution.triage_progression_rate}%`,
       '',
@@ -1003,7 +1052,8 @@ export const adminApiClient = {
       '--- SECTION 8: METRIC DEFINITIONS & FORMULAS ---',
       'Metric Key,English Title,Arabic Title,Mathematical Formula,Baseline Requirement',
       ...Object.entries(report.metric_definitions).map(
-        ([k, d]) => `${k},"${d.title_en}","${d.title_ar}","${d.formula}","${d.baseline_validation_requirement}"`
+        ([k, d]) =>
+          `${k},"${d.title_en}","${d.title_ar}","${d.formula}","${d.baseline_validation_requirement}"`,
       ),
     ];
 

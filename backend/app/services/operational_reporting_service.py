@@ -230,7 +230,10 @@ class OperationalReportingService:
                 raise ForbiddenException(
                     "Access denied. Organization administrators cannot query reports for other organizations.",
                     code=AppErrorCode.FORBIDDEN,
-                    details={"allowed_org": str(caller_org_id), "requested_org": str(organization_id)},
+                    details={
+                        "allowed_org": str(caller_org_id),
+                        "requested_org": str(organization_id),
+                    },
                 )
             effective_org_id = caller_org_id
 
@@ -267,12 +270,16 @@ class OperationalReportingService:
             daily_map[d_str] = daily_map.get(d_str, 0) + 1
             hourly_map[dt.hour] = hourly_map.get(dt.hour, 0) + 1
 
-        daily_volume: list[dict[str, int | str]] = [{"date": str(k), "count": int(v)} for k, v in sorted(daily_map.items())]
-        hourly_distribution: list[dict[str, int]] = [{"hour": int(k), "count": int(v)} for k, v in sorted(hourly_map.items())]
+        daily_volume: list[dict[str, int | str]] = [
+            {"date": str(k), "count": int(v)} for k, v in sorted(daily_map.items())
+        ]
+        hourly_distribution: list[dict[str, int]] = [
+            {"hour": int(k), "count": int(v)} for k, v in sorted(hourly_map.items())
+        ]
 
         peak_hour = max(hourly_map.items(), key=lambda x: x[1])[0] if hourly_map else 0
         peak_volume_period: dict[str, str | int] = {
-            "peak_hour": f"{peak_hour:02d}:00 - {peak_hour+1:02d}:00",
+            "peak_hour": f"{peak_hour:02d}:00 - {peak_hour + 1:02d}:00",
             "volume_at_peak": hourly_map.get(peak_hour, 0),
         }
 
@@ -359,7 +366,9 @@ class OperationalReportingService:
         }
 
         beyond_submitted = sum(v for k, v in status_counts.items() if k != "SUBMITTED")
-        triage_progression_rate = round((beyond_submitted / total_incidents * 100), 2) if total_incidents > 0 else 0.0
+        triage_progression_rate = (
+            round((beyond_submitted / total_incidents * 100), 2) if total_incidents > 0 else 0.0
+        )
 
         incident_status_distribution = IncidentStatusMetric(
             status_counts=status_counts,
@@ -371,7 +380,9 @@ class OperationalReportingService:
         incident_ids = [inc.id for inc in incidents]
         assignments: list[IncidentAssignment] = []
         if incident_ids:
-            asgn_stmt = select(IncidentAssignment).where(IncidentAssignment.incident_id.in_(incident_ids))
+            asgn_stmt = select(IncidentAssignment).where(
+                IncidentAssignment.incident_id.in_(incident_ids)
+            )
             asgn_res = await db.execute(asgn_stmt)
             assignments = list(asgn_res.scalars().all())
 
@@ -382,15 +393,28 @@ class OperationalReportingService:
         acceptance_rate = round((accepted / total_offered * 100), 2) if total_offered > 0 else 0.0
 
         # Unassigned active incidents
-        active_unassigned = sum(1 for i in incidents if i.status in ("SUBMITTED", "PENDING_REVIEW", "APPROVED") and not i.assigned_responder_id)
-        active_total = sum(1 for i in incidents if i.status not in ("COMPLETED", "RESOLVED", "REJECTED", "CANCELLED"))
-        unassigned_rate = round((active_unassigned / active_total * 100), 2) if active_total > 0 else 0.0
+        active_unassigned = sum(
+            1
+            for i in incidents
+            if i.status in ("SUBMITTED", "PENDING_REVIEW", "APPROVED")
+            and not i.assigned_responder_id
+        )
+        active_total = sum(
+            1
+            for i in incidents
+            if i.status not in ("COMPLETED", "RESOLVED", "REJECTED", "CANCELLED")
+        )
+        unassigned_rate = (
+            round((active_unassigned / active_total * 100), 2) if active_total > 0 else 0.0
+        )
 
         # Time-to-acceptance calculations
         acceptance_deltas: list[float] = []
         for a in assignments:
             if a.assignment_status == "ACCEPTED" and a.responded_at and a.offered_at:
-                resp_dt = a.responded_at if a.responded_at.tzinfo else a.responded_at.replace(tzinfo=UTC)
+                resp_dt = (
+                    a.responded_at if a.responded_at.tzinfo else a.responded_at.replace(tzinfo=UTC)
+                )
                 off_dt = a.offered_at if a.offered_at.tzinfo else a.offered_at.replace(tzinfo=UTC)
                 delta_sec = (resp_dt - off_dt).total_seconds()
                 if delta_sec >= 0:
@@ -436,12 +460,22 @@ class OperationalReportingService:
         completed_count = sum(1 for i in incidents if i.status in ("COMPLETED", "RESOLVED"))
         cancelled_count = sum(1 for i in incidents if i.status == "CANCELLED")
         rejected_count = sum(1 for i in incidents if i.status == "REJECTED")
-        in_progress_count = sum(1 for i in incidents if i.status in ("ASSIGNED", "ACCEPTED", "EN_ROUTE", "ARRIVED", "IN_PROGRESS"))
+        in_progress_count = sum(
+            1
+            for i in incidents
+            if i.status in ("ASSIGNED", "ACCEPTED", "EN_ROUTE", "ARRIVED", "IN_PROGRESS")
+        )
 
         closed_total = completed_count + cancelled_count + rejected_count
-        completion_rate = round((completed_count / closed_total * 100), 2) if closed_total > 0 else 0.0
-        cancellation_rate = round((cancelled_count / total_incidents * 100), 2) if total_incidents > 0 else 0.0
-        rejection_rate = round((rejected_count / total_incidents * 100), 2) if total_incidents > 0 else 0.0
+        completion_rate = (
+            round((completed_count / closed_total * 100), 2) if closed_total > 0 else 0.0
+        )
+        cancellation_rate = (
+            round((cancelled_count / total_incidents * 100), 2) if total_incidents > 0 else 0.0
+        )
+        rejection_rate = (
+            round((rejected_count / total_incidents * 100), 2) if total_incidents > 0 else 0.0
+        )
 
         cancel_reasons: dict[str, int] = {}
         for inc in incidents:
@@ -453,14 +487,28 @@ class OperationalReportingService:
         resolution_durations_min: list[float] = []
         for inc in incidents:
             if inc.status in ("COMPLETED", "RESOLVED") and inc.resolved_at:
-                c_dt = inc.created_at if inc.created_at.tzinfo else inc.created_at.replace(tzinfo=UTC)
-                r_dt = inc.resolved_at if inc.resolved_at.tzinfo else inc.resolved_at.replace(tzinfo=UTC)
+                c_dt = (
+                    inc.created_at if inc.created_at.tzinfo else inc.created_at.replace(tzinfo=UTC)
+                )
+                r_dt = (
+                    inc.resolved_at
+                    if inc.resolved_at.tzinfo
+                    else inc.resolved_at.replace(tzinfo=UTC)
+                )
                 duration_m = (r_dt - c_dt).total_seconds() / 60.0
                 if duration_m >= 0:
                     resolution_durations_min.append(duration_m)
 
-        mean_res_dur = round(statistics.mean(resolution_durations_min), 2) if resolution_durations_min else None
-        median_res_dur = round(statistics.median(resolution_durations_min), 2) if resolution_durations_min else None
+        mean_res_dur = (
+            round(statistics.mean(resolution_durations_min), 2)
+            if resolution_durations_min
+            else None
+        )
+        median_res_dur = (
+            round(statistics.median(resolution_durations_min), 2)
+            if resolution_durations_min
+            else None
+        )
 
         completion_rates = CompletionRateMetric(
             completed_count=completed_count,
@@ -505,7 +553,9 @@ class OperationalReportingService:
                 accurate_count += 1
 
         freshness_rate = round((live_count / total_pings * 100), 2) if total_pings > 0 else 100.0
-        gps_accuracy_rate = round((accurate_count / total_pings * 100), 2) if total_pings > 0 else 100.0
+        gps_accuracy_rate = (
+            round((accurate_count / total_pings * 100), 2) if total_pings > 0 else 100.0
+        )
 
         # Check duty session active vs ended
         duty_stmt = select(DutySession)
@@ -579,7 +629,9 @@ class OperationalReportingService:
             generated_at=now_dt,
             generated_by_user_id=caller.user_id,
             generated_by_role=caller.roles[0] if caller.roles else "unknown",
-            organization_scope=str(effective_org_id) if effective_org_id else "NATIONAL_ALL_ORGANIZATIONS",
+            organization_scope=str(effective_org_id)
+            if effective_org_id
+            else "NATIONAL_ALL_ORGANIZATIONS",
             filters_applied={
                 "preset": preset,
                 "start_date": resolved_start.isoformat(),
@@ -613,23 +665,45 @@ class OperationalReportingService:
 
         # Header Metadata & Privacy Attestation
         writer.writerow(["MED-RESCUE JORDAN - OFFICIAL OPERATIONAL AUDIT REPORT"])
-        writer.writerow(["التقرير العملياتي الرسمي لمنظومة الإسعاف والطوارئ - المملكة الأردنية الهاشمية"])
+        writer.writerow(
+            ["التقرير العملياتي الرسمي لمنظومة الإسعاف والطوارئ - المملكة الأردنية الهاشمية"]
+        )
         writer.writerow(["Report ID", report.report_id])
         writer.writerow(["Generated At (UTC)", report.generated_at.isoformat()])
         writer.writerow(["Authorized Role", report.generated_by_role])
         writer.writerow(["Organization Scope", report.organization_scope])
         writer.writerow(["Start Date", report.filters_applied.get("start_date")])
         writer.writerow(["End Date", report.filters_applied.get("end_date")])
-        writer.writerow(["Governorate Filter", report.filters_applied.get("governorate") or "ALL (كافة المحافظات)"])
-        writer.writerow(["Privacy Compliance", "Jordan PDPL 2023 Compliant - ZERO PII/PHI (Aggregated Data Only)"])
+        writer.writerow(
+            [
+                "Governorate Filter",
+                report.filters_applied.get("governorate") or "ALL (كافة المحافظات)",
+            ]
+        )
+        writer.writerow(
+            [
+                "Privacy Compliance",
+                "Jordan PDPL 2023 Compliant - ZERO PII/PHI (Aggregated Data Only)",
+            ]
+        )
         writer.writerow([])
 
         # Section 1: Central Volume & Benchmarks
         writer.writerow(["--- SECTION 1: INCIDENT VOLUME & BENCHMARKS ---"])
         writer.writerow(["Metric", "Value", "Unit"])
-        writer.writerow(["Total Emergency Incidents", report.incident_volume.total_incidents, "calls"])
-        writer.writerow(["Peak Period", report.incident_volume.peak_volume_period.get("peak_hour"), "hour"])
-        writer.writerow(["Peak Volume Count", report.incident_volume.peak_volume_period.get("volume_at_peak"), "calls"])
+        writer.writerow(
+            ["Total Emergency Incidents", report.incident_volume.total_incidents, "calls"]
+        )
+        writer.writerow(
+            ["Peak Period", report.incident_volume.peak_volume_period.get("peak_hour"), "hour"]
+        )
+        writer.writerow(
+            [
+                "Peak Volume Count",
+                report.incident_volume.peak_volume_period.get("volume_at_peak"),
+                "calls",
+            ]
+        )
         writer.writerow([])
 
         # Daily Volume
@@ -652,7 +726,12 @@ class OperationalReportingService:
         for gov, cnt in report.geographic_distribution.governorate_counts.items():
             pct = report.geographic_distribution.governorate_percentages.get(gov, 0.0)
             writer.writerow([gov, cnt, f"{pct}%"])
-        writer.writerow(["Geofence Boundary Compliance Rate", f"{report.geographic_distribution.geofence_compliance_rate}%"])
+        writer.writerow(
+            [
+                "Geofence Boundary Compliance Rate",
+                f"{report.geographic_distribution.geofence_compliance_rate}%",
+            ]
+        )
         writer.writerow([])
 
         # Section 4: Lifecycle Status
@@ -661,20 +740,45 @@ class OperationalReportingService:
         for st, cnt in report.incident_status_distribution.status_counts.items():
             pct = report.incident_status_distribution.status_percentages.get(st, 0.0)
             writer.writerow([st, cnt, f"{pct}%"])
-        writer.writerow(["Triage Progression Rate", f"{report.incident_status_distribution.triage_progression_rate}%"])
+        writer.writerow(
+            [
+                "Triage Progression Rate",
+                f"{report.incident_status_distribution.triage_progression_rate}%",
+            ]
+        )
         writer.writerow([])
 
         # Section 5: Assignment Statistics
         writer.writerow(["--- SECTION 5: DISPATCHER & RESPONDER ASSIGNMENT STATISTICS ---"])
         writer.writerow(["Metric", "Value"])
-        writer.writerow(["Total Assignments Offered", report.assignment_statistics.total_assignments_offered])
+        writer.writerow(
+            ["Total Assignments Offered", report.assignment_statistics.total_assignments_offered]
+        )
         writer.writerow(["Accepted Assignments", report.assignment_statistics.accepted_assignments])
         writer.writerow(["Declined Assignments", report.assignment_statistics.declined_assignments])
-        writer.writerow(["Timed Out Assignments", report.assignment_statistics.timed_out_assignments])
+        writer.writerow(
+            ["Timed Out Assignments", report.assignment_statistics.timed_out_assignments]
+        )
         writer.writerow(["Acceptance Rate", f"{report.assignment_statistics.acceptance_rate}%"])
-        writer.writerow(["Unassigned Active Incidents", report.assignment_statistics.unassigned_incidents_count])
-        writer.writerow(["Average Time To First Offer", f"{report.assignment_statistics.average_time_to_first_offer_seconds}s" if report.assignment_statistics.average_time_to_first_offer_seconds else "N/A"])
-        writer.writerow(["Average Time To Acceptance", f"{report.assignment_statistics.average_time_to_acceptance_seconds}s" if report.assignment_statistics.average_time_to_acceptance_seconds else "N/A"])
+        writer.writerow(
+            ["Unassigned Active Incidents", report.assignment_statistics.unassigned_incidents_count]
+        )
+        writer.writerow(
+            [
+                "Average Time To First Offer",
+                f"{report.assignment_statistics.average_time_to_first_offer_seconds}s"
+                if report.assignment_statistics.average_time_to_first_offer_seconds
+                else "N/A",
+            ]
+        )
+        writer.writerow(
+            [
+                "Average Time To Acceptance",
+                f"{report.assignment_statistics.average_time_to_acceptance_seconds}s"
+                if report.assignment_statistics.average_time_to_acceptance_seconds
+                else "N/A",
+            ]
+        )
         writer.writerow([])
 
         # Section 6: Completion Rates & Baseline Notice
@@ -683,28 +787,89 @@ class OperationalReportingService:
         writer.writerow(["Completion Rate", f"{report.completion_rates.completion_rate}%"])
         writer.writerow(["Cancellation Rate", f"{report.completion_rates.cancellation_rate}%"])
         writer.writerow(["Rejection Rate", f"{report.completion_rates.rejection_rate}%"])
-        writer.writerow(["Mean Resolution Duration", f"{report.completion_rates.mean_resolution_duration_minutes} mins" if report.completion_rates.mean_resolution_duration_minutes else "N/A"])
-        writer.writerow(["Median Resolution Duration", f"{report.completion_rates.median_resolution_duration_minutes} mins" if report.completion_rates.median_resolution_duration_minutes else "N/A"])
-        writer.writerow(["Baseline Governance Disclaimer", report.completion_rates.baseline_disclaimer])
+        writer.writerow(
+            [
+                "Mean Resolution Duration",
+                f"{report.completion_rates.mean_resolution_duration_minutes} mins"
+                if report.completion_rates.mean_resolution_duration_minutes
+                else "N/A",
+            ]
+        )
+        writer.writerow(
+            [
+                "Median Resolution Duration",
+                f"{report.completion_rates.median_resolution_duration_minutes} mins"
+                if report.completion_rates.median_resolution_duration_minutes
+                else "N/A",
+            ]
+        )
+        writer.writerow(
+            ["Baseline Governance Disclaimer", report.completion_rates.baseline_disclaimer]
+        )
         writer.writerow([])
 
         # Section 7: Telemetry & System Delivery Failures
         writer.writerow(["--- SECTION 7: TELEMETRY HEALTH & SYSTEM DELIVERY FAILURES ---"])
         writer.writerow(["Metric", "Value"])
-        writer.writerow(["Total Telemetry Points Recorded", report.data_freshness.total_telemetry_points])
-        writer.writerow(["Telemetry Freshness SLA (<= 15s)", f"{report.data_freshness.telemetry_freshness_rate}%"])
-        writer.writerow(["GPS Accuracy SLA (<= 100m)", f"{report.data_freshness.gps_precision_sla_compliance_rate}%"])
-        writer.writerow(["PDPL 24h Purge Compliance", f"{report.data_freshness.pdpl_retention_purge_compliance_rate}%"])
-        writer.writerow(["Total System Delivery Failures", report.system_delivery_failures.total_delivery_failures])
-        writer.writerow(["Out of Bounds Rejections", report.system_delivery_failures.out_of_bounds_geocoord_rejections])
-        writer.writerow(["System Failure Rate", f"{report.system_delivery_failures.failure_rate_percentage}%"])
+        writer.writerow(
+            ["Total Telemetry Points Recorded", report.data_freshness.total_telemetry_points]
+        )
+        writer.writerow(
+            [
+                "Telemetry Freshness SLA (<= 15s)",
+                f"{report.data_freshness.telemetry_freshness_rate}%",
+            ]
+        )
+        writer.writerow(
+            [
+                "GPS Accuracy SLA (<= 100m)",
+                f"{report.data_freshness.gps_precision_sla_compliance_rate}%",
+            ]
+        )
+        writer.writerow(
+            [
+                "PDPL 24h Purge Compliance",
+                f"{report.data_freshness.pdpl_retention_purge_compliance_rate}%",
+            ]
+        )
+        writer.writerow(
+            [
+                "Total System Delivery Failures",
+                report.system_delivery_failures.total_delivery_failures,
+            ]
+        )
+        writer.writerow(
+            [
+                "Out of Bounds Rejections",
+                report.system_delivery_failures.out_of_bounds_geocoord_rejections,
+            ]
+        )
+        writer.writerow(
+            ["System Failure Rate", f"{report.system_delivery_failures.failure_rate_percentage}%"]
+        )
         writer.writerow([])
 
         # Section 8: Formal Metric Definitions
         writer.writerow(["--- SECTION 8: METRIC DEFINITIONS & FORMULAS ---"])
-        writer.writerow(["Metric Key", "English Title", "Arabic Title", "Mathematical Formula", "Baseline Requirement"])
+        writer.writerow(
+            [
+                "Metric Key",
+                "English Title",
+                "Arabic Title",
+                "Mathematical Formula",
+                "Baseline Requirement",
+            ]
+        )
         for metric_k, metric_d in report.metric_definitions.items():
-            writer.writerow([metric_k, metric_d.title_en, metric_d.title_ar, metric_d.formula, metric_d.baseline_validation_requirement])
+            writer.writerow(
+                [
+                    metric_k,
+                    metric_d.title_en,
+                    metric_d.title_ar,
+                    metric_d.formula,
+                    metric_d.baseline_validation_requirement,
+                ]
+            )
 
         csv_content = output.getvalue()
 

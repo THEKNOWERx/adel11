@@ -1,6 +1,7 @@
 """Multi-tenant Organization API Routes (Restricted by tenant isolation)."""
 
 import uuid
+from typing import Any
 
 from fastapi import APIRouter, Depends, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,7 +19,7 @@ router = APIRouter(prefix="/organizations", tags=["Organizations"])
 
 @router.get(
     "/{organization_id}/private-data",
-    response_model=ApiResponseEnvelope[dict],
+    response_model=ApiResponseEnvelope[dict[str, Any]],
     summary="Access confidential organization tenant data",
     status_code=status.HTTP_200_OK,
 )
@@ -27,7 +28,7 @@ async def get_organization_private_data(
     request: Request,
     current_user: AuthenticatedUser = Depends(get_current_user_claims),
     db: AsyncSession = Depends(get_db_session),
-) -> ApiResponseEnvelope[dict]:
+) -> ApiResponseEnvelope[dict[str, Any]]:
     """Guards against Cross-Organization Data Leakage.
 
     Admins of Org A attempting to access Org B MUST receive 403 CROSS_TENANT_ACCESS_DENIED.

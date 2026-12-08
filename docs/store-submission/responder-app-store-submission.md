@@ -1,4 +1,5 @@
 # App Store & Google Play Submission Specification: MED-RESCUE Responder
+
 **Document ID**: `STORE-RESPONDER-SPEC-002`  
 **Application Name**: MED-RESCUE Responder (مسعف - كوادر الاستجابة الطارئة)  
 **Package / Bundle ID**: `jo.medrescue.responder`  
@@ -11,18 +12,18 @@
 
 ## 1. Application Metadata Summary
 
-| Parameter | Apple App Store | Google Play Store |
-| :--- | :--- | :--- |
-| **App Title (English)** | MED-RESCUE Responder | MED-RESCUE: Responder Dispatch & Triage |
-| **App Title (Arabic)** | مسعف: كوادر الاستجابة الميدانية | مسعف: تطبيق كوادر الاستجابة الميدانية |
-| **Subtitle (English - 30 chars)** | Field Triage & Proximity Tool | Emergency Field Coordination |
-| **Subtitle (Arabic - 30 chars)** | الاستجابة الميدانية المعتمدة | التنسيق الميداني المعتمد |
-| **Bundle ID / Package** | `jo.medrescue.responder` | `jo.medrescue.responder` |
-| **Primary Category** | Medical | Medical |
-| **Secondary Category** | Business / Productivity | Business |
-| **Content Rating** | 17+ (Medical Procedures / Field Triage) | Everyone / Mature (IARC Certificate) |
-| **Default Language** | Arabic (ar) | Arabic (ar) |
-| **Secondary Language**| English (en-US) | English (en-US) |
+| Parameter                         | Apple App Store                         | Google Play Store                       |
+| :-------------------------------- | :-------------------------------------- | :-------------------------------------- |
+| **App Title (English)**           | MED-RESCUE Responder                    | MED-RESCUE: Responder Dispatch & Triage |
+| **App Title (Arabic)**            | مسعف: كوادر الاستجابة الميدانية         | مسعف: تطبيق كوادر الاستجابة الميدانية   |
+| **Subtitle (English - 30 chars)** | Field Triage & Proximity Tool           | Emergency Field Coordination            |
+| **Subtitle (Arabic - 30 chars)**  | الاستجابة الميدانية المعتمدة            | التنسيق الميداني المعتمد                |
+| **Bundle ID / Package**           | `jo.medrescue.responder`                | `jo.medrescue.responder`                |
+| **Primary Category**              | Medical                                 | Medical                                 |
+| **Secondary Category**            | Business / Productivity                 | Business                                |
+| **Content Rating**                | 17+ (Medical Procedures / Field Triage) | Everyone / Mature (IARC Certificate)    |
+| **Default Language**              | Arabic (ar)                             | Arabic (ar)                             |
+| **Secondary Language**            | English (en-US)                         | English (en-US)                         |
 
 ---
 
@@ -31,9 +32,11 @@
 ### 2.1 Arabic Store Copy (Primary)
 
 #### Short Description (Max 80 Characters):
+
 > منصة التنسيق الميداني والاستجابة للكوادر الطبية المعتمدة ومتطوعي الهلال الأحمر.
 
 #### Full Description (Max 4,000 Characters):
+
 ```text
 تطبيق "مسعف" (MED-RESCUE Responder) هو أداة العمل الميداني المخصصة حصرياً للكوادر الطبية المعتمدة ومتطوعي الإسعاف الأولي المرخصين من الهلال الأحمر الأردني ونقابة الأطباء في المملكة الأردنية الهاشمية.
 
@@ -70,9 +73,11 @@
 ### 2.2 English Store Copy (Secondary)
 
 #### Short Description (Max 80 Characters):
+
 > Field coordination and drill response tool for certified Jordanian medical responders.
 
 #### Full Description (Max 4,000 Characters):
+
 ```text
 MED-RESCUE Responder is the dedicated field application engineered for certified healthcare professionals and volunteer first-aiders operating under the Jordan Red Crescent Society (JRCS) and participating health authorities in Jordan.
 
@@ -109,43 +114,45 @@ Key Capabilities:
 ## 3. Review of Permissions & Background Location Justifications
 
 ### 3.1 Google Play Background Location Declaration
-* **Permission**: `ACCESS_BACKGROUND_LOCATION` & `FOREGROUND_SERVICE_LOCATION`
-* **Core App Feature**: Emergency responder dispatch proximity calculation.
-* **Justification Copy for Google Play Review**:
-  > *"MED-RESCUE Responder is an emergency response coordination application used by certified medical volunteers in Jordan. When a responder begins an active duty shift, the application requires background location to allow dispatch coordinators to assign the closest available responder to time-critical emergency simulation drills even if the responder's screen is locked or another navigation app is active. Location tracking is strictly duty-bound: it commences only after explicit in-app user consent and automatically terminates when the responder ends their duty shift."*
-* **Video Demonstration Link**: `https://medrescue.jo/review/responder-background-location-demo.mp4`
+
+- **Permission**: `ACCESS_BACKGROUND_LOCATION` & `FOREGROUND_SERVICE_LOCATION`
+- **Core App Feature**: Emergency responder dispatch proximity calculation.
+- **Justification Copy for Google Play Review**:
+  > _"MED-RESCUE Responder is an emergency response coordination application used by certified medical volunteers in Jordan. When a responder begins an active duty shift, the application requires background location to allow dispatch coordinators to assign the closest available responder to time-critical emergency simulation drills even if the responder's screen is locked or another navigation app is active. Location tracking is strictly duty-bound: it commences only after explicit in-app user consent and automatically terminates when the responder ends their duty shift."_
+- **Video Demonstration Link**: `https://medrescue.jo/review/responder-background-location-demo.mp4`
 
 ### 3.2 Apple App Store Multitasking Declaration
-* **Info.plist Keys**:
-  * `NSLocationWhenInUseUsageDescription`:
-    * *"MED-RESCUE Responder uses your location while on active duty to calculate proximity and routing to assigned emergency drill scenes."*
-  * `NSLocationAlwaysAndWhenInUseUsageDescription`:
-    * *"While on an authorized duty session, background location informs dispatchers of nearby emergency drills. Location is never collected when off-duty."*
-  * `UIBackgroundModes`: `["location", "fetch", "remote-notification"]`
-* **Apple Guideline 2.5.4 Adherence**: Location updates run only while the responder is in an explicit `ON_DUTY` state backed by a persistent notification banner.
+
+- **Info.plist Keys**:
+  - `NSLocationWhenInUseUsageDescription`:
+    - _"MED-RESCUE Responder uses your location while on active duty to calculate proximity and routing to assigned emergency drill scenes."_
+  - `NSLocationAlwaysAndWhenInUseUsageDescription`:
+    - _"While on an authorized duty session, background location informs dispatchers of nearby emergency drills. Location is never collected when off-duty."_
+  - `UIBackgroundModes`: `["location", "fetch", "remote-notification"]`
+- **Apple Guideline 2.5.4 Adherence**: Location updates run only while the responder is in an explicit `ON_DUTY` state backed by a persistent notification banner.
 
 ---
 
 ## 4. Account Deletion Workflow (Store Policy Compliance)
 
 1. **In-App Deletion Path**:
-   * Navigate: `Profile` $\longrightarrow$ `Security Settings` $\longrightarrow$ `Terminate Account & Scrub Identifiers`.
-   * Displays modal detailing that professional credentials and device tokens are scrubbed immediately.
+   - Navigate: `Profile` $\longrightarrow$ `Security Settings` $\longrightarrow$ `Terminate Account & Scrub Identifiers`.
+   - Displays modal detailing that professional credentials and device tokens are scrubbed immediately.
 2. **Web Portal Deletion**:
-   * Direct submission via `https://medrescue.jo/account/delete-responder` with 2-factor OTP verification.
+   - Direct submission via `https://medrescue.jo/account/delete-responder` with 2-factor OTP verification.
 
 ---
 
 ## 5. App Reviewer Testing Instructions & Demo Setup
 
-* **Two-Tier Authentication Bypass for Reviewers**:
-  * The application includes a sandbox review profile enabled on the staging backend.
-  * **Reviewer Credentials**:
-    * Provided in the private App Store Connect Review Notes:
-      * *Role*: `CERTIFIED_RESPONDER_DEMO`
-      * *Syndicate License*: `JMA-DEMO-2026-REVIEW`
-      * *SMS Verification*: Reviewer phone number configured with static review OTP.
-* **Review Demonstration Flow**:
+- **Two-Tier Authentication Bypass for Reviewers**:
+  - The application includes a sandbox review profile enabled on the staging backend.
+  - **Reviewer Credentials**:
+    - Provided in the private App Store Connect Review Notes:
+      - _Role_: `CERTIFIED_RESPONDER_DEMO`
+      - _Syndicate License_: `JMA-DEMO-2026-REVIEW`
+      - _SMS Verification_: Reviewer phone number configured with static review OTP.
+- **Review Demonstration Flow**:
   1. Login with demo credentials; review biometric and consent prompt.
   2. Tap "Start Simulation Duty Session" to observe location tracking indicator.
   3. Review pre-staged simulated drill: `[DRILL #SIM-101] - Simulated Allergic Reaction in Abdali`.
@@ -157,14 +164,18 @@ Key Capabilities:
 ## 6. Version 1.0.0 Release Notes
 
 ### Arabic:
+
 > الإطلاق الميداني لتطبيق "مسعف" (MED-RESCUE Responder) الإصدار 1.0.0:
+>
 > - إدارة نوبات العمل الميداني مع تتبع مشفر للموقع أثناء النوبة فقط.
 > - استقبال إشعارات بلاغات التمارين الميدانية وتحديث مراحل الاستجابة.
 > - أدلة الفرز الأولي وبروتوكولات الإسعاف المعتمدة من وزارة الصحة.
 > - دعم الحماية البيومترية ومنع التقاط الشاشة لحماية الخصوصية.
 
 ### English:
+
 > Official release of MED-RESCUE Responder v1.0.0:
+>
 > - Duty session management with encrypted geolocation active strictly while on-duty.
 > - Real-time drill notification reception and single-tap lifecycle status progression.
 > - Ministry of Health-certified field triage references and emergency guides.

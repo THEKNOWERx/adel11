@@ -10,15 +10,8 @@ import {
   Switch,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import {
-  useTheme,
-  AppHeader,
-  PrimaryButton,
-  SecondaryButton,
-  StatusBadge,
-} from '@med-rescue/ui-components';
+import { useTheme, AppHeader, PrimaryButton, StatusBadge } from '@med-rescue/ui-components';
 import { useResponderAuth } from '../src/auth/ResponderAuthContext';
-import { DutyLocationService } from '../src/services/dutyLocationService';
 
 const RADIUS_OPTIONS = [
   { labelAr: '1 كم (استجابة راجلة / سريعة)', labelEn: '1 km (Walking / Quick)', value: 1000 },
@@ -30,11 +23,10 @@ const RADIUS_OPTIONS = [
 
 export default function ResponderAvailabilityScreen() {
   const router = useRouter();
-  const { tokens, t, isRTL, toggleLocale } = useTheme();
+  const { t, isRTL, toggleLocale } = useTheme();
   const { isOnDuty, toggleDuty, profile } = useResponderAuth();
 
   const [selectedRadius, setSelectedRadius] = useState(profile?.operatingRadiusMeters || 5000);
-  const [gpsConsent, setGpsConsent] = useState(true);
 
   const handleToggleDuty = async (val: boolean) => {
     await toggleDuty(val);
@@ -59,10 +51,7 @@ export default function ResponderAvailabilityScreen() {
       />
 
       <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          { direction: isRTL ? 'rtl' : 'ltr' },
-        ]}
+        contentContainerStyle={[styles.scrollContent, { direction: isRTL ? 'rtl' : 'ltr' }]}
       >
         {/* Duty Status Switcher Card */}
         <View style={styles.card}>
@@ -73,8 +62,14 @@ export default function ResponderAvailabilityScreen() {
               </Text>
               <Text style={styles.cardSubtitle}>
                 {isOnDuty
-                  ? t('أنت متاح لتلقي نداءات الحالات الإسعافية الطارئة في محيطك', 'Available to receive urgent emergency dispatches')
-                  : t('خارج الخدمة - تم إيقاف استقبال البلاغات وإيقاف تتبع الموقع', 'Off duty - dispatches and GPS telemetry paused')}
+                  ? t(
+                      'أنت متاح لتلقي نداءات الحالات الإسعافية الطارئة في محيطك',
+                      'Available to receive urgent emergency dispatches',
+                    )
+                  : t(
+                      'خارج الخدمة - تم إيقاف استقبال البلاغات وإيقاف تتبع الموقع',
+                      'Off duty - dispatches and GPS telemetry paused',
+                    )}
               </Text>
             </View>
             <Switch
@@ -90,10 +85,11 @@ export default function ResponderAvailabilityScreen() {
               {t('الوضع العملياتي الحالي:', 'Current Status:')}
             </Text>
             <StatusBadge
-              status={isOnDuty ? 'ON_DUTY' : 'OFF_DUTY'}
+              value={isOnDuty ? 'ON_DUTY' : 'OFF_DUTY'}
               labelAr={isOnDuty ? 'في الخدمة (متاح)' : 'خارج الخدمة'}
               labelEn={isOnDuty ? 'On Duty' : 'Off Duty'}
-              variant={isOnDuty ? 'success' : 'neutral'}
+              type="custom"
+              customColor={isOnDuty ? '#0F766E' : '#64748B'}
             />
           </View>
         </View>
@@ -106,7 +102,7 @@ export default function ResponderAvailabilityScreen() {
           <Text style={styles.cardSubtitle}>
             {t(
               'يحدد هذا النطاق أقصى مسافة جغرافية لاستقبال البلاغات المسندة من مركز القيادة والسيطرة',
-              'Defines the maximum radius for receiving dispatches from command control'
+              'Defines the maximum radius for receiving dispatches from command control',
             )}
           </Text>
 
@@ -116,17 +112,11 @@ export default function ResponderAvailabilityScreen() {
               return (
                 <TouchableOpacity
                   key={opt.value}
-                  style={[
-                    styles.radiusOption,
-                    isSelected && styles.radiusOptionSelected,
-                  ]}
+                  style={[styles.radiusOption, isSelected && styles.radiusOptionSelected]}
                   onPress={() => setSelectedRadius(opt.value)}
                 >
                   <Text
-                    style={[
-                      styles.radiusOptionText,
-                      isSelected && styles.radiusOptionTextSelected,
-                    ]}
+                    style={[styles.radiusOptionText, isSelected && styles.radiusOptionTextSelected]}
                   >
                     {t(opt.labelAr, opt.labelEn)}
                   </Text>
@@ -140,7 +130,10 @@ export default function ResponderAvailabilityScreen() {
         {/* GPS Duty-Tracking Privacy Compliance Box */}
         <View style={styles.privacyCard}>
           <Text style={styles.privacyTitle}>
-            {t('🔒 سياسة تتبع الموقع بموجب قانون حماية البيانات الأردني', '🔒 GPS Policy under Jordan PDPL')}
+            {t(
+              '🔒 سياسة تتبع الموقع بموجب قانون حماية البيانات الأردني',
+              '🔒 GPS Policy under Jordan PDPL',
+            )}
           </Text>
           <Text style={styles.privacyBody}>
             {t(
@@ -149,15 +142,15 @@ export default function ResponderAvailabilityScreen() {
                 '3. تخضع سجلات التتبع للحذف الآلي خلال 24 ساعة وفقاً لسياسة الخصوصية الطبية الوطنية.',
               '1. Location is never tracked while Off Duty.\n' +
                 '2. Coordinates are transmitted only during active emergency assignments.\n' +
-                '3. Telemetry records are purged after 24 hours under Jordan PDPL regulations.'
+                '3. Telemetry records are purged after 24 hours under Jordan PDPL regulations.',
             )}
           </Text>
         </View>
 
         <View style={{ marginTop: 20 }}>
           <PrimaryButton
-            labelAr="حفظ إعدادات المناوبة"
-            labelEn="Save Shift Settings"
+            titleAr="حفظ إعدادات المناوبة"
+            titleEn="Save Shift Settings"
             onPress={() => router.back()}
           />
         </View>

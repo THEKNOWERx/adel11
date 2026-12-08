@@ -29,7 +29,7 @@ export function useFirstAidGuides(category?: string, searchQuery?: string) {
             g.summaryAr.toLowerCase().includes(q) ||
             g.summaryEn.toLowerCase().includes(q) ||
             g.stepsAr.some((s) => s.toLowerCase().includes(q)) ||
-            g.stepsEn.some((s) => s.toLowerCase().includes(q))
+            g.stepsEn.some((s) => s.toLowerCase().includes(q)),
         );
       }
       return guides;
@@ -57,17 +57,11 @@ export function useFirstAidArticle(slugOrId: string) {
       } catch {
         // Fall back seamlessly to offline protocol
       }
-      const match = OFFLINE_FIRST_AID_GUIDES.find(
-        (g) => g.slug === slugOrId || g.id === slugOrId
-      );
+      const match = OFFLINE_FIRST_AID_GUIDES.find((g) => g.slug === slugOrId || g.id === slugOrId);
       return match || null;
     },
     initialData: () => {
-      return (
-        OFFLINE_FIRST_AID_GUIDES.find(
-          (g) => g.slug === slugOrId || g.id === slugOrId
-        ) || null
-      );
+      return OFFLINE_FIRST_AID_GUIDES.find((g) => g.slug === slugOrId || g.id === slugOrId) || null;
     },
     staleTime: 60 * 60 * 1000,
   });

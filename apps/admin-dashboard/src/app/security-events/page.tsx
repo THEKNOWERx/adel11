@@ -5,13 +5,11 @@ import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { useLanguage } from '../../context/LanguageContext';
-import { useAuth } from '../../context/AuthContext';
 import { useQuery } from '../../hooks/useQuery';
-import { adminApiClient, DashboardSecurityEvent } from '../../services/adminApiClient';
+import { adminApiClient } from '../../services/adminApiClient';
 
 export default function SecurityEventsPage() {
   const { t } = useLanguage();
-  const { user } = useAuth();
 
   const [severityFilter, setSeverityFilter] = useState<string>('all');
 
@@ -32,13 +30,29 @@ export default function SecurityEventsPage() {
   const getSeverityBadge = (severity: string) => {
     switch (severity) {
       case 'CRITICAL':
-        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-red-100 text-red-800">CRITICAL 🚨</span>;
+        return (
+          <span className="px-2 py-0.5 rounded text-xs font-bold bg-red-100 text-red-800">
+            CRITICAL 🚨
+          </span>
+        );
       case 'HIGH':
-        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-orange-100 text-orange-800">HIGH ⚠️</span>;
+        return (
+          <span className="px-2 py-0.5 rounded text-xs font-bold bg-orange-100 text-orange-800">
+            HIGH ⚠️
+          </span>
+        );
       case 'MEDIUM':
-        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-800">MEDIUM ⚡</span>;
+        return (
+          <span className="px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-800">
+            MEDIUM ⚡
+          </span>
+        );
       default:
-        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-800">LOW ℹ️</span>;
+        return (
+          <span className="px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-800">
+            LOW ℹ️
+          </span>
+        );
     }
   };
 
@@ -52,7 +66,7 @@ export default function SecurityEventsPage() {
           <p className="text-sm text-slate-500 mt-1">
             {t(
               'رصد محاولات الاختراق، منع انتهاك حدود المؤسسات (Cross-Tenant)، وحجب تزييف المواقع GPS',
-              'Threat intelligence, cross-tenant isolation enforcement, and GPS spoofing defense telemetry'
+              'Threat intelligence, cross-tenant isolation enforcement, and GPS spoofing defense telemetry',
             )}
           </p>
         </div>
@@ -68,11 +82,16 @@ export default function SecurityEventsPage() {
       <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-900 text-sm flex items-start gap-3">
         <span className="text-2xl">🛡️</span>
         <div>
-          <h4 className="font-bold">{t('حالة درع الحماية السيبراني: نشط ومؤمن 100%', 'Perimeter Security Status: Active & Enforced')}</h4>
+          <h4 className="font-bold">
+            {t(
+              'حالة درع الحماية السيبراني: نشط ومؤمن 100%',
+              'Perimeter Security Status: Active & Enforced',
+            )}
+          </h4>
           <p className="text-xs text-emerald-700 mt-1">
             {t(
               'كافة محاولات التسلل وانتهاك حدود البيانات تم صدها وحجبها آلياً بواسطة طبقة الأمان المركزية.',
-              'All unauthorized intrusion attempts and cross-tenant access violations were blocked automatically by kernel security guards.'
+              'All unauthorized intrusion attempts and cross-tenant access violations were blocked automatically by kernel security guards.',
             )}
           </p>
         </div>
@@ -133,17 +152,13 @@ export default function SecurityEventsPage() {
                     <td className="px-4 py-3 font-mono text-xs font-bold text-slate-800">
                       {evt.eventType}
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-600">
-                      {evt.sourceIp}
-                    </td>
+                    <td className="px-4 py-3 font-mono text-xs text-slate-600">{evt.sourceIp}</td>
                     <td className="px-4 py-3">
                       <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                         🛡️ {evt.actionTaken}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-700">
-                      {evt.details}
-                    </td>
+                    <td className="px-4 py-3 text-xs text-slate-700">{evt.details}</td>
                   </tr>
                 ))
               ) : (

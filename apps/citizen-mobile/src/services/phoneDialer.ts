@@ -15,13 +15,13 @@ export async function callEmergencyCivilDefense(): Promise<void> {
     } else {
       Alert.alert(
         'اتصال الطوارئ / Emergency Call',
-        'يرجى الاتصال فوراً برقم طوارئ الدفاع المدني الأردني: 911\nPlease dial Jordan Civil Defense directly: 911'
+        'يرجى الاتصال فوراً برقم طوارئ الدفاع المدني الأردني: 911\nPlease dial Jordan Civil Defense directly: 911',
       );
     }
   } catch {
     Alert.alert(
       'اتصال الطوارئ / Emergency Call',
-      'يرجى الاتصال فوراً برقم طوارئ الدفاع المدني الأردني: 911\nPlease dial Jordan Civil Defense directly: 911'
+      'يرجى الاتصال فوراً برقم طوارئ الدفاع المدني الأردني: 911\nPlease dial Jordan Civil Defense directly: 911',
     );
   }
 }

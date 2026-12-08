@@ -25,8 +25,8 @@ This document records the foundational architectural decisions governing the MED
 - **Decision**:
   Implement the backend as a **Modular Monolith** using FastAPI (Python 3.12+). Enforce strict internal module boundaries (Auth, Incident, Location, Facilities, Responders, Content, Notifications, Audit) with zero cross-module circular imports.
 - **Consequences**:
-  - *Positive*: Ultra-low latency in-process calls; atomic ACID transactions where required; simplified deployment (single container).
-  - *Mitigated Risk*: Clean domain partitioning ensures modules can be carved out into independent microservices in the future if regional traffic demands warrant it.
+  - _Positive_: Ultra-low latency in-process calls; atomic ACID transactions where required; simplified deployment (single container).
+  - _Mitigated Risk_: Clean domain partitioning ensures modules can be carved out into independent microservices in the future if regional traffic demands warrant it.
 
 ---
 
@@ -38,8 +38,8 @@ This document records the foundational architectural decisions governing the MED
 - **Decision**:
   Adopt **PostgreSQL 16 with PostGIS** as the authoritative persistence and geospatial engine. Mandate GiST spatial indexes on all geometry fields and standard `ST_DWithin` queries.
 - **Consequences**:
-  - *Positive*: Robust enterprise-grade spatial indexing; transactional integrity; rich GIS function library (GeoAlchemy2 / Shapely support).
-  - *Negative*: Higher memory requirement than plain PostgreSQL; mitigated by deploying on dedicated instances with adequate RAM for spatial index caching.
+  - _Positive_: Robust enterprise-grade spatial indexing; transactional integrity; rich GIS function library (GeoAlchemy2 / Shapely support).
+  - _Negative_: Higher memory requirement than plain PostgreSQL; mitigated by deploying on dedicated instances with adequate RAM for spatial index caching.
 
 ---
 
@@ -51,8 +51,8 @@ This document records the foundational architectural decisions governing the MED
 - **Decision**:
   Deploy a **WebSocket (WSS) engine** backed by a **Redis 7 Pub/Sub** message broker. Use short-lived, single-use ticket authentication for initial connection handshake. Implement heartbeat ping/pongs, client exponential backoff reconnection, and an event sequence replay buffer.
 - **Consequences**:
-  - *Positive*: Real-time sub-50ms message distribution; horizontal scalability across multiple FastAPI pods via Redis channels.
-  - *Negative*: Requires stateful connection management; mitigated by Redis ticket validation and fallback HTTP polling if WebSockets fail.
+  - _Positive_: Real-time sub-50ms message distribution; horizontal scalability across multiple FastAPI pods via Redis channels.
+  - _Negative_: Requires stateful connection management; mitigated by Redis ticket validation and fallback HTTP polling if WebSockets fail.
 
 ---
 
@@ -64,8 +64,8 @@ This document records the foundational architectural decisions governing the MED
 - **Decision**:
   Enforce mandatory client-generated `Idempotency-Key` headers (UUIDv4) on incident creation. The backend acquires a distributed Redis lock (`incident:lock:{key}`) with a 60-second TTL. Duplicate requests receive the existing in-flight or completed incident record without spawning secondary rows.
 - **Consequences**:
-  - *Positive*: Complete prevention of duplicate emergency records; guarantees deterministic system state during network retries.
-  - *Negative*: Clients must generate and persist UUIDs across app restarts; incorporated into client SDK.
+  - _Positive_: Complete prevention of duplicate emergency records; guarantees deterministic system state during network retries.
+  - _Negative_: Clients must generate and persist UUIDs across app restarts; incorporated into client SDK.
 
 ---
 
@@ -77,8 +77,8 @@ This document records the foundational architectural decisions governing the MED
 - **Decision**:
   Use **stateless RS256-signed JWT access tokens** with short time-to-live (15 minutes), paired with **revocable refresh tokens** (UUIDv4) stored in Redis with a 30-day expiry. Role-Based Access Control (RBAC) is enforced at the controller layer.
 - **Consequences**:
-  - *Positive*: Fast signature validation without database queries on each request; instant session revocation capability via Redis token blacklisting.
-  - *Negative*: Requires public/private key pair rotation procedures.
+  - _Positive_: Fast signature validation without database queries on each request; instant session revocation capability via Redis token blacklisting.
+  - _Negative_: Requires public/private key pair rotation procedures.
 
 ---
 
@@ -90,8 +90,8 @@ This document records the foundational architectural decisions governing the MED
 - **Decision**:
   Package verified hospital directories, 24/7 on-call pharmacy lists, and MoH-certified first-aid guides into versioned, compressed JSON content bundles cached locally on mobile devices (SQLite / AsyncStorage). Bundles update in the background using ETag manifest checks.
 - **Consequences**:
-  - *Positive*: Critical life support guides and facility phone numbers remain 100% accessible in airplane mode or during network blackouts.
-  - *Negative*: Real-time ICU bed occupancy or dynamic wait times cannot be verified offline; UI explicitly displays "Offline Cached Directory - Call Ahead".
+  - _Positive_: Critical life support guides and facility phone numbers remain 100% accessible in airplane mode or during network blackouts.
+  - _Negative_: Real-time ICU bed occupancy or dynamic wait times cannot be verified offline; UI explicitly displays "Offline Cached Directory - Call Ahead".
 
 ---
 
@@ -103,8 +103,8 @@ This document records the foundational architectural decisions governing the MED
 - **Decision**:
   Implement all external integrations using **Ports and Adapters (Hexagonal Architecture)**. In local development and automated testing, mock adapters run unconditionally. Staging uses sandboxes; production requires mutual TLS (mTLS) and supervisory approval.
 - **Consequences**:
-  - *Positive*: Complete protection against accidental real dispatch calls from development/test; zero external vendor lock-in.
-  - *Negative*: Requires maintaining interface abstractions and corresponding test mocks.
+  - _Positive_: Complete protection against accidental real dispatch calls from development/test; zero external vendor lock-in.
+  - _Negative_: Requires maintaining interface abstractions and corresponding test mocks.
 
 ---
 
@@ -116,5 +116,5 @@ This document records the foundational architectural decisions governing the MED
 - **Decision**:
   Live coordinates for citizens and responders exist **only in Redis memory** during an active emergency session with strict 15-minute TTL expirations. Upon incident resolution or cancellation, the telemetry trace is wiped immediately. Only anonymized governorate-level metrics and terminal audit timestamps are persisted to PostgreSQL.
 - **Consequences**:
-  - *Positive*: Total alignment with Jordan PDPL data minimization requirements; eliminates risk of location data leaks from disk backups.
-  - *Negative*: Historical route analytics cannot be reconstructed; acceptable trade-off for healthcare privacy.
+  - _Positive_: Total alignment with Jordan PDPL data minimization requirements; eliminates risk of location data leaks from disk backups.
+  - _Negative_: Historical route analytics cannot be reconstructed; acceptable trade-off for healthcare privacy.

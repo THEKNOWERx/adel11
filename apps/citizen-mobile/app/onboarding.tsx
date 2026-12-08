@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, SafeAreaView, StatusBar, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
-import { useTheme, PrimaryButton, SecondaryButton } from '@med-rescue/ui-components';
+import { useTheme, PrimaryButton } from '@med-rescue/ui-components';
 import { callEmergencyCivilDefense } from '../src/services/phoneDialer';
 
 export default function OnboardingScreen() {
-  const { tokens, t, isRTL, toggleLocale } = useTheme();
+  const { t, isRTL } = useTheme();
   const [currentSlide, setCurrentSlide] = useState(0);
 
   const slides = [
@@ -83,13 +83,7 @@ export default function OnboardingScreen() {
         {/* Dots */}
         <View style={styles.dotsRow}>
           {slides.map((_, index) => (
-            <View
-              key={index}
-              style={[
-                styles.dot,
-                index === currentSlide && styles.activeDot,
-              ]}
-            />
+            <View key={index} style={[styles.dot, index === currentSlide && styles.activeDot]} />
           ))}
         </View>
       </View>
@@ -102,12 +96,10 @@ export default function OnboardingScreen() {
           onPress={handleNext}
         />
 
-        <TouchableOpacity
-          style={styles.emergencyBanner}
-          onPress={callEmergencyCivilDefense}
-        >
+        <TouchableOpacity style={styles.emergencyBanner} onPress={callEmergencyCivilDefense}>
           <Text style={styles.emergencyBannerText}>
-            🚨 {t('في الحالات الحرجة اتصل فوراً بـ 911', 'In critical emergencies call 911 directly')}
+            🚨{' '}
+            {t('في الحالات الحرجة اتصل فوراً بـ 911', 'In critical emergencies call 911 directly')}
           </Text>
         </TouchableOpacity>
       </View>

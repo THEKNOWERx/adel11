@@ -7,7 +7,7 @@ import { Button } from '../../components/ui/Button';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth, UserRole } from '../../context/AuthContext';
 import { useQuery } from '../../hooks/useQuery';
-import { adminApiClient, DashboardUserRecord } from '../../services/adminApiClient';
+import { adminApiClient } from '../../services/adminApiClient';
 
 export default function UsersPage() {
   const { t } = useLanguage();
@@ -66,7 +66,7 @@ export default function UsersPage() {
           <p className="text-sm text-slate-500 mt-1">
             {t(
               'إدارة حسابات المشغلين والمرحلين والأطباء المشرفين وتعيين الأدوار والصلاحيات',
-              'Access control, operator accounts, role-based security assignments, and audit logging'
+              'Access control, operator accounts, role-based security assignments, and audit logging',
             )}
           </p>
         </div>
@@ -79,10 +79,25 @@ export default function UsersPage() {
       </div>
 
       {/* Role Switcher Sandbox for QA & Verification */}
-      <Card title={t('مبدّل الأدوار التفاعلي (بيئة التحقق والاختبار)', 'Active Role Switcher (Simulation QA Sandbox)')}>
+      <Card
+        title={t(
+          'مبدّل الأدوار التفاعلي (بيئة التحقق والاختبار)',
+          'Active Role Switcher (Simulation QA Sandbox)',
+        )}
+      >
         <div className="flex flex-wrap items-center gap-3 pt-2">
-          <span className="text-xs text-slate-600 font-semibold">{t('المحاكاة بصلاحية:', 'Simulate as Role:')}</span>
-          {(['system_admin', 'dispatcher', 'medical_supervisor', 'org_admin', 'facility_admin'] as UserRole[]).map((r) => (
+          <span className="text-xs text-slate-600 font-semibold">
+            {t('المحاكاة بصلاحية:', 'Simulate as Role:')}
+          </span>
+          {(
+            [
+              'system_admin',
+              'dispatcher',
+              'medical_supervisor',
+              'org_admin',
+              'facility_admin',
+            ] as UserRole[]
+          ).map((r) => (
             <button
               key={r}
               onClick={() => switchRole(r)}
@@ -109,7 +124,10 @@ export default function UsersPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t('ابحث بالاسم، الهاتف، أو البريد...', 'Search by name, phone, email...')}
+              placeholder={t(
+                'ابحث بالاسم، الهاتف، أو البريد...',
+                'Search by name, phone, email...',
+              )}
               className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#006699]"
             />
           </div>
@@ -126,7 +144,9 @@ export default function UsersPage() {
               <option value="all">{t('كافة الأدوار والصلاحيات', 'All Roles')}</option>
               <option value="system_admin">{t('مدير نظام مركزي', 'System Admin')}</option>
               <option value="dispatcher">{t('مُرحّل طوارئ', 'Dispatcher')}</option>
-              <option value="medical_supervisor">{t('مشرف طبي سريري', 'Medical Supervisor')}</option>
+              <option value="medical_supervisor">
+                {t('مشرف طبي سريري', 'Medical Supervisor')}
+              </option>
               <option value="org_admin">{t('مدير مؤسسة شريكة', 'Org Admin')}</option>
               <option value="facility_admin">{t('مدير منشأة صحية', 'Facility Admin')}</option>
             </select>
@@ -160,16 +180,16 @@ export default function UsersPage() {
                   <tr key={u.id} className="hover:bg-slate-50 transition">
                     <td className="px-4 py-3">
                       <div className="font-semibold text-slate-900">{u.fullName}</div>
-                      <div className="text-xs text-slate-500 font-mono">{u.email} • {u.phone}</div>
+                      <div className="text-xs text-slate-500 font-mono">
+                        {u.email} • {u.phone}
+                      </div>
                     </td>
                     <td className="px-4 py-3">
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-800">
                         {getRoleLabel(u.role)}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-slate-700">
-                      {u.organizationName}
-                    </td>
+                    <td className="px-4 py-3 text-slate-700">{u.organizationName}</td>
                     <td className="px-4 py-3">
                       {u.isActive ? (
                         <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
@@ -182,7 +202,10 @@ export default function UsersPage() {
                       )}
                     </td>
                     <td className="px-4 py-3 text-xs text-slate-500 font-mono">
-                      {new Date(u.lastLogin).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {new Date(u.lastLogin).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
                     </td>
                     <td className="px-4 py-3 text-center">
                       <button

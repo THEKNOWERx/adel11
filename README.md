@@ -15,6 +15,7 @@
 **MED-RESCUE** is a specialized, mobile-first healthcare navigation and medical emergency support platform designed specifically for the Jordanian context. It facilitates rapid access to verified emergency facilities, on-call pharmacies, licensed medical responders, and poison/trauma guidance while adhering strictly to regional health data privacy and medical safety guardrails.
 
 ### Core Objectives
+
 1. **Rapid Emergency Healthcare Navigation**: Geolocation-based routing to emergency departments, trauma centers, and 24/7 pharmacies across Jordan (Amman, Zarqa, Irbid, Aqaba, and governorates).
 2. **Citizen Triage Support (Non-Diagnostic)**: Protocolized first-aid guides and safety navigation without automated diagnostic claims.
 3. **Authorized First Responder Coordination**: Secure channel for accredited first responders and ambulance dispatchers.
@@ -26,6 +27,7 @@
 
 > [!CAUTION]
 > **CRITICAL MEDICAL SAFETY POLICY**:
+>
 > - **NOT A REPLACEMENT FOR 911**: MED-RESCUE is an auxiliary healthcare navigation and informational tool. In life-threatening emergencies, citizens must directly contact Jordan's National Emergency Call Center (**911**).
 > - **NO AUTOMATED DIAGNOSIS**: This software does not provide medical diagnoses, treatment prescriptions, or definitive medical opinions.
 > - **ZERO MOCK DISPATCH IN PRODUCTION**: Emergency dispatch interfaces must never send unverified or simulated alerts to real-world emergency dispatch centers (Civil Defense Directorate / CDD).
@@ -75,27 +77,29 @@ MED-RESCUE/
 
 ## 4. Technology Stack Standards
 
-| Domain | Technology | Justification |
-| :--- | :--- | :--- |
-| **Mobile Apps** | React Native, Expo SDK, Expo Router, TypeScript | Fast cross-platform release (iOS/Android) with native map rendering and offline support. |
-| **Web Admin** | Next.js (App Router), TypeScript, Tailwind CSS | High-performance dashboard with server-side rendering and RBAC access control. |
-| **Backend API** | Python 3.12+, FastAPI, Pydantic v2, SQLAlchemy 2.0 | Async high-concurrency API with rigorous data validation and OpenAPI schema generation. |
-| **Database & GIS** | PostgreSQL 16 + PostGIS | Enterprise-grade spatial indexing and geographic queries for proximity lookups. |
-| **Caching & Queue** | Redis 7 | Sub-millisecond session caching and spatial query result memoization. |
-| **Shared Libraries**| TypeScript Packages (npm workspaces) | Shared models, API contracts, design tokens, and validation schemas across apps. |
-| **Infrastructure** | Docker, Docker Compose, GitHub Actions | Reproducible, isolated environments across dev, CI, and staging. |
+| Domain               | Technology                                         | Justification                                                                            |
+| :------------------- | :------------------------------------------------- | :--------------------------------------------------------------------------------------- |
+| **Mobile Apps**      | React Native, Expo SDK, Expo Router, TypeScript    | Fast cross-platform release (iOS/Android) with native map rendering and offline support. |
+| **Web Admin**        | Next.js (App Router), TypeScript, Tailwind CSS     | High-performance dashboard with server-side rendering and RBAC access control.           |
+| **Backend API**      | Python 3.12+, FastAPI, Pydantic v2, SQLAlchemy 2.0 | Async high-concurrency API with rigorous data validation and OpenAPI schema generation.  |
+| **Database & GIS**   | PostgreSQL 16 + PostGIS                            | Enterprise-grade spatial indexing and geographic queries for proximity lookups.          |
+| **Caching & Queue**  | Redis 7                                            | Sub-millisecond session caching and spatial query result memoization.                    |
+| **Shared Libraries** | TypeScript Packages (npm workspaces)               | Shared models, API contracts, design tokens, and validation schemas across apps.         |
+| **Infrastructure**   | Docker, Docker Compose, GitHub Actions             | Reproducible, isolated environments across dev, CI, and staging.                         |
 
 ---
 
 ## 5. Getting Started (Foundation Phase)
 
 ### Prerequisites
+
 - **Node.js**: `v20.x` or `v22.x` (LTS recommended)
 - **Python**: `3.12.x` or `3.13.x` / `3.14.x`
 - **Docker & Docker Compose**: For local PostgreSQL/PostGIS and Redis services
 - **Git**: `2.40+`
 
 ### Step 1: Clone and Configure Environment
+
 ```bash
 # Clone the repository
 git clone https://github.com/med-rescue/med-rescue.git
@@ -106,12 +110,14 @@ cp .env.example .env
 ```
 
 ### Step 2: Install Node Dependencies
+
 ```bash
 # Install workspace dependencies
 npm install
 ```
 
 ### Step 3: Set Up Python Backend
+
 ```bash
 cd backend
 python -m venv .venv
@@ -127,11 +133,13 @@ cd ..
 ```
 
 ### Step 4: Start Local Infrastructure (Docker)
+
 ```bash
 docker compose -f infrastructure/docker/docker-compose.yml up -d
 ```
 
 ### Step 5: Verify Foundation
+
 ```bash
 # Run type checking across all workspace packages
 npm run typecheck
@@ -148,6 +156,7 @@ cd ..
 ## 6. Development Conventions & Policies
 
 Before submitting code, ensure compliance with project policies:
+
 - **Architecture Decisions**: Consult [ADR Index](docs/architecture/decisions/README.md).
 - **Naming & Coding Standards**: Follow [Conventions Guide](docs/architecture/conventions.md).
 - **Git & Commit Guidelines**: Follow [Git Workflow & Commit Guidelines](docs/development/git-workflow.md).

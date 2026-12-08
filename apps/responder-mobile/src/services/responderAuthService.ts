@@ -10,13 +10,7 @@
 
 import { responderApiClient } from '../api/client.ts';
 import { secureStorage } from '../auth/secureStorage.ts';
-import type {
-  AuthTokens,
-  ResponderProfile,
-  ResponderProfession,
-  ResponderVerificationStatus,
-  OrganizationType,
-} from '../../../../packages/shared-types/src/index.ts';
+import type { AuthTokens, ResponderProfile } from '../../../../packages/shared-types/src/index.ts';
 
 export interface ResponderSessionState {
   isAuthenticated: boolean;
@@ -88,7 +82,9 @@ export class ResponderAuthService {
   /**
    * Request OTP for responder phone
    */
-  public static async requestOtp(phoneNumber: string): Promise<{ success: boolean; message: string }> {
+  public static async requestOtp(
+    phoneNumber: string,
+  ): Promise<{ success: boolean; message: string }> {
     try {
       const res = await responderApiClient.requestOtp(phoneNumber);
       if (res.success) {
@@ -106,7 +102,7 @@ export class ResponderAuthService {
   public static async verifyOtp(
     phoneNumber: string,
     otpCode: string,
-    licenseNumber: string
+    licenseNumber: string,
   ): Promise<{
     success: boolean;
     session?: ResponderSessionState;

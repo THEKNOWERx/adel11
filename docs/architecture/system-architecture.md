@@ -2,9 +2,10 @@
 
 ## 1. Architectural Philosophy: The Modular Monolith
 
-MED-RESCUE adopts a **Modular Monolith** architecture for its core backend services. 
+MED-RESCUE adopts a **Modular Monolith** architecture for its core backend services.
 
 ### Why a Modular Monolith?
+
 1. **Zero Microservice Network Latency**: In acute medical emergency navigation, sub-100 millisecond response times are vital. In-process function calls between modules eliminate inter-service network hops, serialization overhead, and distributed transaction failures.
 2. **Simplified Operational Footprint**: Running a single deployable unit backed by PostgreSQL/PostGIS and Redis drastically reduces operational complexity, cloud infrastructure cost, and orchestration overhead.
 3. **Strict Domain Isolation**: Each module is self-contained with explicit public interfaces, private models, and localized dependencies. Modules communicate via strongly typed internal service contracts or asynchronous internal event buses, preserving future microservice extraction capabilities if scaling demands dictate.
@@ -137,15 +138,17 @@ flowchart TD
 ## 4. Application Boundaries
 
 ### A. Citizen Mobile Application (`apps/citizen-mobile`)
+
 - **Primary Goal**: Immediate emergency access, nearby facility routing, first-aid support.
 - **Boundaries**:
   - Unauthenticated access permitted for all emergency lookups and 911 quick-dialing.
   - Optional account profile for non-urgent contacts or persistent medical emergency cards.
   - Can submit emergency incidents (idempotently).
-  - Can receive real-time updates *only* for the incident session created on that device.
+  - Can receive real-time updates _only_ for the incident session created on that device.
   - Cannot query other incidents or track responder coordinates outside active assigned dispatch.
 
 ### B. Responder Mobile Application (`apps/responder-mobile`)
+
 - **Primary Goal**: Rapid alerting and navigation for accredited medical responders.
 - **Boundaries**:
   - Mandatory authentication; accounts must possess `verified_responder` role certified by medical directors.
@@ -155,6 +158,7 @@ flowchart TD
   - Cannot modify facility directories, edit medical content, or view administrative audit logs.
 
 ### C. Internal Operations Dashboard (`apps/admin-dashboard`)
+
 - **Primary Goal**: Healthcare network visibility, facility verification, audit review.
 - **Boundaries**:
   - Restrictive corporate IP allow-list and hardware-backed multi-factor authentication (MFA).
@@ -168,13 +172,13 @@ flowchart TD
 Real-time coordination between dispatchers, responders, and citizens utilizes WebSockets with a **Redis Pub/Sub** message backbone:
 
 ```
-[ Client (Mobile / Web) ] 
+[ Client (Mobile / Web) ]
        │  (1) HTTP GET /api/v1/auth/ws-ticket (Short-lived, single-use ticket)
        ▼
 [ FastAPI Auth Module ]
        │  (2) Returns Ticket UUID (valid for 30 seconds)
        ▼
-[ Client (Mobile / Web) ] 
+[ Client (Mobile / Web) ]
        │  (3) WSS Connection: wss://api.med-rescue.jo/ws/v1?ticket=<UUID>
        ▼
 [ FastAPI WebSocket Hub ]
@@ -188,9 +192,10 @@ Real-time coordination between dispatchers, responders, and citizens utilizes We
 ```
 
 ### Connection Resilience & Reconnection Handling
+
 1. **Heartbeat Protocol**: Ping/pong frames every 25 seconds. If no pong arrives within 10 seconds, connection is terminated and flagged for reconnection.
 2. **Exponential Backoff Reconnect**: Clients reconnect with jittered exponential backoff: `min(30s, (1.5 ^ attempt) + random_jitter(0, 2s))`.
-3. **Replay Buffer & Sequence Numbers**: 
+3. **Replay Buffer & Sequence Numbers**:
    - Every WebSocket event carries a monotonically increasing `sequence_id` per incident.
    - Upon reconnect, client sends: `{"action": "sync", "incident_id": "...", "last_received_seq": 4}`.
    - Redis retains recent incident event history in a 1-hour circular list (`LPUSH` / `LRANGE`), allowing the client to instantly catch up on missed state transitions.
@@ -205,29 +210,29 @@ Every emergency incident progresses through a strict, auditable state machine wi
 ```mermaid
 stateDiagram-v2
     [*] --> SUBMITTED: Citizen submits incident (Idempotent)
-    
+
     SUBMITTED --> TRIAGED: Automated bounds check & severity tagged
     SUBMITTED --> REJECTED: Out-of-Jordan bounds or rate-limit violation
-    
+
     TRIAGED --> SEARCHING_RESPONDERS: Candidate responders matched in PostGIS
     TRIAGED --> ESCALATED_TO_CDD: No nearby responders / high severity
-    
+
     SEARCHING_RESPONDERS --> RESPONDER_ASSIGNED: Responder accepts proximity alert
     SEARCHING_RESPONDERS --> ESCALATED_TO_CDD: Timeout (no responder accepted within 90s)
-    
+
     RESPONDER_ASSIGNED --> RESPONDER_EN_ROUTE: Responder acknowledges transit
     RESPONDER_ASSIGNED --> SEARCHING_RESPONDERS: Responder cancels / drops out
-    
+
     RESPONDER_EN_ROUTE --> ON_SCENE: Responder confirms physical arrival
-    
+
     ON_SCENE --> HANDOVER_TO_CDD: Official ambulance arrives on scene
     ON_SCENE --> RESOLVED: First aid concluded / resolved on scene
-    
+
     HANDOVER_TO_CDD --> RESOLVED: Incident closed with clinical handover record
-    
+
     SUBMITTED --> CANCELLED: Citizen cancels incident
     TRIAGED --> FALSE_ALARM: Dispatcher flags as accidental / non-emergency
-    
+
     RESOLVED --> [*]
     CANCELLED --> [*]
     REJECTED --> [*]
@@ -235,6 +240,7 @@ stateDiagram-v2
 ```
 
 ### Idempotency & Fault Tolerance
+
 1. **Idempotency Key**: Every incident submission must include an `Idempotency-Key` header (UUIDv4 generated on device).
 2. **Distributed Lock in Redis**:
    - `SET incident:lock:{idempotency_key} "processing" NX EX 60`
@@ -321,25 +327,30 @@ flowchart TD
 ## 9. Comprehensive Architectural Review
 
 ### A. Security Weaknesses & Mitigations
+
 - **Weakness**: Real-time WebSocket connection flood could exhaust server file descriptors.
-  - *Mitigation*: Rate-limit WebSocket handshake requests at Cloudflare; enforce single-use, 30-second ticket validation in Redis before establishing socket.
+  - _Mitigation_: Rate-limit WebSocket handshake requests at Cloudflare; enforce single-use, 30-second ticket validation in Redis before establishing socket.
 - **Weakness**: Malicious actor spoofing emergency incidents to tie up volunteer responders.
-  - *Mitigation*: Device fingerprinting, rate limiting per IP/device, phone number OTP verification for incident escalation, and manual dispatcher verification gate before secondary alerts.
+  - _Mitigation_: Device fingerprinting, rate limiting per IP/device, phone number OTP verification for incident escalation, and manual dispatcher verification gate before secondary alerts.
 
 ### B. Single Points of Failure (SPOF) & Mitigations
+
 - **SPOF**: Primary PostgreSQL database failure.
-  - *Mitigation*: Multi-AZ deployment with automated failover to standby replica within 30 seconds; connection pooling using PgBouncer/SQLAlchemy with pool pre-ping.
+  - _Mitigation_: Multi-AZ deployment with automated failover to standby replica within 30 seconds; connection pooling using PgBouncer/SQLAlchemy with pool pre-ping.
 - **SPOF**: Redis Cache failure halting active WebSocket pub/sub.
-  - *Mitigation*: Redis Sentinel / Managed Redis cluster with automatic failover; HTTP fallback polling endpoint (`GET /api/v1/incidents/{id}/updates?since=seq`) for mobile clients when WebSockets disconnect.
+  - _Mitigation_: Redis Sentinel / Managed Redis cluster with automatic failover; HTTP fallback polling endpoint (`GET /api/v1/incidents/{id}/updates?since=seq`) for mobile clients when WebSockets disconnect.
 
 ### C. Data Privacy Risks (Jordan PDPL Compliance)
+
 - **Risk**: Citizen location trails intercepted or subpoenaed, revealing movement patterns.
-  - *Mitigation*: Strict ephemeral location policy. Citizen coordinates are never stored in permanent SQL tables; coordinates exist only in Redis RAM for active incident duration and are automatically wiped upon incident resolution.
+  - _Mitigation_: Strict ephemeral location policy. Citizen coordinates are never stored in permanent SQL tables; coordinates exist only in Redis RAM for active incident duration and are automatically wiped upon incident resolution.
 
 ### D. Operational Complexity & Mitigations
+
 - **Complexity**: Polyglot monorepo with multiple mobile apps and Python backend.
-  - *Mitigation*: Centralized CI workflows, standardized Docker compose for local parity, unified environment templates, and strict linting/typing automation (Ruff, Mypy, Prettier, TypeScript strict).
+  - _Mitigation_: Centralized CI workflows, standardized Docker compose for local parity, unified environment templates, and strict linting/typing automation (Ruff, Mypy, Prettier, TypeScript strict).
 
 ### E. Scalability Limitations & Mitigations
+
 - **Limitation**: PostGIS spatial calculations on massive coordinate updates could increase CPU load.
-  - *Mitigation*: Two-tier location model: High-frequency live responder movements stay strictly in Redis Geo structures; PostGIS is queried only during incident candidate matching and static facility discovery.
+  - _Mitigation_: Two-tier location model: High-frequency live responder movements stay strictly in Redis Geo structures; PostGIS is queried only during incident candidate matching and static facility discovery.

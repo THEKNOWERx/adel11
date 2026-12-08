@@ -21,7 +21,9 @@
    - Live dispatch integration is governed by cryptographic hardware keys and supervisory approval.
 
 ## 2. Clinical Validation Protocol
+
 Before any first-aid guide or triage pathway is deployed to production:
+
 - **Medical Board Review**: Sign-off from a certified emergency physician registered with the Jordan Medical Association.
 - **Linguistic Clarity**: Verification that both Arabic and English text uses clear, unambiguous language understandable by laypersons in high-stress situations.
 - **Fail-Safe UI**: High contrast, minimal steps, no hidden buttons or confusing modal dialogs.

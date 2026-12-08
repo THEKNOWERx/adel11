@@ -14,8 +14,8 @@ groups:
           severity: critical
           tier: application
         annotations:
-          summary: "MED-RESCUE Backend API instance is unreachable"
-          description: "Instance {{ $labels.instance }} has been down for > 30s. Immediate dispatcher failover required."
+          summary: 'MED-RESCUE Backend API instance is unreachable'
+          description: 'Instance {{ $labels.instance }} has been down for > 30s. Immediate dispatcher failover required.'
 
       # ------------------------------------------------------------------------
       # HTTP Error Rate
@@ -29,8 +29,8 @@ groups:
           severity: critical
           tier: application
         annotations:
-          summary: "High HTTP 5xx error rate detected on Emergency Gateway"
-          description: "HTTP 5xx error rate is {{ $value | printf \"%.2f\" }}% (> 1.0% threshold over 2 minutes)."
+          summary: 'High HTTP 5xx error rate detected on Emergency Gateway'
+          description: 'HTTP 5xx error rate is {{ $value | printf "%.2f" }}% (> 1.0% threshold over 2 minutes).'
 
       # ------------------------------------------------------------------------
       # API Latency Degraded (p95 SLA Breach)
@@ -42,8 +42,8 @@ groups:
           severity: warning
           tier: application
         annotations:
-          summary: "Emergency API P95 latency exceeds 200ms threshold"
-          description: "P95 latency is currently {{ $value | printf \"%.3f\" }}s. Response times degrading."
+          summary: 'Emergency API P95 latency exceeds 200ms threshold'
+          description: 'P95 latency is currently {{ $value | printf "%.3f" }}s. Response times degrading.'
 
       # ------------------------------------------------------------------------
       # PostgreSQL Connection Pool Saturation
@@ -55,8 +55,8 @@ groups:
           severity: critical
           tier: database
         annotations:
-          summary: "PostgreSQL connection pool near exhaustion (> 85%)"
-          description: "Active database connections at {{ $value | printf \"%.1f\" }}% capacity. Risk of dispatch connection rejection."
+          summary: 'PostgreSQL connection pool near exhaustion (> 85%)'
+          description: 'Active database connections at {{ $value | printf "%.1f" }}% capacity. Risk of dispatch connection rejection.'
 
       # ------------------------------------------------------------------------
       # Redis Memory Saturation
@@ -68,8 +68,8 @@ groups:
           severity: warning
           tier: cache
         annotations:
-          summary: "Redis cache memory utilization exceeds 85%"
-          description: "Redis instance memory is {{ $value | printf \"%.1f\" }}% of limit. Eviction policy active."
+          summary: 'Redis cache memory utilization exceeds 85%'
+          description: 'Redis instance memory is {{ $value | printf "%.1f" }}% of limit. Eviction policy active.'
 
       # ------------------------------------------------------------------------
       # Push Notification Delivery Drop
@@ -81,5 +81,5 @@ groups:
           severity: critical
           tier: notifications
         annotations:
-          summary: "Abnormal surge in Firebase Cloud Messaging push failures"
-          description: "FCM failure rate is {{ $value | printf \"%.1f\" }} failures/s. Responders may not receive field dispatch alerts."
+          summary: 'Abnormal surge in Firebase Cloud Messaging push failures'
+          description: 'FCM failure rate is {{ $value | printf "%.1f" }} failures/s. Responders may not receive field dispatch alerts.'

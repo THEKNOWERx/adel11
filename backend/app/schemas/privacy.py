@@ -8,7 +8,9 @@ from pydantic import BaseModel, Field
 
 
 class ConsentGrantRequest(BaseModel):
-    purpose: str = Field(..., description="Consent purpose e.g. EMERGENCY_TELEMETRY, NON_URGENT_HEALTH_PROFILE")
+    purpose: str = Field(
+        ..., description="Consent purpose e.g. EMERGENCY_TELEMETRY, NON_URGENT_HEALTH_PROFILE"
+    )
     user_agent: str | None = Field(default=None, max_length=255)
 
 
@@ -33,7 +35,9 @@ class PrivacyRequestCreate(BaseModel):
         ...,
         description="Type of request: DATA_EXPORT, RIGHT_TO_ERASURE, RECTIFICATION, CONSENT_WITHDRAWAL",
     )
-    details: dict[str, Any] | None = Field(default=None, description="Optional parameters for rectification or notes")
+    details: dict[str, Any] | None = Field(
+        default=None, description="Optional parameters for rectification or notes"
+    )
 
 
 class PrivacyRequestResponse(BaseModel):
@@ -58,7 +62,9 @@ class DataExportResponse(BaseModel):
     consent_history: list[dict[str, Any]] = Field(default_factory=list)
     active_device_sessions: int = 0
     exported_at: datetime
-    regulatory_notice: str = "Pursuant to Jordan Personal Data Protection Law No. 24 of 2023 Article 7"
+    regulatory_notice: str = (
+        "Pursuant to Jordan Personal Data Protection Law No. 24 of 2023 Article 7"
+    )
 
 
 class MedicalProfileUpdateRequest(BaseModel):
@@ -82,8 +88,12 @@ class MedicalProfileResponse(BaseModel):
 
 
 class RetentionPurgeRequest(BaseModel):
-    table_name: str = Field(default="responder_locations", description="Table targeted for retention purge")
-    retention_days: int = Field(default=1, ge=0, le=365, description="Retention age threshold in days (0 or 1 for 24h)")
+    table_name: str = Field(
+        default="responder_locations", description="Table targeted for retention purge"
+    )
+    retention_days: int = Field(
+        default=1, ge=0, le=365, description="Retention age threshold in days (0 or 1 for 24h)"
+    )
 
 
 class RetentionPurgeResponse(BaseModel):

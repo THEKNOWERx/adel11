@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-  Linking,
-  StyleSheet,
-  ViewStyle,
-  StyleProp,
-} from 'react-native';
+import { View, Text, Pressable, Linking, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
 
 export interface NetworkStatusIndicatorProps {
@@ -46,7 +38,7 @@ export const NetworkStatusIndicator: React.FC<NetworkStatusIndicatorProps> = ({
       accessibilityLiveRegion="assertive"
       accessibilityLabel={t(
         'تنبيه: أنت في وضع عدم الاتصال بالإنترنت. الإسعافات الأولية والاتصال بـ 911 متاحة محلياً.',
-        'Alert: Offline mode active. Local first aid and direct 911 calling remain functional.'
+        'Alert: Offline mode active. Local first aid and direct 911 calling remain functional.',
       )}
     >
       <View style={styles.textContainer}>
@@ -55,7 +47,9 @@ export const NetworkStatusIndicator: React.FC<NetworkStatusIndicatorProps> = ({
             styles.titleText,
             {
               color: '#F8FAFC',
-              fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+              fontFamily: isRTL
+                ? tokens.typography.fontFamily.arabic
+                : tokens.typography.fontFamily.latin,
               textAlign: isRTL ? 'right' : 'left',
             },
           ]}
@@ -67,21 +61,21 @@ export const NetworkStatusIndicator: React.FC<NetworkStatusIndicatorProps> = ({
             styles.descText,
             {
               color: '#94A3B8',
-              fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+              fontFamily: isRTL
+                ? tokens.typography.fontFamily.arabic
+                : tokens.typography.fontFamily.latin,
               textAlign: isRTL ? 'right' : 'left',
             },
           ]}
         >
-          {t('الإسعافات الأولية متاحة محلياً. للطلب العاجل اتصل بـ 911.', 'Local first aid ready. For urgent help, call 911.')}
+          {t(
+            'الإسعافات الأولية متاحة محلياً. للطلب العاجل اتصل بـ 911.',
+            'Local first aid ready. For urgent help, call 911.',
+          )}
         </Text>
       </View>
 
-      <View
-        style={[
-          styles.actionsContainer,
-          { flexDirection: isRTL ? 'row-reverse' : 'row' },
-        ]}
-      >
+      <View style={[styles.actionsContainer, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
         <Pressable
           accessible={true}
           accessibilityRole="button"

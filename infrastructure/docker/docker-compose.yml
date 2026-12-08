@@ -13,12 +13,16 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-medrescue_dev_password}
       POSTGRES_DB: ${POSTGRES_DB:-medrescue_db}
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./init-postgis.sql:/docker-entrypoint-initdb.d/init-postgis.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-medrescue_user} -d ${POSTGRES_DB:-medrescue_db}"]
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${POSTGRES_USER:-medrescue_user} -d ${POSTGRES_DB:-medrescue_db}',
+        ]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -31,11 +35,11 @@ services:
     container_name: medrescue-redis
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      - '6379:6379'
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ['CMD', 'redis-cli', 'ping']
       interval: 5s
       timeout: 3s
       retries: 5
@@ -56,13 +60,13 @@ services:
         condition: service_healthy
     environment:
       APP_ENV: local
-      DEBUG: "true"
+      DEBUG: 'true'
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-medrescue_user}:${POSTGRES_PASSWORD:-medrescue_dev_password}@postgres:5432/${POSTGRES_DB:-medrescue_db}
       REDIS_URL: redis://redis:6379/0
-      EMERGENCY_DISPATCH_ENABLED: "false"
-      EMERGENCY_DISPATCH_MODE: "mock"
+      EMERGENCY_DISPATCH_ENABLED: 'false'
+      EMERGENCY_DISPATCH_MODE: 'mock'
     ports:
-      - "8000:8000"
+      - '8000:8000'
 
   # ============================================================================
   # Admin Dashboard (Next.js)
@@ -80,7 +84,7 @@ services:
       PORT: 3000
       NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
     ports:
-      - "3000:3000"
+      - '3000:3000'
 
 volumes:
   postgres_data:

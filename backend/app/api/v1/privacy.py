@@ -1,6 +1,7 @@
 """Privacy Governance and Jordan PDPL Compliance API Routes."""
 
 import uuid
+from typing import Any
 
 from fastapi import APIRouter, Depends, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -198,7 +199,7 @@ async def request_erasure(
 
 @router.post(
     "/sessions/terminate-all/{user_id}",
-    response_model=ApiResponseEnvelope[dict],
+    response_model=ApiResponseEnvelope[dict[str, Any]],
     summary="Terminate and revoke all active device sessions for a user",
     status_code=status.HTTP_200_OK,
 )
@@ -207,7 +208,7 @@ async def terminate_all_sessions(
     request: Request,
     current_user: AuthenticatedUser = Depends(get_current_user_claims),
     db: AsyncSession = Depends(get_db_session),
-) -> ApiResponseEnvelope[dict]:
+) -> ApiResponseEnvelope[dict[str, Any]]:
     correlation_id = getattr(request.state, "correlation_id", "priv-sess-term")
     client_ip = request.client.host if request.client else "127.0.0.1"
 

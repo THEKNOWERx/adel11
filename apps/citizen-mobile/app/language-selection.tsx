@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useTheme, AppHeader, PrimaryButton } from '@med-rescue/ui-components';
 
 export default function LanguageSelectionScreen() {
-  const { tokens, locale, setLocale, t, isRTL } = useTheme();
+  const { locale, setLocale, t, isRTL } = useTheme();
 
   const handleSelect = (selected: 'ar' | 'en') => {
     setLocale(selected);
@@ -29,10 +29,7 @@ export default function LanguageSelectionScreen() {
 
         {/* Arabic Option */}
         <TouchableOpacity
-          style={[
-            styles.languageCard,
-            locale === 'ar' && styles.selectedCard,
-          ]}
+          style={[styles.languageCard, locale === 'ar' && styles.selectedCard]}
           onPress={() => handleSelect('ar')}
           accessibilityRole="radio"
           accessibilityState={{ selected: locale === 'ar' }}
@@ -41,7 +38,9 @@ export default function LanguageSelectionScreen() {
             <Text style={styles.flag}>🇯🇴</Text>
             <View style={styles.textBlock}>
               <Text style={styles.langName}>العربية (الأردن)</Text>
-              <Text style={styles.langSubtext}>واجهة باللغة العربية مع دعم كامل لاتجاه القراءة (RTL)</Text>
+              <Text style={styles.langSubtext}>
+                واجهة باللغة العربية مع دعم كامل لاتجاه القراءة (RTL)
+              </Text>
             </View>
           </View>
           {locale === 'ar' && <Text style={styles.checkmark}>✓</Text>}
@@ -49,10 +48,7 @@ export default function LanguageSelectionScreen() {
 
         {/* English Option */}
         <TouchableOpacity
-          style={[
-            styles.languageCard,
-            locale === 'en' && styles.selectedCard,
-          ]}
+          style={[styles.languageCard, locale === 'en' && styles.selectedCard]}
           onPress={() => handleSelect('en')}
           accessibilityRole="radio"
           accessibilityState={{ selected: locale === 'en' }}
@@ -61,7 +57,9 @@ export default function LanguageSelectionScreen() {
             <Text style={styles.flag}>🌐</Text>
             <View style={styles.textBlock}>
               <Text style={styles.langName}>English</Text>
-              <Text style={styles.langSubtext}>English interface with Left-to-Right layout (LTR)</Text>
+              <Text style={styles.langSubtext}>
+                English interface with Left-to-Right layout (LTR)
+              </Text>
             </View>
           </View>
           {locale === 'en' && <Text style={styles.checkmark}>✓</Text>}

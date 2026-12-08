@@ -16,7 +16,6 @@ import {
   StatusBadge,
   NetworkStatusIndicator,
   PrimaryButton,
-  SecondaryButton,
 } from '@med-rescue/ui-components';
 import { useResponderAuth } from '../../src/auth/ResponderAuthContext';
 import { SAMPLE_ASSIGNED_INCIDENTS } from '../../src/data/responderDispatches';
@@ -24,15 +23,19 @@ import { DutyLocationService } from '../../src/services/dutyLocationService';
 
 export default function ResponderDashboardScreen() {
   const router = useRouter();
-  const { tokens, t, isRTL, toggleLocale } = useTheme();
+  const { t, isRTL, toggleLocale } = useTheme();
   const { profile, isOnDuty, toggleDuty } = useResponderAuth();
 
-  const [activeIncidents, setActiveIncidents] = useState(
-    SAMPLE_ASSIGNED_INCIDENTS.filter((i) => i.status !== 'COMPLETED')
+  const [activeIncidents] = useState(
+    SAMPLE_ASSIGNED_INCIDENTS.filter((i) => i.status !== 'COMPLETED'),
   );
 
   const activeRun = activeIncidents.find(
-    (i) => i.status === 'ACCEPTED' || i.status === 'EN_ROUTE' || i.status === 'ARRIVED' || i.status === 'IN_PROGRESS'
+    (i) =>
+      i.status === 'ACCEPTED' ||
+      i.status === 'EN_ROUTE' ||
+      i.status === 'ARRIVED' ||
+      i.status === 'IN_PROGRESS',
   );
   const urgentDispatch = activeIncidents.find((i) => i.status === 'ASSIGNED');
 
@@ -52,9 +55,7 @@ export default function ResponderDashboardScreen() {
             : 'خارج الخدمة الإسعافية'
         }
         subtitleEn={
-          isOnDuty
-            ? `On Duty • ${profile?.organizationNameEn || 'Ministry of Health'}`
-            : 'Off Duty'
+          isOnDuty ? `On Duty • ${profile?.organizationNameEn || 'Ministry of Health'}` : 'Off Duty'
         }
         showCall911
         rightAction={{
@@ -65,13 +66,10 @@ export default function ResponderDashboardScreen() {
       />
 
       {/* 2. Network Sync Indicator */}
-      <NetworkStatusIndicator isConnected={true} />
+      <NetworkStatusIndicator isOffline={false} />
 
       <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          { direction: isRTL ? 'rtl' : 'ltr' },
-        ]}
+        contentContainerStyle={[styles.scrollContent, { direction: isRTL ? 'rtl' : 'ltr' }]}
         showsVerticalScrollIndicator={false}
       >
         {/* 3. Controlled Simulation Warning Barrier */}
@@ -79,7 +77,7 @@ export default function ResponderDashboardScreen() {
           <Text style={styles.simulatedText}>
             {t(
               '⚠️ بيئة تدريب ومحاكاة عملياتية معتمدة: لن يتم إرسال سيارات إسعاف حقيقية خارج نطاق التمرين المصرح به.',
-              '⚠️ Authorized Controlled Simulation Mode: Live dispatch requires verified operational authorization.'
+              '⚠️ Authorized Controlled Simulation Mode: Live dispatch requires verified operational authorization.',
             )}
           </Text>
         </View>
@@ -93,15 +91,22 @@ export default function ResponderDashboardScreen() {
               </Text>
               <Text style={styles.dutySubtitle}>
                 {isOnDuty
-                  ? t('أنت متصل لاستقبال بلاغات الإنعاش والحالات الطارئة في نطاقك', 'Online to receive nearest critical emergency dispatches')
-                  : t('تم إيقاف التتبع واستقبال البلاغات - أنت حالياً خارج الخدمة', 'Off duty - telemetry paused and dispatches disabled')}
+                  ? t(
+                      'أنت متصل لاستقبال بلاغات الإنعاش والحالات الطارئة في نطاقك',
+                      'Online to receive nearest critical emergency dispatches',
+                    )
+                  : t(
+                      'تم إيقاف التتبع واستقبال البلاغات - أنت حالياً خارج الخدمة',
+                      'Off duty - telemetry paused and dispatches disabled',
+                    )}
               </Text>
             </View>
             <StatusBadge
-              status={isOnDuty ? 'ON_DUTY' : 'OFF_DUTY'}
+              value={isOnDuty ? 'ON_DUTY' : 'OFF_DUTY'}
               labelAr={isOnDuty ? 'متاح للنداء' : 'خارج الخدمة'}
               labelEn={isOnDuty ? 'Available' : 'Off Duty'}
-              variant={isOnDuty ? 'success' : 'neutral'}
+              type="custom"
+              customColor={isOnDuty ? '#0F766E' : '#64748B'}
             />
           </View>
 
@@ -156,17 +161,18 @@ export default function ResponderDashboardScreen() {
                 {t('🚨 مهمة إسعافية نشطة جارية الآن', '🚨 Ongoing Active Mission')}
               </Text>
               <StatusBadge
-                status={activeRun.status}
+                value={activeRun.status}
                 labelAr={activeRun.status}
                 labelEn={activeRun.status}
-                variant="danger"
+                type="custom"
+                customColor="#B71C1C"
               />
             </View>
             <Text style={styles.runDesc}>{activeRun.description}</Text>
             <View style={{ marginTop: 14, gap: 8 }}>
               <PrimaryButton
-                labelAr="فتح مسار الملاحة وحالة البلاغ"
-                labelEn="Open Navigation & Update Status"
+                titleAr="فتح مسار الملاحة وحالة البلاغ"
+                titleEn="Open Navigation & Update Status"
                 onPress={() => router.push(`/incident/${activeRun.id}`)}
               />
             </View>
@@ -180,21 +186,19 @@ export default function ResponderDashboardScreen() {
               <Text style={styles.urgentAlertTitle}>
                 {t('⚡ بلاغ إسعافي جديد مسند إليك', '⚡ New Dispatched Call Assigned')}
               </Text>
-              <StatusBadge
-                status="ESI_1"
-                labelAr="حالة حرجة"
-                labelEn="Critical"
-                variant="danger"
-              />
+              <StatusBadge value="ESI_1" labelAr="حالة حرجة" labelEn="Critical" type="esi" />
             </View>
             <Text style={styles.urgentDesc}>{urgentDispatch.description}</Text>
             <Text style={styles.urgentLoc}>
-              {t(`الموقع: عمان - ${urgentDispatch.governorate} • على بعد 1.2 كم`, `Location: Amman • 1.2 km away`)}
+              {t(
+                `الموقع: عمان - ${urgentDispatch.governorate} • على بعد 1.2 كم`,
+                `Location: Amman • 1.2 km away`,
+              )}
             </Text>
             <View style={{ marginTop: 12 }}>
               <PrimaryButton
-                labelAr="معاينة البلاغ وقبول المهمة فوراً"
-                labelEn="Review & Accept Mission"
+                titleAr="معاينة البلاغ وقبول المهمة فوراً"
+                titleEn="Review & Accept Mission"
                 onPress={() => router.push(`/incident/${urgentDispatch.id}`)}
               />
             </View>
@@ -208,21 +212,15 @@ export default function ResponderDashboardScreen() {
         <View style={styles.statsGrid}>
           <View style={styles.statCard}>
             <Text style={styles.statNumber}>{activeIncidents.length}</Text>
-            <Text style={styles.statLabel}>
-              {t('البلاغات النشطة', 'Active Incidents')}
-            </Text>
+            <Text style={styles.statLabel}>{t('البلاغات النشطة', 'Active Incidents')}</Text>
           </View>
           <View style={styles.statCard}>
             <Text style={styles.statNumber}>5.0 كم</Text>
-            <Text style={styles.statLabel}>
-              {t('نطاق التغطية', 'Operating Radius')}
-            </Text>
+            <Text style={styles.statLabel}>{t('نطاق التغطية', 'Operating Radius')}</Text>
           </View>
           <View style={styles.statCard}>
             <Text style={styles.statNumber}>100%</Text>
-            <Text style={styles.statLabel}>
-              {t('سجل الامتثال الطبي', 'Clinical Compliance')}
-            </Text>
+            <Text style={styles.statLabel}>{t('سجل الامتثال الطبي', 'Clinical Compliance')}</Text>
           </View>
         </View>
 
@@ -243,14 +241,11 @@ export default function ResponderDashboardScreen() {
             style={{ marginBottom: 12 }}
           >
             <IncidentCard
-              incidentNumber={incident.incidentNumber}
-              category={incident.category}
+              incidentId={incident.incidentNumber}
+              categoryAr={incident.category}
+              categoryEn={incident.category}
               severityLevel={incident.severityLevel}
-              status={incident.status}
-              timeAgo="قبل 4 دقائق"
-              distance="1.2 كم"
               governorate={incident.governorate}
-              description={incident.description || undefined}
             />
           </TouchableOpacity>
         ))}

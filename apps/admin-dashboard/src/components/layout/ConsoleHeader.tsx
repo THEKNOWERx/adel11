@@ -7,7 +7,9 @@ import { usePathname } from 'next/navigation';
 export function ConsoleHeader() {
   const pathname = usePathname();
   const [lang, setLang] = useState<'ar' | 'en' | 'fr'>('ar');
-  const [activeRole, setActiveRole] = useState<'citizen' | 'responder' | 'operations'>('operations');
+  const [activeRole, setActiveRole] = useState<'citizen' | 'responder' | 'operations'>(
+    'operations',
+  );
 
   const navLinks = [
     { href: '/demo', labelAr: 'العرض التفاعلي', labelEn: 'Interactive Demo', icon: '⚡' },
@@ -47,14 +49,17 @@ export function ConsoleHeader() {
                   LIVE
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400">الأردن · Jordan National Emergency Platform</p>
+              <p className="text-[11px] text-slate-400">
+                الأردن · Jordan National Emergency Platform
+              </p>
             </div>
           </Link>
 
           {/* Navigation Items */}
           <nav className="hidden md:flex items-center gap-1">
             {navLinks.map((link) => {
-              const isActive = pathname === link.href || (pathname === '/' && link.href === '/demo');
+              const isActive =
+                pathname === link.href || (pathname === '/' && link.href === '/demo');
               return (
                 <Link
                   key={link.href}
@@ -155,10 +160,7 @@ export function ConsoleHeader() {
               <span className="w-2 h-2 rounded-full bg-[#10B981] animate-ping" />
               <span>محاكاة الحالات متصلة بالشبكة الوطنية 911</span>
             </div>
-            <Link
-              href="/demo"
-              className="text-[#00E5FF] hover:underline font-mono text-[11px]"
-            >
+            <Link href="/demo" className="text-[#00E5FF] hover:underline font-mono text-[11px]">
               إعادة ضبط المحاكاة ↺
             </Link>
           </div>

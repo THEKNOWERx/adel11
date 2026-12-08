@@ -160,17 +160,23 @@ class RealtimeHub:
         self,
         client: ClientConnection,
         channel: str,
-        incident_participant_checker: Callable[[uuid.UUID, AuthenticatedUser], Coroutine[Any, Any, bool]] | None = None,
-        org_membership_checker: Callable[[uuid.UUID, AuthenticatedUser], Coroutine[Any, Any, bool]] | None = None,
+        incident_participant_checker: Callable[
+            [uuid.UUID, AuthenticatedUser], Coroutine[Any, Any, bool]
+        ]
+        | None = None,
+        org_membership_checker: Callable[[uuid.UUID, AuthenticatedUser], Coroutine[Any, Any, bool]]
+        | None = None,
     ) -> bool:
         """Enforces security rules and role permissions on channel subscription requests."""
         parts = channel.split(":", 1)
         if len(parts) != 2:
-            await client.send_event({
-                "type": "SUBSCRIPTION_ERROR",
-                "channel": channel,
-                "error": "Invalid channel format. Expected 'type:identifier'.",
-            })
+            await client.send_event(
+                {
+                    "type": "SUBSCRIPTION_ERROR",
+                    "channel": channel,
+                    "error": "Invalid channel format. Expected 'type:identifier'.",
+                }
+            )
             return False
 
         channel_type, identifier = parts[0], parts[1]
@@ -183,11 +189,13 @@ class RealtimeHub:
                 return False
 
             if target_user_id != client.user.user_id and not client.user.is_system_admin:
-                await client.send_event({
-                    "type": "SUBSCRIPTION_ERROR",
-                    "channel": channel,
-                    "error": "Forbidden: Cannot subscribe to another user's personal channel.",
-                })
+                await client.send_event(
+                    {
+                        "type": "SUBSCRIPTION_ERROR",
+                        "channel": channel,
+                        "error": "Forbidden: Cannot subscribe to another user's personal channel.",
+                    }
+                )
                 raise ForbiddenException(
                     "Unauthorized subscription: Cross-user channel access denied.",
                     code=AppErrorCode.FORBIDDEN,
@@ -203,11 +211,13 @@ class RealtimeHub:
             if not client.user.is_system_admin and incident_participant_checker:
                 is_authorized = await incident_participant_checker(incident_id, client.user)
                 if not is_authorized:
-                    await client.send_event({
-                        "type": "SUBSCRIPTION_ERROR",
-                        "channel": channel,
-                        "error": "Forbidden: You are not an authorized participant for this incident.",
-                    })
+                    await client.send_event(
+                        {
+                            "type": "SUBSCRIPTION_ERROR",
+                            "channel": channel,
+                            "error": "Forbidden: You are not an authorized participant for this incident.",
+                        }
+                    )
                     raise ForbiddenException(
                         "Unauthorized subscription: Not a participant of incident.",
                         code=AppErrorCode.FORBIDDEN,
@@ -223,11 +233,13 @@ class RealtimeHub:
             if not client.user.is_system_admin and org_membership_checker:
                 is_member = await org_membership_checker(org_id, client.user)
                 if not is_member:
-                    await client.send_event({
-                        "type": "SUBSCRIPTION_ERROR",
-                        "channel": channel,
-                        "error": "Forbidden: Cross-organization subscription denied.",
-                    })
+                    await client.send_event(
+                        {
+                            "type": "SUBSCRIPTION_ERROR",
+                            "channel": channel,
+                            "error": "Forbidden: Cross-organization subscription denied.",
+                        }
+                    )
                     raise ForbiddenException(
                         "Unauthorized subscription: Cross-organization subscription denied.",
                         code=AppErrorCode.CROSS_TENANT_ACCESS_DENIED,
@@ -236,11 +248,13 @@ class RealtimeHub:
         # 4. System Channel: System admin only
         elif channel_type == "system":
             if not client.user.is_system_admin:
-                await client.send_event({
-                    "type": "SUBSCRIPTION_ERROR",
-                    "channel": channel,
-                    "error": "Forbidden: System channel requires administrator privileges.",
-                })
+                await client.send_event(
+                    {
+                        "type": "SUBSCRIPTION_ERROR",
+                        "channel": channel,
+                        "error": "Forbidden: System channel requires administrator privileges.",
+                    }
+                )
                 raise ForbiddenException(
                     "Unauthorized subscription: System channel requires system_admin role.",
                     code=AppErrorCode.FORBIDDEN,
@@ -248,11 +262,13 @@ class RealtimeHub:
 
         # Authorized -> register subscription
         await self._add_subscription_internal(client, channel)
-        await client.send_event({
-            "type": "SUBSCRIPTION_SUCCESS",
-            "channel": channel,
-            "timestamp": datetime.now(UTC).isoformat(),
-        })
+        await client.send_event(
+            {
+                "type": "SUBSCRIPTION_SUCCESS",
+                "channel": channel,
+                "timestamp": datetime.now(UTC).isoformat(),
+            }
+        )
         return True
 
     async def _add_subscription_internal(self, client: ClientConnection, channel: str) -> None:
@@ -312,7 +328,9 @@ class RealtimeHub:
                 found_idx = idx
                 break
 
-        missed_events = self._event_buffer[found_idx + 1 :] if found_idx != -1 else self._event_buffer[-20:]
+        missed_events = (
+            self._event_buffer[found_idx + 1 :] if found_idx != -1 else self._event_buffer[-20:]
+        )
 
         replayed_count = 0
         for evt in missed_events:

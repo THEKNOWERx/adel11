@@ -24,6 +24,9 @@ jobs:
   # ============================================================================
   deploy-staging:
     name: Deploy to Staging Cluster
+    # Deployment needs real infrastructure and secrets (STAGING_DATABASE_URL, STAGING_SSH_KEY, ...).
+    # Enable it by setting the repository variable DEPLOY_ENABLED=true (Settings > Variables > Actions).
+    if: vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment: staging
     steps:

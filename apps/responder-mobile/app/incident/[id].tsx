@@ -1,21 +1,11 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  SafeAreaView,
-  StatusBar,
-  TouchableOpacity,
-  Alert,
-} from 'react-native';
+import { View, Text, ScrollView, StyleSheet, SafeAreaView, StatusBar, Alert } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import {
   useTheme,
   AppHeader,
   PrimaryButton,
   SecondaryButton,
-  EmergencyButton,
   StatusBadge,
   NetworkStatusIndicator,
 } from '@med-rescue/ui-components';
@@ -27,14 +17,18 @@ import { useResponderAuth } from '../../src/auth/ResponderAuthContext';
 export default function IncidentDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { tokens, t, isRTL, toggleLocale } = useTheme();
+  const { t, isRTL, toggleLocale } = useTheme();
   const { isOnDuty, toggleDuty } = useResponderAuth();
 
-  const foundIncident = SAMPLE_ASSIGNED_INCIDENTS.find((i) => i.id === id) || SAMPLE_ASSIGNED_INCIDENTS[0];
+  const foundIncident =
+    SAMPLE_ASSIGNED_INCIDENTS.find((i) => i.id === id) || SAMPLE_ASSIGNED_INCIDENTS[0]!;
   const [incident, setIncident] = useState(foundIncident);
   const [isUpdating, setIsUpdating] = useState(false);
 
-  const esiInfo = ResponderIncidentService.formatEsiSeverity(incident.severityLevel, isRTL ? 'ar' : 'en');
+  const esiInfo = ResponderIncidentService.formatEsiSeverity(
+    incident.severityLevel,
+    isRTL ? 'ar' : 'en',
+  );
 
   const handleAcceptMission = async () => {
     setIsUpdating(true);
@@ -49,7 +43,10 @@ export default function IncidentDetailScreen() {
         setIncident(res.incident);
         Alert.alert(
           t('تم قبول المهمة الإسعافية', 'Mission Accepted'),
-          t('تم تفعيل التتبع الميداني للمهمة. يرجى التوجه إلى الموقع فوراً.', 'Duty tracking active. Please proceed to the scene.')
+          t(
+            'تم تفعيل التتبع الميداني للمهمة. يرجى التوجه إلى الموقع فوراً.',
+            'Duty tracking active. Please proceed to the scene.',
+          ),
         );
       } else {
         Alert.alert(t('خطأ', 'Error'), res.error || 'تعذر قبول البلاغ');
@@ -76,32 +73,42 @@ export default function IncidentDetailScreen() {
           onPress: toggleLocale,
         }}
       />
-      <NetworkStatusIndicator isConnected={true} />
+      <NetworkStatusIndicator isOffline={false} />
 
       <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          { direction: isRTL ? 'rtl' : 'ltr' },
-        ]}
+        contentContainerStyle={[styles.scrollContent, { direction: isRTL ? 'rtl' : 'ltr' }]}
       >
         {/* Status & Urgency Header Card */}
         <View style={styles.card}>
           <View style={styles.headerRow}>
             <View>
               <Text style={styles.incidentNumText}>{incident.incidentNumber}</Text>
-              <Text style={styles.timeText}>{t('ورد البلاغ قبل 4 دقائق', 'Reported 4 minutes ago')}</Text>
+              <Text style={styles.timeText}>
+                {t('ورد البلاغ قبل 4 دقائق', 'Reported 4 minutes ago')}
+              </Text>
             </View>
             <StatusBadge
-              status={incident.status}
+              value={incident.status}
               labelAr={incident.status}
               labelEn={incident.status}
-              variant={incident.status === 'COMPLETED' ? 'success' : 'danger'}
+              type="custom"
+              customColor={incident.status === 'COMPLETED' ? '#0F766E' : '#B71C1C'}
             />
           </View>
 
           <View style={styles.badgeRow}>
-            <View style={[styles.urgencyBadge, { borderColor: esiInfo.variant === 'danger' ? '#EF4444' : '#F59E0B' }]}>
-              <Text style={[styles.urgencyText, { color: esiInfo.variant === 'danger' ? '#FCA5A5' : '#FCD34D' }]}>
+            <View
+              style={[
+                styles.urgencyBadge,
+                { borderColor: esiInfo.variant === 'danger' ? '#EF4444' : '#F59E0B' },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.urgencyText,
+                  { color: esiInfo.variant === 'danger' ? '#FCA5A5' : '#FCD34D' },
+                ]}
+              >
                 {esiInfo.label}
               </Text>
             </View>
@@ -111,13 +118,17 @@ export default function IncidentDetailScreen() {
           </View>
 
           {/* Description */}
-          <Text style={styles.sectionHeader}>{t('وصف الحالة الإسعافية الواردة', 'Incident Description')}</Text>
+          <Text style={styles.sectionHeader}>
+            {t('وصف الحالة الإسعافية الواردة', 'Incident Description')}
+          </Text>
           <Text style={styles.descriptionText}>{incident.description}</Text>
         </View>
 
         {/* Location & Navigation Card */}
         <View style={styles.card}>
-          <Text style={styles.sectionHeader}>{t('الموقع الجغرافي ونقطة الدلالة', 'Geographic Location')}</Text>
+          <Text style={styles.sectionHeader}>
+            {t('الموقع الجغرافي ونقطة الدلالة', 'Geographic Location')}
+          </Text>
           <View style={styles.locRow}>
             <Text style={styles.locLabel}>{t('المحافظة / المنطقة:', 'Governorate / Area:')}</Text>
             <Text style={styles.locValue}>{incident.governorate} - الدوار الثالث، جبل عمان</Text>
@@ -130,13 +141,15 @@ export default function IncidentDetailScreen() {
           </View>
           <View style={styles.locRow}>
             <Text style={styles.locLabel}>{t('المسافة التقديرية:', 'Estimated Distance:')}</Text>
-            <Text style={[styles.locValue, { color: '#38BDF8', fontWeight: '700' }]}>1.2 كم (حوالي 3 دقائق)</Text>
+            <Text style={[styles.locValue, { color: '#38BDF8', fontWeight: '700' }]}>
+              1.2 كم (حوالي 3 دقائق)
+            </Text>
           </View>
 
           <View style={{ marginTop: 14 }}>
             <PrimaryButton
-              labelAr="فتح مسار الملاحة المباشر للحادث"
-              labelEn="Open Turn-by-Turn Navigation"
+              titleAr="فتح مسار الملاحة المباشر للحادث"
+              titleEn="Open Turn-by-Turn Navigation"
               onPress={() => router.push(`/incident/${incident.id}/navigation`)}
             />
           </View>
@@ -144,28 +157,30 @@ export default function IncidentDetailScreen() {
 
         {/* Action Controls Depending on State */}
         <View style={styles.card}>
-          <Text style={styles.sectionHeader}>{t('إجراءات الاستجابة والتحكم الميداني', 'Operational Action Controls')}</Text>
+          <Text style={styles.sectionHeader}>
+            {t('إجراءات الاستجابة والتحكم الميداني', 'Operational Action Controls')}
+          </Text>
 
           <View style={{ gap: 10, marginTop: 10 }}>
             {incident.status === 'ASSIGNED' ? (
               <PrimaryButton
-                labelAr="قبول المهمة الإسعافية والانطلاق (Accept)"
-                labelEn="Accept Mission & Deploy"
+                titleAr="قبول المهمة الإسعافية والانطلاق (Accept)"
+                titleEn="Accept Mission & Deploy"
                 onPress={handleAcceptMission}
-                loading={isUpdating}
+                isLoading={isUpdating}
                 disabled={isUpdating}
               />
             ) : (
               <PrimaryButton
-                labelAr="تحديث الحالة التشغيلية (EN ROUTE / ARRIVED...)"
-                labelEn="Update Operational Status"
+                titleAr="تحديث الحالة التشغيلية (EN ROUTE / ARRIVED...)"
+                titleEn="Update Operational Status"
                 onPress={() => router.push(`/incident/${incident.id}/status-update`)}
               />
             )}
 
             <SecondaryButton
-              labelAr="سجل التواصل والملاحظات الميدانية (0 تسريب للبيانات)"
-              labelEn="Field Notes & Dispatch Log"
+              titleAr="سجل التواصل والملاحظات الميدانية (0 تسريب للبيانات)"
+              titleEn="Field Notes & Dispatch Log"
               onPress={() => router.push(`/incident/${incident.id}/communication`)}
             />
           </View>
@@ -176,7 +191,7 @@ export default function IncidentDetailScreen() {
           <Text style={styles.safetyText}>
             {t(
               '⚠️ تنبيه سريري: التطبيق أداة دعم لوجستي وميداني ولا يقدم تشخيصاً طبياً مستقلاً. التزم ببروتوكولات الإنعاش المعتمدة من وزارة الصحة الأردنية.',
-              '⚠️ Clinical Note: Logistic tool only. Does not replace professional clinical protocols.'
+              '⚠️ Clinical Note: Logistic tool only. Does not replace professional clinical protocols.',
             )}
           </Text>
         </View>

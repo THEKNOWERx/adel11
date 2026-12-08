@@ -30,9 +30,18 @@ from app.services.facility_service import (
 )
 
 VALID_GOVERNORATES = {
-    "Amman", "Zarqa", "Irbid", "Aqaba", "Mafraq",
-    "Jerash", "Ajloun", "Balqa", "Madaba", "Karak",
-    "Tafilah", "Maan",
+    "Amman",
+    "Zarqa",
+    "Irbid",
+    "Aqaba",
+    "Mafraq",
+    "Jerash",
+    "Ajloun",
+    "Balqa",
+    "Madaba",
+    "Karak",
+    "Tafilah",
+    "Maan",
 }
 
 VALID_FACILITY_TYPES = {
@@ -62,22 +71,36 @@ class FacilityIngestionService:
         return records
 
     @classmethod
-    def parse_geojson(cls, geojson_content: str | dict) -> list[dict[str, Any]]:
+    def parse_geojson(cls, geojson_content: str | dict[str, Any]) -> list[dict[str, Any]]:
         """Parses GeoJSON FeatureCollection with Point geometry into flat facility records."""
         try:
-            data = json.loads(geojson_content) if isinstance(geojson_content, str) else geojson_content
+            data = (
+                json.loads(geojson_content) if isinstance(geojson_content, str) else geojson_content
+            )
         except (json.JSONDecodeError, ValueError) as exc:
-            raise BadRequestException(f"Invalid JSON syntax in GeoJSON upload: {exc}", code=AppErrorCode.VALIDATION_ERROR) from exc
+            raise BadRequestException(
+                f"Invalid JSON syntax in GeoJSON upload: {exc}", code=AppErrorCode.VALIDATION_ERROR
+            ) from exc
 
-        if not isinstance(data, dict) or data.get("type") != "FeatureCollection" or "features" not in data:
-            raise BadRequestException("GeoJSON must be a valid FeatureCollection.", code=AppErrorCode.VALIDATION_ERROR)
+        if (
+            not isinstance(data, dict)
+            or data.get("type") != "FeatureCollection"
+            or "features" not in data
+        ):
+            raise BadRequestException(
+                "GeoJSON must be a valid FeatureCollection.", code=AppErrorCode.VALIDATION_ERROR
+            )
 
         records: list[dict[str, Any]] = []
         for feature in data.get("features", []):
             geom = feature.get("geometry", {})
             props = feature.get("properties", {})
 
-            if geom.get("type") != "Point" or not geom.get("coordinates") or len(geom["coordinates"]) < 2:
+            if (
+                geom.get("type") != "Point"
+                or not geom.get("coordinates")
+                or len(geom["coordinates"]) < 2
+            ):
                 continue
 
             lng, lat = geom["coordinates"][0], geom["coordinates"][1]
@@ -109,9 +132,13 @@ class FacilityIngestionService:
             lat = float(raw.get("latitude") or raw.get("lat") or 0)
             lng = float(raw.get("longitude") or raw.get("lng") or raw.get("lon") or 0)
 
-            if not (JORDAN_BOUNDS["min_lat"] <= lat <= JORDAN_BOUNDS["max_lat"] and
-                    JORDAN_BOUNDS["min_lng"] <= lng <= JORDAN_BOUNDS["max_lng"]):
-                errors.append(f"Coordinates ({lat}, {lng}) outside Jordan territory ({JORDAN_BOUNDS['min_lat']}-{JORDAN_BOUNDS['max_lat']}, {JORDAN_BOUNDS['min_lng']}-{JORDAN_BOUNDS['max_lng']}).")
+            if not (
+                JORDAN_BOUNDS["min_lat"] <= lat <= JORDAN_BOUNDS["max_lat"]
+                and JORDAN_BOUNDS["min_lng"] <= lng <= JORDAN_BOUNDS["max_lng"]
+            ):
+                errors.append(
+                    f"Coordinates ({lat}, {lng}) outside Jordan territory ({JORDAN_BOUNDS['min_lat']}-{JORDAN_BOUNDS['max_lat']}, {JORDAN_BOUNDS['min_lng']}-{JORDAN_BOUNDS['max_lng']})."
+                )
         except (ValueError, TypeError):
             lat, lng = 0.0, 0.0
             errors.append("Invalid numeric coordinates.")
@@ -119,7 +146,9 @@ class FacilityIngestionService:
         # 3. Facility Type
         ftype = (raw.get("facility_type") or raw.get("type") or "").upper()
         if ftype not in VALID_FACILITY_TYPES:
-            errors.append(f"Invalid facility type '{ftype}'. Allowed: {', '.join(sorted(VALID_FACILITY_TYPES))}.")
+            errors.append(
+                f"Invalid facility type '{ftype}'. Allowed: {', '.join(sorted(VALID_FACILITY_TYPES))}."
+            )
 
         # 4. Governorate
         gov_raw = raw.get("governorate") or raw.get("Governorate") or ""
@@ -144,14 +173,17 @@ class FacilityIngestionService:
             "governorate": matched_gov,
             "district": (raw.get("district") or "").strip() or None,
             "address_ar": str(addr_ar).strip(),
-            "address_en": (raw.get("address_en") or raw.get("address_description_en") or "").strip() or None,
+            "address_en": (raw.get("address_en") or raw.get("address_description_en") or "").strip()
+            or None,
             "latitude": lat,
             "longitude": lng,
             "phone": raw.get("phone") or raw.get("phone_number"),
             "emergency_phone": raw.get("emergency_phone"),
             "is_24_7": str(raw.get("is_24_7", "false")).lower() in ("true", "1", "yes"),
-            "has_emergency_room": str(raw.get("has_emergency_room", "false")).lower() in ("true", "1", "yes"),
-            "has_trauma_center": str(raw.get("has_trauma_center", "false")).lower() in ("true", "1", "yes"),
+            "has_emergency_room": str(raw.get("has_emergency_room", "false")).lower()
+            in ("true", "1", "yes"),
+            "has_trauma_center": str(raw.get("has_trauma_center", "false")).lower()
+            in ("true", "1", "yes"),
         }
         return parsed, []
 
@@ -183,7 +215,10 @@ class FacilityIngestionService:
             dist_km = haversine_distance_km(lat, lng, float(c.latitude), float(c.longitude))
             if dist_km * 1000.0 <= proximity_meters:
                 # 2. Name check
-                if normalize_arabic_text(c.name_ar) == norm_ar or c.name_en.lower().strip() == norm_en:
+                if (
+                    normalize_arabic_text(c.name_ar) == norm_ar
+                    or c.name_en.lower().strip() == norm_en
+                ):
                     return c.id
         return None
 
@@ -199,7 +234,10 @@ class FacilityIngestionService:
     ) -> FacilityImportBatch:
         """Processes import batch: validates records, detects duplicates, stages items for review."""
         if not source_name or not source_license:
-            raise BadRequestException("Source dataset name and license terms are mandatory.", code=AppErrorCode.VALIDATION_ERROR)
+            raise BadRequestException(
+                "Source dataset name and license terms are mandatory.",
+                code=AppErrorCode.VALIDATION_ERROR,
+            )
 
         batch = FacilityImportBatch(
             source_name=source_name,
@@ -293,10 +331,14 @@ class FacilityIngestionService:
         staging = (await db.execute(stmt)).scalar_one_or_none()
 
         if not staging:
-            raise NotFoundException(f"Staging record '{staging_id}' not found.", code=AppErrorCode.NOT_FOUND)
+            raise NotFoundException(
+                f"Staging record '{staging_id}' not found.", code=AppErrorCode.NOT_FOUND
+            )
 
         if staging.review_status == "APPROVED":
-            raise BadRequestException("Staging record is already approved and published.", code=AppErrorCode.CONFLICT)
+            raise BadRequestException(
+                "Staging record is already approved and published.", code=AppErrorCode.CONFLICT
+            )
 
         # 1. Promote to live HealthcareFacility
         facility = HealthcareFacility(
@@ -387,7 +429,9 @@ class FacilityIngestionService:
         staging = (await db.execute(stmt)).scalar_one_or_none()
 
         if not staging:
-            raise NotFoundException(f"Staging record '{staging_id}' not found.", code=AppErrorCode.NOT_FOUND)
+            raise NotFoundException(
+                f"Staging record '{staging_id}' not found.", code=AppErrorCode.NOT_FOUND
+            )
 
         staging.review_status = "REJECTED"
         staging.reviewed_by_user_id = reviewer_user_id
@@ -426,7 +470,9 @@ class FacilityIngestionService:
         stmt = select(FacilityImportBatch).where(FacilityImportBatch.id == batch_id)
         batch = (await db.execute(stmt)).scalar_one_or_none()
         if not batch:
-            raise NotFoundException(f"Import batch '{batch_id}' not found.", code=AppErrorCode.NOT_FOUND)
+            raise NotFoundException(
+                f"Import batch '{batch_id}' not found.", code=AppErrorCode.NOT_FOUND
+            )
         return batch
 
     @classmethod
@@ -459,5 +505,7 @@ class FacilityIngestionService:
         stmt = select(FacilityStagingRecord).where(FacilityStagingRecord.id == staging_id)
         record = (await db.execute(stmt)).scalar_one_or_none()
         if not record:
-            raise NotFoundException(f"Staging record '{staging_id}' not found.", code=AppErrorCode.NOT_FOUND)
+            raise NotFoundException(
+                f"Staging record '{staging_id}' not found.", code=AppErrorCode.NOT_FOUND
+            )
         return record

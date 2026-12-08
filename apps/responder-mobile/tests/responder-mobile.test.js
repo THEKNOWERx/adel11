@@ -199,27 +199,27 @@ describe('Responder Mobile: Validation Schemas & Field Contracts', () => {
   it('IncidentStatusTransitionSchema should validate operational lifecycle states', () => {
     assert.strictEqual(
       IncidentStatusTransitionSchema.safeParse({ toStatus: 'ACCEPTED' }).success,
-      true
+      true,
     );
     assert.strictEqual(
       IncidentStatusTransitionSchema.safeParse({ toStatus: 'EN_ROUTE' }).success,
-      true
+      true,
     );
     assert.strictEqual(
       IncidentStatusTransitionSchema.safeParse({ toStatus: 'ARRIVED' }).success,
-      true
+      true,
     );
     assert.strictEqual(
       IncidentStatusTransitionSchema.safeParse({ toStatus: 'IN_PROGRESS' }).success,
-      true
+      true,
     );
     assert.strictEqual(
       IncidentStatusTransitionSchema.safeParse({ toStatus: 'COMPLETED' }).success,
-      true
+      true,
     );
     assert.strictEqual(
       IncidentStatusTransitionSchema.safeParse({ toStatus: 'INVALID_STATUS' }).success,
-      false
+      false,
     );
   });
 });

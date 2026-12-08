@@ -58,9 +58,12 @@ export default function SecurityPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-[#0E1726] border border-[#1E293B] rounded-2xl p-5 shadow-xl">
             <span className="text-2xl block mb-2">📍</span>
-            <h3 className="text-base font-bold text-white">المشاركة المؤقتة للموقع (Ephemeral GPS)</h3>
+            <h3 className="text-base font-bold text-white">
+              المشاركة المؤقتة للموقع (Ephemeral GPS)
+            </h3>
             <p className="text-xs text-slate-400 mt-2 leading-relaxed">
-              تتم مشاركة موقع المتصل الجغرافي حصراً أثناء البلاغ النشط، ويتم إيقاف صلاحية التتبع فور إغلاق البلاغ أو إلغائه بصورة آلية.
+              تتم مشاركة موقع المتصل الجغرافي حصراً أثناء البلاغ النشط، ويتم إيقاف صلاحية التتبع فور
+              إغلاق البلاغ أو إلغائه بصورة آلية.
             </p>
           </div>
 
@@ -68,7 +71,8 @@ export default function SecurityPage() {
             <span className="text-2xl block mb-2">🔐</span>
             <h3 className="text-base font-bold text-white">تشفير سيادي في النقل والتخزين</h3>
             <p className="text-xs text-slate-400 mt-2 leading-relaxed">
-              تشفير البيانات الحساسة عبر خوارزمية AES-256، مع استخدام بروتوكول TLS 1.3 لكافة الاتصالات والـ API بين المستجيبين وغرف العمليات.
+              تشفير البيانات الحساسة عبر خوارزمية AES-256، مع استخدام بروتوكول TLS 1.3 لكافة
+              الاتصالات والـ API بين المستجيبين وغرف العمليات.
             </p>
           </div>
 
@@ -76,7 +80,8 @@ export default function SecurityPage() {
             <span className="text-2xl block mb-2">📜</span>
             <h3 className="text-base font-bold text-white">سجل تدقيق حصين (Tamper-Resistant)</h3>
             <p className="text-xs text-slate-400 mt-2 leading-relaxed">
-              كل إجراء، تغيير في تصنيف الخطورة، وتوجيه لوحدة إسعاف يتم توثيقه في سجل غير قابل للحذف أو التعديل مع هوية المأمور والطابع الزمني.
+              كل إجراء، تغيير في تصنيف الخطورة، وتوجيه لوحدة إسعاف يتم توثيقه في سجل غير قابل للحذف
+              أو التعديل مع هوية المأمور والطابع الزمني.
             </p>
           </div>
         </div>

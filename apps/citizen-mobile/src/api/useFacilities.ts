@@ -40,7 +40,9 @@ export function useFacilities(params: UseFacilitiesParams = {}) {
         facilities = facilities.filter((f) => f.type === params.type);
       }
       if (params.governorate) {
-        facilities = facilities.filter((f) => f.governorate.toLowerCase() === params.governorate?.toLowerCase());
+        facilities = facilities.filter(
+          (f) => f.governorate.toLowerCase() === params.governorate?.toLowerCase(),
+        );
       }
       if (params.searchQuery) {
         const q = params.searchQuery.toLowerCase();
@@ -49,15 +51,22 @@ export function useFacilities(params: UseFacilitiesParams = {}) {
             f.nameAr.toLowerCase().includes(q) ||
             f.nameEn.toLowerCase().includes(q) ||
             f.addressAr.toLowerCase().includes(q) ||
-            f.addressEn.toLowerCase().includes(q)
+            f.addressEn.toLowerCase().includes(q),
         );
       }
 
       if (params.latitude && params.longitude) {
-        facilities = facilities.map((f) => ({
-          ...f,
-          distanceKm: calculateDistanceKm(params.latitude!, params.longitude!, f.latitude, f.longitude),
-        })).sort((a, b) => (a.distanceKm ?? 999) - (b.distanceKm ?? 999));
+        facilities = facilities
+          .map((f) => ({
+            ...f,
+            distanceKm: calculateDistanceKm(
+              params.latitude!,
+              params.longitude!,
+              f.latitude,
+              f.longitude,
+            ),
+          }))
+          .sort((a, b) => (a.distanceKm ?? 999) - (b.distanceKm ?? 999));
       }
 
       return facilities;

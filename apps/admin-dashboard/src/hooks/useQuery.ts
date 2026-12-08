@@ -13,15 +13,34 @@ export interface QueryResult<T> {
 // In-memory global cache
 const globalCache = new Map<string, { data: unknown; timestamp: number }>();
 
+type QueryKey = string | (string | number | boolean | undefined)[];
+
+interface QueryOptions {
+  enabled?: boolean;
+  staleTime?: number; // ms
+  refetchInterval?: number; // ms
+}
+
+export interface UseQueryObjectOptions<T> extends QueryOptions {
+  queryKey: QueryKey;
+  queryFn: () => Promise<T>;
+}
+
+export function useQuery<T>(options: UseQueryObjectOptions<T>): QueryResult<T>;
 export function useQuery<T>(
-  queryKey: string | (string | number | boolean | undefined)[],
+  queryKey: QueryKey,
   queryFn: () => Promise<T>,
-  options?: {
-    enabled?: boolean;
-    staleTime?: number; // ms
-    refetchInterval?: number; // ms
-  }
+  options?: QueryOptions,
+): QueryResult<T>;
+export function useQuery<T>(
+  keyOrOptions: QueryKey | UseQueryObjectOptions<T>,
+  maybeQueryFn?: () => Promise<T>,
+  maybeOptions?: QueryOptions,
 ): QueryResult<T> {
+  const isObjectForm = typeof keyOrOptions === 'object' && !Array.isArray(keyOrOptions);
+  const queryKey: QueryKey = isObjectForm ? keyOrOptions.queryKey : keyOrOptions;
+  const queryFn = (isObjectForm ? keyOrOptions.queryFn : maybeQueryFn) as () => Promise<T>;
+  const options: QueryOptions | undefined = isObjectForm ? keyOrOptions : maybeOptions;
   const key = Array.isArray(queryKey) ? queryKey.join(':') : queryKey;
   const enabled = options?.enabled !== false;
   const staleTime = options?.staleTime ?? 30000;
@@ -88,13 +107,39 @@ export function useQuery<T>(
   };
 }
 
-export function useMutation<TData, TVariables>(
+interface MutationCallbacks<TData, TVariables> {
+  onSuccess?: (data: TData, variables: TVariables) => void;
+  onError?: (error: Error, variables: TVariables) => void;
+}
+
+export interface UseMutationObjectOptions<TData, TVariables> extends MutationCallbacks<
+  TData,
+  TVariables
+> {
+  mutationFn: (variables: TVariables) => Promise<TData>;
+}
+
+export interface MutationResult<TData, TVariables> {
+  mutate: (variables: TVariables) => Promise<TData>;
+  isLoading: boolean;
+  isError: boolean;
+  error: Error | null;
+}
+
+export function useMutation<TData, TVariables = void>(
+  options: UseMutationObjectOptions<TData, TVariables>,
+): MutationResult<TData, TVariables>;
+export function useMutation<TData, TVariables = void>(
   mutationFn: (variables: TVariables) => Promise<TData>,
-  options?: {
-    onSuccess?: (data: TData, variables: TVariables) => void;
-    onError?: (error: Error, variables: TVariables) => void;
-  }
-) {
+  options?: MutationCallbacks<TData, TVariables>,
+): MutationResult<TData, TVariables>;
+export function useMutation<TData, TVariables = void>(
+  fnOrOptions:
+    ((variables: TVariables) => Promise<TData>) | UseMutationObjectOptions<TData, TVariables>,
+  maybeOptions?: MutationCallbacks<TData, TVariables>,
+): MutationResult<TData, TVariables> {
+  const mutationFn = typeof fnOrOptions === 'function' ? fnOrOptions : fnOrOptions.mutationFn;
+  const options = typeof fnOrOptions === 'function' ? maybeOptions : fnOrOptions;
   const [isLoading, setIsLoading] = useState(false);
   const [isError, setIsError] = useState(false);
   const [error, setError] = useState<Error | null>(null);

@@ -51,27 +51,53 @@ const ACTIVE_INCIDENTS = [
 ];
 
 const JORDAN_GOVERNORATES_HOSPITALS = [
-  { gov: 'عمّان', hospital: 'مدينة الحسين الطبية (الملكة رانيا)', activeAmbulances: 8, status: 'طوارئ مستمرة' },
-  { gov: 'الزرقاء', hospital: 'مستشفى الزرقاء الحكومي الجديد', activeAmbulances: 5, status: 'طوارئ مستمرة' },
-  { gov: 'إربد', hospital: 'مستشفى الملك المؤسس عبدالله الجامعي', activeAmbulances: 6, status: 'طوارئ مستمرة' },
+  {
+    gov: 'عمّان',
+    hospital: 'مدينة الحسين الطبية (الملكة رانيا)',
+    activeAmbulances: 8,
+    status: 'طوارئ مستمرة',
+  },
+  {
+    gov: 'الزرقاء',
+    hospital: 'مستشفى الزرقاء الحكومي الجديد',
+    activeAmbulances: 5,
+    status: 'طوارئ مستمرة',
+  },
+  {
+    gov: 'إربد',
+    hospital: 'مستشفى الملك المؤسس عبدالله الجامعي',
+    activeAmbulances: 6,
+    status: 'طوارئ مستمرة',
+  },
   { gov: 'البلقاء', hospital: 'مستشفى السلط الجديد', activeAmbulances: 3, status: 'طوارئ مستمرة' },
   { gov: 'مادبا', hospital: 'مستشفى النديم الحكومي', activeAmbulances: 2, status: 'طوارئ مستمرة' },
   { gov: 'المفرق', hospital: 'مستشفى المفرق الحكومي', activeAmbulances: 3, status: 'طوارئ مستمرة' },
   { gov: 'جرش', hospital: 'مستشفى جرش الحكومي', activeAmbulances: 2, status: 'طوارئ مستمرة' },
   { gov: 'عجلون', hospital: 'مستشفى الإيمان الحكومي', activeAmbulances: 2, status: 'طوارئ مستمرة' },
   { gov: 'الكرك', hospital: 'مستشفى الكرك الحكومي', activeAmbulances: 3, status: 'طوارئ مستمرة' },
-  { gov: 'الطفيلة', hospital: 'مستشفى الطفيلة الحكومي الجديد', activeAmbulances: 2, status: 'طوارئ مستمرة' },
+  {
+    gov: 'الطفيلة',
+    hospital: 'مستشفى الطفيلة الحكومي الجديد',
+    activeAmbulances: 2,
+    status: 'طوارئ مستمرة',
+  },
   { gov: 'معان', hospital: 'مستشفى معان الحكومي', activeAmbulances: 2, status: 'طوارئ مستمرة' },
-  { gov: 'العقبة', hospital: 'مستشفى الأمير هاشم بن عبدالله العسكري', activeAmbulances: 4, status: 'طوارئ مستمرة' },
+  {
+    gov: 'العقبة',
+    hospital: 'مستشفى الأمير هاشم بن عبدالله العسكري',
+    activeAmbulances: 4,
+    status: 'طوارئ مستمرة',
+  },
 ];
 
 export default function OperationsCenterPage() {
-  const [selectedIncident, setSelectedIncident] = useState(ACTIVE_INCIDENTS[0]);
+  const [selectedIncident, setSelectedIncident] = useState(ACTIVE_INCIDENTS[0]!);
   const [filterGov, setFilterGov] = useState<string>('all');
 
-  const filteredIncidents = filterGov === 'all'
-    ? ACTIVE_INCIDENTS
-    : ACTIVE_INCIDENTS.filter(inc => inc.governorate === filterGov);
+  const filteredIncidents =
+    filterGov === 'all'
+      ? ACTIVE_INCIDENTS
+      : ACTIVE_INCIDENTS.filter((inc) => inc.governorate === filterGov);
 
   return (
     <div className="min-h-screen bg-[#080D1A] text-[#F8FAFC] flex flex-col font-sans" dir="rtl">
@@ -114,12 +140,16 @@ export default function OperationsCenterPage() {
             <span className="text-xs text-slate-400 block mb-1">حالات حرجة (مهددة للحياة)</span>
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-extrabold font-mono text-[#FF2A55]">2</span>
-              <span className="text-xs text-[#FF2A55] font-bold animate-pulse">أولوية إنعاش قصوى</span>
+              <span className="text-xs text-[#FF2A55] font-bold animate-pulse">
+                أولوية إنعاش قصوى
+              </span>
             </div>
           </div>
 
           <div className="bg-[#0E1726] border border-[#1E293B] rounded-2xl p-5 shadow-xl">
-            <span className="text-xs text-slate-400 block mb-1">وحدات إسعاف الدفاع المدني المتحركة</span>
+            <span className="text-xs text-slate-400 block mb-1">
+              وحدات إسعاف الدفاع المدني المتحركة
+            </span>
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-extrabold font-mono text-[#00E5FF]">4</span>
               <span className="text-xs text-slate-400">في الميدان</span>
@@ -127,7 +157,9 @@ export default function OperationsCenterPage() {
           </div>
 
           <div className="bg-[#0E1726] border border-[#1E293B] rounded-2xl p-5 shadow-xl">
-            <span className="text-xs text-slate-400 block mb-1">مستجيبون متطوعون مرخصون متاحون</span>
+            <span className="text-xs text-slate-400 block mb-1">
+              مستجيبون متطوعون مرخصون متاحون
+            </span>
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-extrabold font-mono text-[#10B981]">24</span>
               <span className="text-xs text-emerald-400">على أهبة الاستعداد</span>
@@ -186,7 +218,9 @@ export default function OperationsCenterPage() {
                       </span>
                     </div>
 
-                    <h4 className="text-sm font-bold text-white mb-1">{inc.category} — {inc.governorate}</h4>
+                    <h4 className="text-sm font-bold text-white mb-1">
+                      {inc.category} — {inc.governorate}
+                    </h4>
                     <p className="text-xs text-slate-400 line-clamp-2 mb-2 leading-relaxed">
                       {inc.callerDescription}
                     </p>
@@ -208,7 +242,9 @@ export default function OperationsCenterPage() {
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E293B] pb-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-base font-bold text-[#00E5FF]">{selectedIncident.id}</span>
+                    <span className="font-mono text-base font-bold text-[#00E5FF]">
+                      {selectedIncident.id}
+                    </span>
                     <span className="text-xs text-slate-400">· {selectedIncident.governorate}</span>
                   </div>
                   <h3 className="text-lg font-extrabold text-white mt-0.5">
@@ -219,14 +255,18 @@ export default function OperationsCenterPage() {
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-slate-400 font-mono">تصنيف الفرز:</span>
                   <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#FF2A55] text-white shadow-md shadow-[#FF2A55]/30">
-                    {selectedIncident.severity === 'CRITICAL' ? 'أحمر — خطر مهدد للحياة' : 'برتقالي — عاجل'}
+                    {selectedIncident.severity === 'CRITICAL'
+                      ? 'أحمر — خطر مهدد للحياة'
+                      : 'برتقالي — عاجل'}
                   </span>
                 </div>
               </div>
 
               {/* Caller Details & Diagnostic Quote */}
               <div className="bg-[#080D1A] border border-[#1E293B] rounded-2xl p-4 space-y-2">
-                <span className="text-xs font-bold text-slate-400">إفادة المتصل الفورية المسجلة:</span>
+                <span className="text-xs font-bold text-slate-400">
+                  إفادة المتصل الفورية المسجلة:
+                </span>
                 <p className="text-sm text-amber-200 italic leading-relaxed">
                   "{selectedIncident.callerDescription}"
                 </p>
@@ -236,14 +276,20 @@ export default function OperationsCenterPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div className="bg-[#080D1A] border border-[#1E293B] rounded-2xl p-4">
                   <span className="text-slate-400 block mb-1">دورية إسعاف الدفاع المدني:</span>
-                  <span className="font-bold text-white text-sm block mb-1">{selectedIncident.officialAmbulance}</span>
+                  <span className="font-bold text-white text-sm block mb-1">
+                    {selectedIncident.officialAmbulance}
+                  </span>
                   <span className="text-[#00E5FF] font-mono">قناة الاتصال اللاسلكي: VHF-CH-04</span>
                 </div>
 
                 <div className="bg-[#080D1A] border border-[#1E293B] rounded-2xl p-4">
                   <span className="text-slate-400 block mb-1">المستجيب الأول المتطوع:</span>
-                  <span className="font-bold text-emerald-400 text-sm block mb-1">{selectedIncident.volunteerResponder}</span>
-                  <span className="text-slate-400 font-mono">تحديث الموقع الجغرافي: متصل ومتحرك</span>
+                  <span className="font-bold text-emerald-400 text-sm block mb-1">
+                    {selectedIncident.volunteerResponder}
+                  </span>
+                  <span className="text-slate-400 font-mono">
+                    تحديث الموقع الجغرافي: متصل ومتحرك
+                  </span>
                 </div>
               </div>
 
@@ -274,15 +320,22 @@ export default function OperationsCenterPage() {
             <div className="bg-[#0E1726] border border-[#1E293B] rounded-3xl p-6 shadow-2xl">
               <h3 className="text-sm font-bold text-white mb-4 flex items-center justify-between">
                 <span>🏥 مستشفيات الطوارئ المركزية في محافظات الأردن (12 محافظة)</span>
-                <span className="text-xs font-mono text-[#00E5FF]">وزارة الصحة والخدمات الطبية</span>
+                <span className="text-xs font-mono text-[#00E5FF]">
+                  وزارة الصحة والخدمات الطبية
+                </span>
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                 {JORDAN_GOVERNORATES_HOSPITALS.map((h, i) => (
-                  <div key={i} className="p-3 rounded-2xl bg-[#080D1A] border border-[#1E293B] text-xs">
+                  <div
+                    key={i}
+                    className="p-3 rounded-2xl bg-[#080D1A] border border-[#1E293B] text-xs"
+                  >
                     <div className="flex items-center justify-between font-bold text-white mb-1">
                       <span>{h.gov}</span>
-                      <span className="text-[10px] text-[#10B981] font-mono">{h.activeAmbulances} سيارات</span>
+                      <span className="text-[10px] text-[#10B981] font-mono">
+                        {h.activeAmbulances} سيارات
+                      </span>
                     </div>
                     <p className="text-[11px] text-slate-400 line-clamp-1">{h.hospital}</p>
                   </div>

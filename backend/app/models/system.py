@@ -2,7 +2,7 @@
 
 import uuid
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
@@ -26,11 +26,13 @@ class AuditLog(Base, UUIDPrimaryKeyMixin):
         index=True,
     )
     actor_role: Mapped[str] = mapped_column(String(50), nullable=False)
-    action: Mapped[str] = mapped_column(String(100), nullable=False, index=True)  # e.g. "incident:manual_escalate"
+    action: Mapped[str] = mapped_column(
+        String(100), nullable=False, index=True
+    )  # e.g. "incident:manual_escalate"
     resource_type: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     resource_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
-    old_state: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
-    new_state: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    old_state: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    new_state: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     correlation_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     ip_address_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     timestamp: Mapped[datetime] = mapped_column(
@@ -53,7 +55,9 @@ class DeviceSession(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         index=True,
     )
     device_fingerprint_hash: Mapped[str] = mapped_column(String(64), nullable=False)
-    refresh_token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
+    refresh_token_hash: Mapped[str] = mapped_column(
+        String(64), unique=True, index=True, nullable=False
+    )
     push_token_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     device_platform: Mapped[str] = mapped_column(String(20), nullable=False)
     app_version: Mapped[str] = mapped_column(String(20), nullable=False)
@@ -87,10 +91,12 @@ class Notification(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     title_en: Mapped[str] = mapped_column(String(200), nullable=False)
     body_ar: Mapped[str] = mapped_column(Text, nullable=False)
     body_en: Mapped[str] = mapped_column(Text, nullable=False)
-    payload: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    payload: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     is_read: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    delivery_status: Mapped[str] = mapped_column(String(30), default="SENT", nullable=False, index=True)
+    delivery_status: Mapped[str] = mapped_column(
+        String(30), default="SENT", nullable=False, index=True
+    )
     delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     provider_message_id: Mapped[str | None] = mapped_column(String(100), nullable=True, index=True)
     idempotency_key: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
@@ -124,7 +130,9 @@ class NotificationPreference(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     push_enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     in_app_enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     sound_enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    critical_alerts_enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)  # Always True by policy
+    critical_alerts_enabled: Mapped[bool] = mapped_column(
+        Boolean, default=True, nullable=False
+    )  # Always True by policy
     incident_updates_enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     admin_alerts_enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     preferred_locale: Mapped[str] = mapped_column(String(5), default="ar", nullable=False)
@@ -164,6 +172,6 @@ class SystemSetting(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     __tablename__ = "system_settings"
 
     key: Mapped[str] = mapped_column(String(100), unique=True, index=True, nullable=False)
-    value: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    value: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     description: Mapped[str] = mapped_column(String(255), nullable=False)
     is_encrypted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)

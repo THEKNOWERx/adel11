@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  View,
-  TextInput,
-  Pressable,
-  Text,
-  StyleSheet,
-  ViewStyle,
-  StyleProp,
-} from 'react-native';
+import { View, TextInput, Pressable, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
 
 export interface SearchInputProps {
@@ -55,7 +47,9 @@ export const SearchInput: React.FC<SearchInputProps> = ({
         style={[
           styles.input,
           {
-            fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+            fontFamily: isRTL
+              ? tokens.typography.fontFamily.arabic
+              : tokens.typography.fontFamily.latin,
             fontSize: tokens.typography.fontSize.body,
             color: tokens.colors.text.primary,
             textAlign: isRTL ? 'right' : 'left',

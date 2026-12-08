@@ -8,14 +8,12 @@ import { Card } from '../../../components/ui/Card';
 import { Button } from '../../../components/ui/Button';
 import { StatusBadge, EsiBadge, LiveIndicator } from '../../../components/ui/Badge';
 import { useLanguage } from '../../../context/LanguageContext';
-import { useAuth } from '../../../context/AuthContext';
 import { useQuery, useMutation } from '../../../hooks/useQuery';
-import { adminApiClient, DashboardIncident } from '../../../services/adminApiClient';
+import { adminApiClient } from '../../../services/adminApiClient';
 
 export default function IncidentDetailsPage() {
   const { id } = useParams() as { id: string };
   const { t } = useLanguage();
-  const { user } = useAuth();
 
   const [newStatus, setNewStatus] = useState<string>('');
   const [transitionNotes, setTransitionNotes] = useState<string>('');
@@ -37,11 +35,13 @@ export default function IncidentDetailsPage() {
       return adminApiClient.updateIncidentStatus(
         incident.id,
         newStatus,
-        transitionNotes || 'تحديث من لوحة التحكم'
+        transitionNotes || 'تحديث من لوحة التحكم',
       );
     },
     onSuccess: () => {
-      setFeedbackMsg(t('تم تحديث حالة البلاغ وتسجيلها بنجاح', 'Status successfully updated and audited'));
+      setFeedbackMsg(
+        t('تم تحديث حالة البلاغ وتسجيلها بنجاح', 'Status successfully updated and audited'),
+      );
       setNewStatus('');
       setTransitionNotes('');
       refetch();
@@ -63,8 +63,13 @@ export default function IncidentDetailsPage() {
     return (
       <DashboardLayout>
         <div className="p-8 text-center bg-white rounded-xl border border-slate-200">
-          <p className="text-slate-600 font-semibold">{t('لم يتم العثور على البلاغ المطلوب', 'Incident not found')}</p>
-          <Link href="/incidents" className="mt-4 inline-block text-sm text-[#006699] font-medium hover:underline">
+          <p className="text-slate-600 font-semibold">
+            {t('لم يتم العثور على البلاغ المطلوب', 'Incident not found')}
+          </p>
+          <Link
+            href="/incidents"
+            className="mt-4 inline-block text-sm text-[#006699] font-medium hover:underline"
+          >
             {t('← العودة لقائمة البلاغات', '← Back to Incidents')}
           </Link>
         </div>
@@ -108,27 +113,41 @@ export default function IncidentDetailsPage() {
           <Card title={t('بيانات البلاغ الميداني', 'Incident Information')}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
-                <span className="text-xs text-slate-500 block">{t('رقم البلاغ المركزي', 'Incident ID')}</span>
+                <span className="text-xs text-slate-500 block">
+                  {t('رقم البلاغ المركزي', 'Incident ID')}
+                </span>
                 <span className="font-mono font-bold text-slate-900">{incident.id}</span>
               </div>
               <div>
-                <span className="text-xs text-slate-500 block">{t('المحافظة والمنطقة', 'Governorate')}</span>
+                <span className="text-xs text-slate-500 block">
+                  {t('المحافظة والمنطقة', 'Governorate')}
+                </span>
                 <span className="font-semibold text-slate-800">{incident.governorate}</span>
               </div>
               <div>
-                <span className="text-xs text-slate-500 block">{t('تاريخ وتوقيت البلاغ', 'Reported At')}</span>
-                <span className="text-slate-800">{new Date(incident.createdAt).toLocaleString()}</span>
+                <span className="text-xs text-slate-500 block">
+                  {t('تاريخ وتوقيت البلاغ', 'Reported At')}
+                </span>
+                <span className="text-slate-800">
+                  {new Date(incident.createdAt).toLocaleString()}
+                </span>
               </div>
               <div>
-                <span className="text-xs text-slate-500 block">{t('المصدر / القناة', 'Intake Source')}</span>
+                <span className="text-xs text-slate-500 block">
+                  {t('المصدر / القناة', 'Intake Source')}
+                </span>
                 <span className="text-slate-800">{incident.source}</span>
               </div>
               <div className="sm:col-span-2">
-                <span className="text-xs text-slate-500 block">{t('العنوان التفصيلي', 'Full Address')}</span>
+                <span className="text-xs text-slate-500 block">
+                  {t('العنوان التفصيلي', 'Full Address')}
+                </span>
                 <span className="text-slate-800 font-medium">{incident.address}</span>
               </div>
               <div className="sm:col-span-2">
-                <span className="text-xs text-slate-500 block">{t('الوصف السريري والحالة', 'Clinical Description')}</span>
+                <span className="text-xs text-slate-500 block">
+                  {t('الوصف السريري والحالة', 'Clinical Description')}
+                </span>
                 <p className="mt-1 p-3 bg-slate-50 rounded-lg border border-slate-200 text-slate-700 leading-relaxed">
                   {incident.description}
                 </p>
@@ -142,21 +161,32 @@ export default function IncidentDetailsPage() {
               <div className="grid grid-cols-3 gap-4 p-3 bg-slate-50 rounded-lg text-xs font-mono">
                 <div>
                   <span className="text-slate-400 block">{t('خط العرض Lat', 'Latitude')}</span>
-                  <span className="font-bold text-slate-800">{incident.latitude.toFixed(6)}° N</span>
+                  <span className="font-bold text-slate-800">
+                    {incident.latitude.toFixed(6)}° N
+                  </span>
                 </div>
                 <div>
                   <span className="text-slate-400 block">{t('خط الطول Lon', 'Longitude')}</span>
-                  <span className="font-bold text-slate-800">{incident.longitude.toFixed(6)}° E</span>
+                  <span className="font-bold text-slate-800">
+                    {incident.longitude.toFixed(6)}° E
+                  </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block">{t('دقة الإحداثيات', 'GPS Accuracy')}</span>
-                  <span className="font-bold text-slate-800">±{incident.locationAccuracy} {t('متر', 'meters')}</span>
+                  <span className="text-slate-400 block">
+                    {t('دقة الإحداثيات', 'GPS Accuracy')}
+                  </span>
+                  <span className="font-bold text-slate-800">
+                    ±{incident.locationAccuracy} {t('متر', 'meters')}
+                  </span>
                 </div>
               </div>
 
               <div className="p-3 border border-slate-200 rounded-lg flex items-center justify-between">
                 <div className="text-xs text-slate-600">
-                  {t('نظام الإسناد الجغرافي: WGS 84 / Jordan JTM', 'Geodetic CRS: WGS 84 / Jordan JTM')}
+                  {t(
+                    'نظام الإسناد الجغرافي: WGS 84 / Jordan JTM',
+                    'Geodetic CRS: WGS 84 / Jordan JTM',
+                  )}
                 </div>
                 <a
                   href={`https://www.google.com/maps?q=${incident.latitude},${incident.longitude}`}
@@ -187,12 +217,11 @@ export default function IncidentDetailsPage() {
                         </span>
                       </div>
                       <div className="text-xs text-slate-600 mt-1">
-                        <span className="font-semibold">{t('المسؤول:', 'Actor:')}</span> {item.changedBy}
+                        <span className="font-semibold">{t('المسؤول:', 'Actor:')}</span>{' '}
+                        {item.changedBy}
                       </div>
                       {item.notes && (
-                        <p className="text-xs text-slate-700 mt-1 italic">
-                          "{item.notes}"
-                        </p>
+                        <p className="text-xs text-slate-700 mt-1 italic">"{item.notes}"</p>
                       )}
                     </div>
                   </div>
@@ -214,15 +243,21 @@ export default function IncidentDetailsPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="text-sm font-bold text-slate-900">{incident.assignedResponderName}</h4>
-                    <p className="text-xs text-slate-500 font-mono">{incident.assignedResponderId}</p>
+                    <h4 className="text-sm font-bold text-slate-900">
+                      {incident.assignedResponderName}
+                    </h4>
+                    <p className="text-xs text-slate-500 font-mono">
+                      {incident.assignedResponderId}
+                    </p>
                   </div>
                   <LiveIndicator status="LIVE" />
                 </div>
                 <div className="p-3 bg-slate-50 rounded-lg text-xs space-y-1 text-slate-600">
                   <div className="flex justify-between">
                     <span>{t('حالة النوبة:', 'Duty State:')}</span>
-                    <span className="font-semibold text-emerald-700">{t('على رأس العمل', 'On Duty')}</span>
+                    <span className="font-semibold text-emerald-700">
+                      {t('على رأس العمل', 'On Duty')}
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span>{t('آخر إحداثي مُرسل:', 'Telemetry Age:')}</span>
@@ -232,7 +267,9 @@ export default function IncidentDetailsPage() {
               </div>
             ) : (
               <div className="text-center py-4">
-                <p className="text-xs text-slate-500">{t('لم يتم تعيين طاقم إسعافي لهذا البلاغ بعد', 'No responder assigned yet')}</p>
+                <p className="text-xs text-slate-500">
+                  {t('لم يتم تعيين طاقم إسعافي لهذا البلاغ بعد', 'No responder assigned yet')}
+                </p>
                 <Link
                   href="/incidents"
                   className="mt-2 inline-block text-xs text-[#006699] font-semibold hover:underline"
@@ -260,7 +297,9 @@ export default function IncidentDetailsPage() {
                   <option value="assigned">{t('تم التعيين', 'Assigned')}</option>
                   <option value="en_route">{t('في الطريق للموقع (En Route)', 'En Route')}</option>
                   <option value="arrived">{t('وصل للموقع (Arrived)', 'Arrived')}</option>
-                  <option value="in_progress">{t('جاري التعامل (In Progress)', 'In Progress')}</option>
+                  <option value="in_progress">
+                    {t('جاري التعامل (In Progress)', 'In Progress')}
+                  </option>
                   <option value="completed">{t('اكتمل البلاغ (Completed)', 'Completed')}</option>
                   <option value="cancelled">{t('إلغاء البلاغ (Cancelled)', 'Cancelled')}</option>
                 </select>
@@ -274,7 +313,10 @@ export default function IncidentDetailsPage() {
                   rows={3}
                   value={transitionNotes}
                   onChange={(e) => setTransitionNotes(e.target.value)}
-                  placeholder={t('أدخل ملخص الإجراء أو سبب الانتقال...', 'Enter transition justification...')}
+                  placeholder={t(
+                    'أدخل ملخص الإجراء أو سبب الانتقال...',
+                    'Enter transition justification...',
+                  )}
                   className="w-full text-sm border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-[#006699]"
                 />
               </div>
@@ -285,7 +327,9 @@ export default function IncidentDetailsPage() {
                 disabled={!newStatus || statusMutation.isLoading}
                 onClick={() => statusMutation.mutate()}
               >
-                {statusMutation.isLoading ? t('جاري الحفظ...', 'Updating...') : t('تسجيل القرار والتوثيق', 'Commit State Transition')}
+                {statusMutation.isLoading
+                  ? t('جاري الحفظ...', 'Updating...')
+                  : t('تسجيل القرار والتوثيق', 'Commit State Transition')}
               </Button>
             </div>
           </Card>

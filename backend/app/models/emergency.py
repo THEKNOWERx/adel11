@@ -30,7 +30,9 @@ class Incident(Base, UUIDPrimaryKeyMixin, TimestampMixin):
 
     __tablename__ = "incidents"
 
-    idempotency_key: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
+    idempotency_key: Mapped[str] = mapped_column(
+        String(64), unique=True, index=True, nullable=False
+    )
     reporter_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("users.id", ondelete="SET NULL"),
@@ -47,8 +49,12 @@ class Incident(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     category: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     severity_level: Mapped[str] = mapped_column(String(20), default="ESI_2", nullable=False)
-    governorate: Mapped[str] = mapped_column(String(50), default="Amman", nullable=False, index=True)
-    source: Mapped[str] = mapped_column(String(50), default="IN_APP_INCIDENT_RECORD", nullable=False, index=True)
+    governorate: Mapped[str] = mapped_column(
+        String(50), default="Amman", nullable=False, index=True
+    )
+    source: Mapped[str] = mapped_column(
+        String(50), default="IN_APP_INCIDENT_RECORD", nullable=False, index=True
+    )
     assigned_organization_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("organizations.id", ondelete="SET NULL"),
@@ -67,8 +73,12 @@ class Incident(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         nullable=True,
         index=True,
     )
-    cdd_reference_number: Mapped[str | None] = mapped_column(String(50), nullable=True)  # CDD 911 dispatch ticket ID
-    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
+    cdd_reference_number: Mapped[str | None] = mapped_column(
+        String(50), nullable=True
+    )  # CDD 911 dispatch ticket ID
+    resolved_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, index=True
+    )
     cancellation_reason: Mapped[str | None] = mapped_column(String(255), nullable=True)
     cancelled_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
@@ -81,10 +91,18 @@ class Incident(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     is_simulated: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False, index=True)
 
     # Relationships
-    location: Mapped["IncidentLocation | None"] = relationship(back_populates="incident", uselist=False, cascade="all, delete-orphan")
-    assignments: Mapped[list["IncidentAssignment"]] = relationship(back_populates="incident", cascade="all, delete-orphan")
-    status_history: Mapped[list["IncidentStatusHistory"]] = relationship(back_populates="incident", cascade="all, delete-orphan")
-    notes: Mapped[list["IncidentNote"]] = relationship(back_populates="incident", cascade="all, delete-orphan")
+    location: Mapped["IncidentLocation | None"] = relationship(
+        back_populates="incident", uselist=False, cascade="all, delete-orphan"
+    )
+    assignments: Mapped[list["IncidentAssignment"]] = relationship(
+        back_populates="incident", cascade="all, delete-orphan"
+    )
+    status_history: Mapped[list["IncidentStatusHistory"]] = relationship(
+        back_populates="incident", cascade="all, delete-orphan"
+    )
+    notes: Mapped[list["IncidentNote"]] = relationship(
+        back_populates="incident", cascade="all, delete-orphan"
+    )
     destination_facility: Mapped["HealthcareFacility | None"] = relationship("HealthcareFacility")
     assigned_organization: Mapped["Organization | None"] = relationship("Organization")
 
@@ -159,8 +177,12 @@ class IncidentAssignment(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         ForeignKey("responder_profiles.id", ondelete="CASCADE"),
         nullable=False,
     )
-    assignment_status: Mapped[str] = mapped_column(String(30), default="OFFERED", nullable=False, index=True)
-    offered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False)
+    assignment_status: Mapped[str] = mapped_column(
+        String(30), default="OFFERED", nullable=False, index=True
+    )
+    offered_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), nullable=False
+    )
     responded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     distance_meters_at_offer: Mapped[int] = mapped_column(Integer, nullable=False)
 
@@ -168,7 +190,9 @@ class IncidentAssignment(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     responder: Mapped["ResponderProfile"] = relationship("ResponderProfile")
 
     __table_args__ = (
-        Index("uq_incident_responder_assignment", "incident_id", "responder_profile_id", unique=True),
+        Index(
+            "uq_incident_responder_assignment", "incident_id", "responder_profile_id", unique=True
+        ),
         CheckConstraint(
             "assignment_status IN ('OFFERED', 'ACCEPTED', 'DECLINED', 'TIMED_OUT', 'CANCELLED')",
             name="check_assignment_status",

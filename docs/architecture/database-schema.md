@@ -22,7 +22,9 @@ This document provides the definitive data dictionary, constraint specifications
 ### A. Identity & Access Management (9 Tables)
 
 #### 1. `users`
+
 Central authentication identity for all actors (Citizens, Responders, Dispatchers, Admins).
+
 - `id` (UUID, PK)
 - `phone` (VARCHAR(20), UNIQUE, NOT NULL, INDEXED): Validated via regex for Jordanian formats (`+9627...` or `07...`).
 - `email` (VARCHAR(255), UNIQUE, NULLABLE, INDEXED)
@@ -33,7 +35,9 @@ Central authentication identity for all actors (Citizens, Responders, Dispatcher
 - `created_at`, `updated_at` (TIMESTAMPTZ)
 
 #### 2. `citizen_profiles`
+
 Optional profile for citizens (emergency contacts and non-urgent health badges).
+
 - `id` (UUID, PK)
 - `user_id` (UUID, FK -> `users.id`, ON DELETE CASCADE, UNIQUE)
 - `first_name`, `last_name` (VARCHAR(100), NOT NULL)
@@ -43,7 +47,9 @@ Optional profile for citizens (emergency contacts and non-urgent health badges).
 - `known_allergies_encrypted` (TEXT, NULLABLE): AES-256 encrypted payload.
 
 #### 3. `responder_profiles`
+
 Accredited medical responders and certified first-aid volunteers.
+
 - `id` (UUID, PK)
 - `user_id` (UUID, FK -> `users.id`, ON DELETE CASCADE, UNIQUE)
 - `first_name`, `last_name` (VARCHAR(100), NOT NULL)
@@ -58,7 +64,9 @@ Accredited medical responders and certified first-aid volunteers.
 - `verified_by_user_id` (UUID, FK -> `users.id`, ON DELETE SET NULL)
 
 #### 4. `responder_credentials`
+
 Official licensing certificates, Syndicate registrations, and ACLS/BLS credentials.
+
 - `id` (UUID, PK)
 - `responder_profile_id` (UUID, FK -> `responder_profiles.id`, ON DELETE CASCADE)
 - `issuing_authority` (VARCHAR(100), NOT NULL)
@@ -69,7 +77,9 @@ Official licensing certificates, Syndicate registrations, and ACLS/BLS credentia
 - `is_valid` (BOOLEAN, DEFAULT true)
 
 #### 5. `organizations`
+
 Healthcare organizations and syndicates (MoH, Royal Medical Services, Private Hospital Networks).
+
 - `id` (UUID, PK)
 - `name_ar`, `name_en` (VARCHAR(150), NOT NULL)
 - `org_type` (VARCHAR(50), NOT NULL): `'MINISTRY_OF_HEALTH'`, `'ROYAL_MEDICAL_SERVICES'`, `'PRIVATE_HOSPITAL'`, `'PHARMACY_CHAIN'`, `'RED_CRESCENT'`, `'DISPATCH_CENTER'`.
@@ -77,7 +87,9 @@ Healthcare organizations and syndicates (MoH, Royal Medical Services, Private Ho
 - `is_active` (BOOLEAN, DEFAULT true)
 
 #### 6. `organization_members`
+
 Multi-tenant mapping associating users to healthcare organizations with roles.
+
 - `id` (UUID, PK)
 - `organization_id` (UUID, FK -> `organizations.id`, ON DELETE CASCADE)
 - `user_id` (UUID, FK -> `users.id`, ON DELETE CASCADE)
@@ -86,7 +98,9 @@ Multi-tenant mapping associating users to healthcare organizations with roles.
 - Unique composite constraint: `(organization_id, user_id)`.
 
 #### 7. `roles` & 8. `permissions` & 9. `user_roles`
+
 Normalized Role-Based Access Control implementation.
+
 - `roles`: `id`, `name` (UNIQUE), `description`.
 - `permissions`: `id`, `role_id` (FK), `action`, `resource`. Unique: `(role_id, action, resource)`.
 - `user_roles`: `id`, `user_id` (FK), `role_id` (FK). Unique: `(user_id, role_id)`.
@@ -96,7 +110,9 @@ Normalized Role-Based Access Control implementation.
 ### B. Medical Facilities Domain (5 Tables)
 
 #### 10. `healthcare_facilities`
+
 Authoritative directory of hospitals, health centers, and 24/7 pharmacies in Jordan.
+
 - `id` (UUID, PK)
 - `organization_id` (UUID, FK -> `organizations.id`, ON DELETE SET NULL, INDEXED): Tenant scoping.
 - `name_ar`, `name_en` (VARCHAR(200), NOT NULL)
@@ -110,14 +126,18 @@ Authoritative directory of hospitals, health centers, and 24/7 pharmacies in Jor
 - `is_24_7` (BOOLEAN, DEFAULT false, INDEXED)
 
 #### 11. `facility_services`
+
 Clinical service capabilities offered by the facility.
+
 - `facility_id` (UUID, FK -> `healthcare_facilities.id`, ON DELETE CASCADE)
 - `service_code` (VARCHAR(50), NOT NULL): `'ADULT_ICU'`, `'PEDIATRIC_ICU'`, `'EMERGENCY_TRIAGE'`, `'BURNS_UNIT'`, `'CATH_LAB'`, `'ANTIVENOM_SERUM'`, `'DIALYSIS'`, `'BLOOD_BANK'`, `'OXYGEN_SUPPLY'`.
 - `is_available_24_7` (BOOLEAN, DEFAULT false)
 - Unique: `(facility_id, service_code)`.
 
 #### 12. `facility_operating_hours`
+
 Weekly operating hours and rotating shifts.
+
 - `facility_id` (UUID, FK -> `healthcare_facilities.id`, ON DELETE CASCADE)
 - `day_of_week` (INTEGER, NOT NULL): 0 (Sunday) to 6 (Saturday).
 - `open_time`, `close_time` (TIME, NULLABLE)
@@ -125,14 +145,18 @@ Weekly operating hours and rotating shifts.
 - Unique: `(facility_id, day_of_week)`.
 
 #### 13. `facility_contacts`
+
 Verified emergency phone desk hotlines.
+
 - `facility_id` (UUID, FK -> `healthcare_facilities.id`, ON DELETE CASCADE)
 - `contact_type` (VARCHAR(30), NOT NULL): `'EMERGENCY_DESK'`, `'AMBULANCE_INTAKE'`, `'POISON_HOTLINE'`, `'RECEPTION'`, `'PHARMACY_NIGHT_LINE'`.
 - `phone_number` (VARCHAR(20), NOT NULL)
 - `is_primary_emergency` (BOOLEAN, DEFAULT false)
 
 #### 14. `facility_verification_records`
+
 Audit trail of facility verification source and expiry.
+
 - `facility_id` (UUID, FK -> `healthcare_facilities.id`, ON DELETE CASCADE)
 - `verified_by_user_id` (UUID, FK -> `users.id`, ON DELETE RESTRICT)
 - `verification_source` (VARCHAR(100), NOT NULL)
@@ -143,7 +167,9 @@ Audit trail of facility verification source and expiry.
 ### C. Emergency Incident Domain (6 Tables)
 
 #### 15. `incidents`
+
 Master emergency assistance request record.
+
 - `id` (UUID, PK)
 - `idempotency_key` (VARCHAR(64), UNIQUE, INDEXED): Client-generated UUIDv4 preventing duplicate submission.
 - `citizen_user_id` (UUID, FK -> `users.id`, ON DELETE SET NULL, INDEXED)
@@ -156,7 +182,9 @@ Master emergency assistance request record.
 - `resolved_at` (TIMESTAMPTZ, NULLABLE)
 
 #### 16. `incident_locations`
+
 Spatial coordinates of the emergency incident.
+
 - `incident_id` (UUID, FK -> `incidents.id`, ON DELETE CASCADE, UNIQUE)
 - `latitude`, `longitude` (NUMERIC(10, 7), NOT NULL)
 - `geom` (GEOMETRY(Point, 4326), NOT NULL): GiST spatial index.
@@ -164,7 +192,9 @@ Spatial coordinates of the emergency incident.
 - `landmark_ar` (VARCHAR(255), NULLABLE)
 
 #### 17. `incident_assignments`
+
 Proximity candidate alerts and responder response tracking.
+
 - `incident_id` (UUID, FK -> `incidents.id`, ON DELETE CASCADE)
 - `responder_profile_id` (UUID, FK -> `responder_profiles.id`, ON DELETE CASCADE)
 - `assignment_status` (VARCHAR(30), DEFAULT 'OFFERED', INDEXED): `'OFFERED'`, `'ACCEPTED'`, `'DECLINED'`, `'TIMED_OUT'`, `'CANCELLED'`.
@@ -173,7 +203,9 @@ Proximity candidate alerts and responder response tracking.
 - Unique: `(incident_id, responder_profile_id)`.
 
 #### 18. `incident_status_history`
+
 Append-only immutable record of every incident transition.
+
 - `incident_id` (UUID, FK -> `incidents.id`, ON DELETE CASCADE, INDEXED)
 - `from_status` (VARCHAR(30), NULLABLE)
 - `to_status` (VARCHAR(30), NOT NULL)
@@ -182,14 +214,18 @@ Append-only immutable record of every incident transition.
 - `created_at` (TIMESTAMPTZ)
 
 #### 19. `responder_locations`
+
 Ephemeral GPS telemetry streamed during active transit.
+
 - `responder_profile_id` (UUID, FK -> `responder_profiles.id`, ON DELETE CASCADE, INDEXED)
 - `incident_id` (UUID, FK -> `incidents.id`, ON DELETE SET NULL)
 - `geom` (GEOMETRY(Point, 4326), NOT NULL): GiST index.
 - `recorded_at` (TIMESTAMPTZ, INDEXED): **Subject to automated 24-hour retention purge daemon.**
 
 #### 20. `incident_notes`
+
 Operational handover notes and factual field actions (strictly non-diagnostic).
+
 - `incident_id` (UUID, FK -> `incidents.id`, ON DELETE CASCADE, INDEXED)
 - `author_user_id` (UUID, FK -> `users.id`, ON DELETE RESTRICT)
 - `note_type` (VARCHAR(30), DEFAULT 'OPERATIONAL'): `'OPERATIONAL'`, `'HANDOVER_RECORD'`, `'FIRST_AID_ACTION'`, `'DISPATCHER_LOG'`.

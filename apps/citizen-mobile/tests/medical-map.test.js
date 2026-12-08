@@ -14,24 +14,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
 
-import {
-  isWithinJordanBounds,
-  JORDAN_GEO_BOUNDS,
-} from '../../../packages/validation/src/index.ts';
+import { isWithinJordanBounds, JORDAN_GEO_BOUNDS } from '../../../packages/validation/src/index.ts';
 
-import {
-  VERIFIED_JORDAN_FACILITIES,
-} from '../src/data/jordanFacilitiesData.ts';
+import { VERIFIED_JORDAN_FACILITIES } from '../src/data/jordanFacilitiesData.ts';
 
-import {
-  calculateDistanceKm,
-  resolveJordanGovernorate,
-} from '../src/services/locationService.ts';
+import { calculateDistanceKm, resolveJordanGovernorate } from '../src/services/locationService.ts';
 
-import {
-  MapProviderAdapter,
-  JORDAN_DEFAULT_REGION,
-} from '../src/services/mapProvider.ts';
+import { MapProviderAdapter, JORDAN_DEFAULT_REGION } from '../src/services/mapProvider.ts';
 
 describe('Medical Map: Geographic Distance & Haversine Formula', () => {
   it('should accurately calculate distance between Jordan University Hospital and King Hussein Medical Center', () => {
@@ -94,14 +83,28 @@ describe('Medical Map: Duplicate Detection & Data Integrity', () => {
 
     // Duplicate test: identical location and name
     assert.strictEqual(
-      isDuplicate(32.0069, 35.8711, 'مستشفى الجامعة الأردنية', 32.0070, 35.8712, 'مستشفى الجامعة الأردنية'),
-      true
+      isDuplicate(
+        32.0069,
+        35.8711,
+        'مستشفى الجامعة الأردنية',
+        32.007,
+        35.8712,
+        'مستشفى الجامعة الأردنية',
+      ),
+      true,
     );
 
     // Different hospital: not duplicate
     assert.strictEqual(
-      isDuplicate(32.0069, 35.8711, 'مستشفى الجامعة الأردنية', 31.9845, 35.8344, 'مدينة الحسين الطبية'),
-      false
+      isDuplicate(
+        32.0069,
+        35.8711,
+        'مستشفى الجامعة الأردنية',
+        31.9845,
+        35.8344,
+        'مدينة الحسين الطبية',
+      ),
+      false,
     );
   });
 });
@@ -151,7 +154,11 @@ describe('Medical Map: Provider Abstraction & Navigation Handoff', () => {
 
   it('should reject navigation handoff if coordinates fall outside Jordan', async () => {
     // Attempting navigation to Cairo (outside Jordan) must be blocked
-    const handoffResult = await MapProviderAdapter.launchTurnByTurnNavigation(30.0444, 31.2357, 'Cairo Hospital');
+    const handoffResult = await MapProviderAdapter.launchTurnByTurnNavigation(
+      30.0444,
+      31.2357,
+      'Cairo Hospital',
+    );
     assert.strictEqual(handoffResult, false);
   });
 });

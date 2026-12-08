@@ -3,7 +3,7 @@
 **Platform**: MED-RESCUE (Smart Medical Emergency & Response Platform)  
 **Context**: Jordan (المملكة الأردنية الهاشمية)  
 **Role**: Product Design & Mobile UX Architecture  
-**Status**: Official Design Specification  
+**Status**: Official Design Specification
 
 ---
 
@@ -12,13 +12,15 @@
 MED-RESCUE is an emergency-critical medical navigation and clinical coordination platform. Unlike commercial consumer apps, MED-RESCUE is operated during life-threatening crises, high-stress acute medical episodes, and clinical responder dispatches.
 
 ### Brand Essence
+
 - **Arabic Brand Title**: ميد-ريسكيو | المنصة الذكية للطوارئ الطبية والاستجابة السريعة
 - **English Brand Title**: MED-RESCUE | Smart Medical Emergency & Response Platform
 - **Motto / Tagline**:
-  - *Arabic*: سرعة الاستجابة، أمان الرعاية (Speed of Response, Safety of Care)
-  - *English*: Rapid Response, Trusted Care
+  - _Arabic_: سرعة الاستجابة، أمان الرعاية (Speed of Response, Safety of Care)
+  - _English_: Rapid Response, Trusted Care
 
 ### Core Brand Attributes
+
 1. **Calm Authority & Trust**: Communicates absolute clinical competence and emotional stability when users are panicked.
 2. **Zero Ambiguity**: Instant visual cognition. The primary emergency action must be understandable in less than 500 milliseconds.
 3. **Inclusive Healthcare**: Designed for every Jordanian citizen and resident regardless of age, digital literacy, language proficiency, or physical tremor.
@@ -55,11 +57,13 @@ The MED-RESCUE logomark combines three foundational medical and emergency symbol
 ```
 
 ### Logo Symbol Components
+
 1. **The Protective Shield (الدرع الواقي)**: The outer perimeter forms a gentle, rounded medical shield representing physical safety, patient advocacy, and defensive security.
 2. **The Medical Cross & Crescent Synthesis (رمز الرعاية الطبية المشترك)**: Centered within the shield is an internationally recognized medical cross, subtended by an elegant crescent curve honoring the Jordanian and regional Red Crescent heritage.
 3. **The Vitality Pulse Wave (خط النبض الحيوي)**: Crossing horizontally through the center of the emblem is a clinical electrocardiogram (ECG) pulse trace. The peak of the pulse aligns with the central axis of the cross, symbolizing active life support and urgent responsiveness.
 
 ### Clear Space & Minimum Sizing
+
 - **Clear Space Boundary**: The logo must maintain a minimum clear margin equal to $X$ (where $X$ is the height of the letter "M" in the MED-RESCUE wordmark) on all four sides.
 - **Minimum Digital Screen Size**:
   - Full Logomark + Wordmark: $140\text{ px}$ wide.
@@ -67,6 +71,7 @@ The MED-RESCUE logomark combines three foundational medical and emergency symbol
   - Primary SOS Trigger Button: $88\text{ px} \times 88\text{ px}$.
 
 ### Wordmark Typography
+
 - **Latin Wordmark**: Inter Heavy / Bold ($700$ weight), uppercase `MED-RESCUE`, kerning $+1.5\text{ pt}$.
 - **Arabic Wordmark**: IBM Plex Sans Arabic Bold ($700$ weight), `ميد-ريسكيو`.
 
@@ -101,6 +106,7 @@ The mobile application icon represents the primary point of contact during an ur
 ```
 
 ### Master Grid & Export Specifications (1024 × 1024 px)
+
 1. **Background Layer**:
    - Solid Deep Navy (`#0A2540`).
    - Zero distracting photographic textures or complex gradients. Ensures instant identification in bright direct Jordanian sunlight.
@@ -117,18 +123,18 @@ The mobile application icon represents the primary point of contact during an ur
 
 ## 4. Brand Color Meaning & Hierarchy
 
-| Color Role | Hex Code | Visual Sensation | Clinical Purpose |
-|---|---|---|---|
-| **Primary Navy** | `#0A2540` | Authority, Stability, Trust | Used for headers, brand bars, primary structural components, and high-readability text. |
-| **Emergency Red** | `#D32F2F` | Critical Alert, Life Safety | **Strictly reserved** for emergency SOS actions, critical triage badges (ESI-1), and life-threatening alerts. Never used decoratively. |
-| **Medical Teal** | `#0D9488` | Care, Healing, Verification | Affirmative actions, responder on-duty state, successful verification badges, safe statuses. |
-| **Warning Amber** | `#D97706` | Caution, Time Sensitivity | ESI-3 urgent triage, cooldown timers, location permission warnings. |
-| **Neutral Surface** | `#F8FAFC` | Calm, Cleanliness, Space | Background canvas reducing eye strain during high-stress scenarios. |
+| Color Role          | Hex Code  | Visual Sensation            | Clinical Purpose                                                                                                                       |
+| ------------------- | --------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **Primary Navy**    | `#0A2540` | Authority, Stability, Trust | Used for headers, brand bars, primary structural components, and high-readability text.                                                |
+| **Emergency Red**   | `#D32F2F` | Critical Alert, Life Safety | **Strictly reserved** for emergency SOS actions, critical triage badges (ESI-1), and life-threatening alerts. Never used decoratively. |
+| **Medical Teal**    | `#0D9488` | Care, Healing, Verification | Affirmative actions, responder on-duty state, successful verification badges, safe statuses.                                           |
+| **Warning Amber**   | `#D97706` | Caution, Time Sensitivity   | ESI-3 urgent triage, cooldown timers, location permission warnings.                                                                    |
+| **Neutral Surface** | `#F8FAFC` | Calm, Cleanliness, Space    | Background canvas reducing eye strain during high-stress scenarios.                                                                    |
 
 ---
 
 ## 5. Design Tone of Voice
 
 - **Direct and Concise**: No verbose marketing jargon. In an emergency, every millisecond counts.
-- **Empathetic and Calm**: Clear, step-by-step instructions (e.g., *"حافظ على هدوء المريض، النجدة في طريقها إليك"* / *"Keep the patient calm, assistance is en route"*).
-- **Authoritative & Verified**: All medical information explicitly states qualification source (e.g., *"معتمد سريرياً وفق إرشادات الإنعاش الأردنية"* / *"Clinically approved per Jordan Resuscitation Guidelines"*).
+- **Empathetic and Calm**: Clear, step-by-step instructions (e.g., _"حافظ على هدوء المريض، النجدة في طريقها إليك"_ / _"Keep the patient calm, assistance is en route"_).
+- **Authoritative & Verified**: All medical information explicitly states qualification source (e.g., _"معتمد سريرياً وفق إرشادات الإنعاش الأردنية"_ / _"Clinically approved per Jordan Resuscitation Guidelines"_).

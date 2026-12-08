@@ -4,11 +4,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { adminApiClient } from '../services/adminApiClient';
 
 export type UserRole =
-  | 'system_admin'
-  | 'dispatcher'
-  | 'medical_supervisor'
-  | 'org_admin'
-  | 'facility_admin';
+  'system_admin' | 'dispatcher' | 'medical_supervisor' | 'org_admin' | 'facility_admin';
 
 export interface DashboardUser {
   id: string;
@@ -60,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const login = async (phone: string, otp: string): Promise<boolean> => {
+  const login = async (phone: string): Promise<boolean> => {
     setIsLoading(true);
     // Support real and synthetic demo credentials
     try {
@@ -112,21 +108,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Dispatcher modules
     if (user.role === 'dispatcher') {
       return ['/overview', '/incidents', '/map', '/responders', '/facilities'].some((p) =>
-        modulePath.startsWith(p)
+        modulePath.startsWith(p),
       );
     }
 
     // Medical Supervisor modules
     if (user.role === 'medical_supervisor') {
       return ['/overview', '/incidents', '/medical-content', '/reports', '/audit-logs'].some((p) =>
-        modulePath.startsWith(p)
+        modulePath.startsWith(p),
       );
     }
 
     // Organization Admin modules
     if (user.role === 'org_admin') {
       return ['/overview', '/incidents', '/responders', '/organizations', '/reports'].some((p) =>
-        modulePath.startsWith(p)
+        modulePath.startsWith(p),
       );
     }
 

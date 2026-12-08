@@ -18,8 +18,9 @@ Requirements Tested:
 15. Realtime hub subscriptions with organization scoping and last-known location replay.
 """
 
-from datetime import datetime, timedelta, timezone
 import uuid
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
@@ -29,17 +30,15 @@ from app.core.errors import (
     BadRequestException,
     ConflictException,
     ForbiddenException,
-    NotFoundException,
 )
 from app.models.base import Base
-from app.models.emergency import DutySession, ResponderLocation
+from app.models.emergency import ResponderLocation
 from app.models.identity import (
     Organization,
     OrganizationMember,
     ResponderProfile,
     User,
 )
-from app.models.privacy import DataRetentionRecord
 from app.models.system import AuditLog
 from app.permissions.rbac import AuthenticatedUser, SystemRole
 from app.schemas.responder_location import (
@@ -49,7 +48,7 @@ from app.schemas.responder_location import (
     StartDutySessionRequest,
     SubmitLocationRequest,
 )
-from app.services.location_realtime import RealtimeLocationManager, realtime_location_hub
+from app.services.location_realtime import RealtimeLocationManager
 from app.services.responder_location_service import ResponderLocationService
 
 
@@ -234,9 +233,7 @@ def test_start_duty_session_with_explicit_consent(mock_db):
         operating_radius_meters=6000,
     )
 
-    session = run_coroutine(
-        ResponderLocationService.start_duty_session(caller, req, mock_db)
-    )
+    session = run_coroutine(ResponderLocationService.start_duty_session(caller, req, mock_db))
 
     assert session.status == DutySessionStatus.ACTIVE.value
     assert session.consent_granted is True
@@ -261,9 +258,7 @@ def test_missing_consent_rejects_duty_session(mock_db):
     )
 
     with pytest.raises(ForbiddenException) as exc_info:
-        run_coroutine(
-            ResponderLocationService.start_duty_session(caller, req, mock_db)
-        )
+        run_coroutine(ResponderLocationService.start_duty_session(caller, req, mock_db))
 
     assert exc_info.value.code == AppErrorCode.MISSING_CONSENT.value
 
@@ -283,13 +278,11 @@ def test_do_not_track_outside_authorized_work_sessions(mock_db):
         latitude=31.9539,
         longitude=35.9106,
         accuracy_meters=15.0,
-        recorded_at=datetime.now(timezone.utc),
+        recorded_at=datetime.now(UTC),
     )
 
     with pytest.raises(ForbiddenException) as exc_info:
-        run_coroutine(
-            ResponderLocationService.record_location(caller, loc_req, mock_db)
-        )
+        run_coroutine(ResponderLocationService.record_location(caller, loc_req, mock_db))
 
     assert exc_info.value.code == AppErrorCode.DUTY_SESSION_INACTIVE.value
 
@@ -310,12 +303,10 @@ def test_expired_duty_session_rejects_location_telemetry(mock_db):
         consent_granted=True,
         shift_duration_hours=8,
     )
-    duty_session = run_coroutine(
-        ResponderLocationService.start_duty_session(caller, req, mock_db)
-    )
+    duty_session = run_coroutine(ResponderLocationService.start_duty_session(caller, req, mock_db))
 
     # Artificially expire the shift by setting scheduled_end_at in the past
-    now_utc = datetime.now(timezone.utc)
+    now_utc = datetime.now(UTC)
     duty_session.started_at = now_utc - timedelta(hours=9)
     duty_session.scheduled_end_at = now_utc - timedelta(minutes=15)
     run_coroutine(mock_db.commit())
@@ -325,13 +316,11 @@ def test_expired_duty_session_rejects_location_telemetry(mock_db):
         latitude=31.9539,
         longitude=35.9106,
         accuracy_meters=10.0,
-        recorded_at=datetime.now(timezone.utc),
+        recorded_at=datetime.now(UTC),
     )
 
     with pytest.raises(ForbiddenException) as exc_info:
-        run_coroutine(
-            ResponderLocationService.record_location(caller, loc_req, mock_db)
-        )
+        run_coroutine(ResponderLocationService.record_location(caller, loc_req, mock_db))
 
     assert exc_info.value.code == AppErrorCode.DUTY_SESSION_EXPIRED.value
 
@@ -355,7 +344,7 @@ def test_stale_coordinates_rejected(mock_db):
     )
 
     # Telemetry captured 10 minutes ago
-    stale_time = datetime.now(timezone.utc) - timedelta(minutes=10)
+    stale_time = datetime.now(UTC) - timedelta(minutes=10)
     loc_req = SubmitLocationRequest(
         latitude=31.9539,
         longitude=35.9106,
@@ -364,9 +353,7 @@ def test_stale_coordinates_rejected(mock_db):
     )
 
     with pytest.raises(BadRequestException) as exc_info:
-        run_coroutine(
-            ResponderLocationService.record_location(caller, loc_req, mock_db)
-        )
+        run_coroutine(ResponderLocationService.record_location(caller, loc_req, mock_db))
 
     assert exc_info.value.code == AppErrorCode.STALE_COORDINATES.value
 
@@ -389,7 +376,7 @@ def test_future_timestamp_rejected(mock_db):
         )
     )
 
-    future_time = datetime.now(timezone.utc) + timedelta(minutes=5)
+    future_time = datetime.now(UTC) + timedelta(minutes=5)
     loc_req = SubmitLocationRequest(
         latitude=31.9539,
         longitude=35.9106,
@@ -398,9 +385,7 @@ def test_future_timestamp_rejected(mock_db):
     )
 
     with pytest.raises(BadRequestException) as exc_info:
-        run_coroutine(
-            ResponderLocationService.record_location(caller, loc_req, mock_db)
-        )
+        run_coroutine(ResponderLocationService.record_location(caller, loc_req, mock_db))
 
     assert exc_info.value.code == AppErrorCode.FUTURE_TIMESTAMP.value
 
@@ -423,7 +408,7 @@ def test_duplicate_updates_rejected(mock_db):
         )
     )
 
-    exact_time = datetime.now(timezone.utc)
+    exact_time = datetime.now(UTC)
     loc_req = SubmitLocationRequest(
         latitude=31.9539,
         longitude=35.9106,
@@ -432,16 +417,12 @@ def test_duplicate_updates_rejected(mock_db):
     )
 
     # First submission succeeds
-    loc1 = run_coroutine(
-        ResponderLocationService.record_location(caller, loc_req, mock_db)
-    )
+    loc1 = run_coroutine(ResponderLocationService.record_location(caller, loc_req, mock_db))
     assert loc1 is not None
 
     # Exact duplicate submission within identical millisecond
     with pytest.raises(ConflictException) as exc_info:
-        run_coroutine(
-            ResponderLocationService.record_location(caller, loc_req, mock_db)
-        )
+        run_coroutine(ResponderLocationService.record_location(caller, loc_req, mock_db))
 
     assert exc_info.value.code == AppErrorCode.DUPLICATE_LOCATION_UPDATE.value
 
@@ -471,7 +452,7 @@ def test_cross_organization_access_denied(mock_db):
                 latitude=31.9539,
                 longitude=35.9106,
                 accuracy_meters=8.0,
-                recorded_at=datetime.now(timezone.utc),
+                recorded_at=datetime.now(UTC),
             ),
             mock_db,
         )
@@ -514,7 +495,7 @@ def test_authorized_organization_access_and_audit_logging(mock_db):
             mock_db,
         )
     )
-    now_utc = datetime.now(timezone.utc)
+    now_utc = datetime.now(UTC)
     loc = run_coroutine(
         ResponderLocationService.record_location(
             resp_caller,
@@ -578,7 +559,7 @@ def test_stale_location_detection_and_no_false_live_status(mock_db):
     )
 
     # Location recorded 90 seconds ago (between 60s and 300s -> STALE)
-    recorded_at = datetime.now(timezone.utc) - timedelta(seconds=90)
+    recorded_at = datetime.now(UTC) - timedelta(seconds=90)
     run_coroutine(
         ResponderLocationService.record_location(
             resp_caller,
@@ -656,7 +637,7 @@ def test_duty_termination_stops_tracking_immediately(mock_db):
                     latitude=31.9539,
                     longitude=35.9106,
                     accuracy_meters=10.0,
-                    recorded_at=datetime.now(timezone.utc),
+                    recorded_at=datetime.now(UTC),
                 ),
                 mock_db,
             )
@@ -684,7 +665,7 @@ def test_retention_purge_of_telemetry_older_than_24_hours(mock_db):
     )
 
     # Create old location (26 hours ago)
-    old_time = datetime.now(timezone.utc) - timedelta(hours=26)
+    old_time = datetime.now(UTC) - timedelta(hours=26)
     old_loc = ResponderLocation(
         responder_profile_id=entities["resp_a"].id,
         duty_session_id=duty_session.id,
@@ -697,7 +678,7 @@ def test_retention_purge_of_telemetry_older_than_24_hours(mock_db):
     mock_db.add(old_loc)
 
     # Create recent location (2 hours ago)
-    recent_time = datetime.now(timezone.utc) - timedelta(hours=2)
+    recent_time = datetime.now(UTC) - timedelta(hours=2)
     recent_loc = ResponderLocation(
         responder_profile_id=entities["resp_a"].id,
         duty_session_id=duty_session.id,
@@ -753,7 +734,7 @@ def test_realtime_location_hub_subscription_and_reconnection():
     assert len(replay) == 0
 
     # 2. Broadcast location update
-    now_utc = datetime.now(timezone.utc)
+    now_utc = datetime.now(UTC)
     notified = run_coroutine(
         hub.broadcast_location_update(
             organization_id=org_id,
@@ -797,7 +778,7 @@ def test_inaccurate_location_exceeding_100m_rejected():
             latitude=31.9539,
             longitude=35.9106,
             accuracy_meters=150.0,  # Exceeds 100m threshold
-            recorded_at=datetime.now(timezone.utc),
+            recorded_at=datetime.now(UTC),
         )
 
     assert "accuracy_meters" in str(exc_info.value)
@@ -812,7 +793,7 @@ def test_coordinates_outside_jordan_rejected():
             latitude=51.5074,  # London, UK (Outside Jordan)
             longitude=-0.1278,
             accuracy_meters=10.0,
-            recorded_at=datetime.now(timezone.utc),
+            recorded_at=datetime.now(UTC),
         )
 
     assert "latitude" in str(exc_info.value) or "longitude" in str(exc_info.value)
@@ -838,8 +819,6 @@ def test_unverified_or_suspended_responder_rejected(mock_db):
     )
 
     with pytest.raises(ForbiddenException) as exc_info:
-        run_coroutine(
-            ResponderLocationService.start_duty_session(caller, req, mock_db)
-        )
+        run_coroutine(ResponderLocationService.start_duty_session(caller, req, mock_db))
 
     assert exc_info.value.code == AppErrorCode.UNAUTHORIZED_TRACKING.value

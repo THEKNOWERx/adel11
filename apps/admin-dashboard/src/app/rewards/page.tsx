@@ -4,18 +4,78 @@ import React from 'react';
 import { ConsoleHeader } from '../../components/layout/ConsoleHeader';
 
 const LEADERBOARD = [
-  { rank: 1, name: 'د. ليث الحمدان', role: 'طبيب طوارئ', gov: 'عمّان', points: 3450, tier: 'الأثر الوطني', badge: '🥇 وسام الإنعاش الذهبي' },
-  { rank: 2, name: 'عمر الزعبي', role: 'مسعف متقدم', gov: 'عمّان', points: 2890, tier: 'القيادة الميدانية', badge: '🥈 وسام سرعة الاستجابة' },
-  { rank: 3, name: 'يوسف العبادي', role: 'مسعف أول', gov: 'البلقاء', points: 2410, tier: 'القيادة الميدانية', badge: '🥉 درع التميز الإسعافي' },
-  { rank: 4, name: 'د. سارة البطاينة', role: 'طبيبة عامة', gov: 'إربد', points: 1980, tier: 'التميز الميداني', badge: '🏅 نجمة الإنقاذ' },
-  { rank: 5, name: 'مها الرواشدة', role: 'ممرضة عناية حثيثة', gov: 'الكرك', points: 1650, tier: 'التميز الميداني', badge: '🏅 نجمة الرعاية الحثيثة' },
+  {
+    rank: 1,
+    name: 'د. ليث الحمدان',
+    role: 'طبيب طوارئ',
+    gov: 'عمّان',
+    points: 3450,
+    tier: 'الأثر الوطني',
+    badge: '🥇 وسام الإنعاش الذهبي',
+  },
+  {
+    rank: 2,
+    name: 'عمر الزعبي',
+    role: 'مسعف متقدم',
+    gov: 'عمّان',
+    points: 2890,
+    tier: 'القيادة الميدانية',
+    badge: '🥈 وسام سرعة الاستجابة',
+  },
+  {
+    rank: 3,
+    name: 'يوسف العبادي',
+    role: 'مسعف أول',
+    gov: 'البلقاء',
+    points: 2410,
+    tier: 'القيادة الميدانية',
+    badge: '🥉 درع التميز الإسعافي',
+  },
+  {
+    rank: 4,
+    name: 'د. سارة البطاينة',
+    role: 'طبيبة عامة',
+    gov: 'إربد',
+    points: 1980,
+    tier: 'التميز الميداني',
+    badge: '🏅 نجمة الإنقاذ',
+  },
+  {
+    rank: 5,
+    name: 'مها الرواشدة',
+    role: 'ممرضة عناية حثيثة',
+    gov: 'الكرك',
+    points: 1650,
+    tier: 'التميز الميداني',
+    badge: '🏅 نجمة الرعاية الحثيثة',
+  },
 ];
 
 const BADGES = [
-  { icon: '🫀', title: 'منقذ الحياة (Life Saver)', desc: 'إجراء إنعاش قلبي رئوي ناجح قبل وصول الدفاع المدني', count: 18 },
-  { icon: '⚡', title: 'الاستجابة الخاطفة (Flash Response)', desc: 'الوصول للموقع في أقل من 3 دقائق من لحظة التنبيه', count: 42 },
-  { icon: '🩺', title: 'سفير الميدان (Field Mentor)', desc: 'إكمال أكثر من 30 مهمة استجابة موثقة بنجاح تام', count: 12 },
-  { icon: '🛡️', title: 'حارس المجتمع (Community Shield)', desc: 'التواجد المستمر في المناطق ذات الكثافة المرتفعة', count: 29 },
+  {
+    icon: '🫀',
+    title: 'منقذ الحياة (Life Saver)',
+    desc: 'إجراء إنعاش قلبي رئوي ناجح قبل وصول الدفاع المدني',
+    count: 18,
+  },
+  {
+    icon: '⚡',
+    title: 'الاستجابة الخاطفة (Flash Response)',
+    desc: 'الوصول للموقع في أقل من 3 دقائق من لحظة التنبيه',
+    count: 42,
+  },
+  {
+    icon: '🩺',
+    title: 'سفير الميدان (Field Mentor)',
+    desc: 'إكمال أكثر من 30 مهمة استجابة موثقة بنجاح تام',
+    count: 12,
+  },
+  {
+    icon: '🛡️',
+    title: 'حارس المجتمع (Community Shield)',
+    desc: 'التواجد المستمر في المناطق ذات الكثافة المرتفعة',
+    count: 29,
+  },
 ];
 
 export default function RewardsPage() {
@@ -47,25 +107,33 @@ export default function RewardsPage() {
           <div className="bg-[#0E1726] border border-[#1E293B] rounded-2xl p-5">
             <span className="text-xs text-slate-400">مستوى المشاركة (0 - 500)</span>
             <p className="text-xl font-bold text-white mt-1">المستجيب المبتدئ</p>
-            <span className="text-[11px] text-slate-500 font-mono mt-2 block">شارة الاعتماد الأساسية</span>
+            <span className="text-[11px] text-slate-500 font-mono mt-2 block">
+              شارة الاعتماد الأساسية
+            </span>
           </div>
 
           <div className="bg-[#0E1726] border border-[#1E293B] rounded-2xl p-5">
             <span className="text-xs text-slate-400">مستوى التميز (500 - 1000)</span>
             <p className="text-xl font-bold text-[#00E5FF] mt-1">التميز الميداني</p>
-            <span className="text-[11px] text-slate-500 font-mono mt-2 block">أولوية توجيه المهام</span>
+            <span className="text-[11px] text-slate-500 font-mono mt-2 block">
+              أولوية توجيه المهام
+            </span>
           </div>
 
           <div className="bg-[#0E1726] border border-[#1E293B] rounded-2xl p-5">
             <span className="text-xs text-slate-400">مستوى القيادة (1000 - 2000)</span>
             <p className="text-xl font-bold text-[#10B981] mt-1">القيادة الإسعافية</p>
-            <span className="text-[11px] text-slate-500 font-mono mt-2 block">تدريب وتوجيه الفرق</span>
+            <span className="text-[11px] text-slate-500 font-mono mt-2 block">
+              تدريب وتوجيه الفرق
+            </span>
           </div>
 
           <div className="bg-[#0E1726] border border-amber-500/40 rounded-2xl p-5 shadow-lg shadow-amber-500/10">
             <span className="text-xs text-slate-400">الأثر الوطني (+2000 نقطة)</span>
             <p className="text-xl font-bold text-amber-400 mt-1">وسام الأثر الوطني</p>
-            <span className="text-[11px] text-amber-500/80 font-mono mt-2 block">تكريم رسمي سنوي</span>
+            <span className="text-[11px] text-amber-500/80 font-mono mt-2 block">
+              تكريم رسمي سنوي
+            </span>
           </div>
         </div>
 
@@ -75,10 +143,12 @@ export default function RewardsPage() {
             <span>⚖️ المعادلة الرقمية الصارمة لاحتساب النقاط (مقاومة للتلاعب)</span>
           </h3>
           <p className="text-xs text-slate-400 leading-relaxed">
-            لا تُمنح النقاط لمجرد قبول البلاغ، بل تُحتسب حصراً بعد توثيق وإغلاق الحالة بواسطة مركز عمليات 911 وتأكيد حضور المستجيب في الموقع وتسليم المريض لطاقم الإسعاف.
+            لا تُمنح النقاط لمجرد قبول البلاغ، بل تُحتسب حصراً بعد توثيق وإغلاق الحالة بواسطة مركز
+            عمليات 911 وتأكيد حضور المستجيب في الموقع وتسليم المريض لطاقم الإسعاف.
           </p>
           <div className="p-3.5 rounded-2xl bg-[#080D1A] border border-[#1E293B] font-mono text-xs text-[#00E5FF] overflow-x-auto">
-            النقاط = [قيمة الخطورة: حرج (60) / متوسط (40) / بسيط (20)] + [التزام البروتوكول الطبي (15)] + [تقييم الجودة × 5]
+            النقاط = [قيمة الخطورة: حرج (60) / متوسط (40) / بسيط (20)] + [التزام البروتوكول الطبي
+            (15)] + [تقييم الجودة × 5]
           </div>
         </div>
 
@@ -87,7 +157,10 @@ export default function RewardsPage() {
           <h3 className="text-sm font-bold text-white">الأوسمة الميدانية المعتمدة</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {BADGES.map((b, idx) => (
-              <div key={idx} className="p-4 rounded-2xl bg-[#080D1A] border border-[#1E293B] flex flex-col justify-between">
+              <div
+                key={idx}
+                className="p-4 rounded-2xl bg-[#080D1A] border border-[#1E293B] flex flex-col justify-between"
+              >
                 <div>
                   <span className="text-3xl block mb-2">{b.icon}</span>
                   <h4 className="text-sm font-bold text-white">{b.title}</h4>
@@ -135,7 +208,9 @@ export default function RewardsPage() {
                       </span>
                     </td>
                     <td className="p-3 text-slate-200">{item.badge}</td>
-                    <td className="p-3 font-mono font-bold text-[#10B981] text-sm">{item.points} نقطة</td>
+                    <td className="p-3 font-mono font-bold text-[#10B981] text-sm">
+                      {item.points} نقطة
+                    </td>
                   </tr>
                 ))}
               </tbody>

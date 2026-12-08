@@ -1,5 +1,8 @@
 import { isWithinJordanBounds } from '../../../../packages/validation/src/index.ts';
-import type { Coordinates, JordanGovernorate } from '../../../../packages/shared-types/src/index.ts';
+import type {
+  Coordinates,
+  JordanGovernorate,
+} from '../../../../packages/shared-types/src/index.ts';
 
 export interface LocationResult {
   coords: Coordinates | null;
@@ -111,7 +114,12 @@ export function resolveJordanGovernorate(latitude: number, longitude: number): J
 /**
  * Calculates straight-line distance in kilometers using the Haversine formula
  */
-export function calculateDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+export function calculateDistanceKm(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number,
+): number {
   const R = 6371; // Earth's radius in km
   const dLat = toRad(lat2 - lat1);
   const dLon = toRad(lon2 - lon1);

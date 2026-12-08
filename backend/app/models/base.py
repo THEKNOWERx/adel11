@@ -27,7 +27,7 @@ class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=POSTGRES_NAMING_CONVENTION)
 
 
-class PostGISGeometry(UserDefinedType):
+class PostGISGeometry(UserDefinedType[Any]):
     """PostGIS Geometry column type representation for WGS84 EPSG:4326 points.
 
     Supports both native GeoAlchemy2 environments and standard SQLAlchemy DDL generation.
@@ -71,7 +71,7 @@ def compile_check_constraint_sqlite(element: CheckConstraint, compiler: Any, **k
     """Neutralizes PostgreSQL-specific regex (~, ~*) check constraints in SQLite."""
     if "~" in str(element.sqltext):
         return "CHECK (1=1)"
-    return compiler.visit_check_constraint(element, **kw)
+    return str(compiler.visit_check_constraint(element, **kw))
 
 
 @compiles(JSONB, "sqlite")

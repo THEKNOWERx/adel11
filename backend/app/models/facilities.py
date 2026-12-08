@@ -50,18 +50,32 @@ class HealthcareFacility(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     geom: Mapped[Any] = mapped_column(PostGISGeometry("POINT", 4326), nullable=False)
 
     # Operational Status
-    operating_status: Mapped[str] = mapped_column(String(30), default="NORMAL", nullable=False, index=True)
-    has_emergency_room: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
+    operating_status: Mapped[str] = mapped_column(
+        String(30), default="NORMAL", nullable=False, index=True
+    )
+    has_emergency_room: Mapped[bool] = mapped_column(
+        Boolean, default=False, nullable=False, index=True
+    )
     has_trauma_center: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     is_24_7: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
     is_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     # Relationships
-    organization: Mapped["Organization | None"] = relationship("Organization", back_populates="facilities")
-    services: Mapped[list["FacilityService"]] = relationship(back_populates="facility", cascade="all, delete-orphan")
-    operating_hours: Mapped[list["FacilityOperatingHour"]] = relationship(back_populates="facility", cascade="all, delete-orphan")
-    contacts: Mapped[list["FacilityContact"]] = relationship(back_populates="facility", cascade="all, delete-orphan")
-    verification_records: Mapped[list["FacilityVerificationRecord"]] = relationship(back_populates="facility", cascade="all, delete-orphan")
+    organization: Mapped["Organization | None"] = relationship(
+        "Organization", back_populates="facilities"
+    )
+    services: Mapped[list["FacilityService"]] = relationship(
+        back_populates="facility", cascade="all, delete-orphan"
+    )
+    operating_hours: Mapped[list["FacilityOperatingHour"]] = relationship(
+        back_populates="facility", cascade="all, delete-orphan"
+    )
+    contacts: Mapped[list["FacilityContact"]] = relationship(
+        back_populates="facility", cascade="all, delete-orphan"
+    )
+    verification_records: Mapped[list["FacilityVerificationRecord"]] = relationship(
+        back_populates="facility", cascade="all, delete-orphan"
+    )
 
     __table_args__ = (
         Index("ix_facility_geom_gist", "geom", postgresql_using="gist"),
@@ -120,7 +134,9 @@ class FacilityOperatingHour(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         ForeignKey("healthcare_facilities.id", ondelete="CASCADE"),
         nullable=False,
     )
-    day_of_week: Mapped[int] = mapped_column(Integer, nullable=False)  # 0=Sunday (Jordan workweek start) to 6=Saturday
+    day_of_week: Mapped[int] = mapped_column(
+        Integer, nullable=False
+    )  # 0=Sunday (Jordan workweek start) to 6=Saturday
     open_time: Mapped[time | None] = mapped_column(Time, nullable=True)
     close_time: Mapped[time | None] = mapped_column(Time, nullable=True)
     is_24_hours: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
@@ -178,7 +194,9 @@ class FacilityVerificationRecord(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         nullable=False,
         index=True,
     )
-    verification_source: Mapped[str] = mapped_column(String(100), nullable=False)  # e.g. "Ministry of Health Official List", "Direct Phone Call"
+    verification_source: Mapped[str] = mapped_column(
+        String(100), nullable=False
+    )  # e.g. "Ministry of Health Official List", "Direct Phone Call"
     verification_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     valid_until: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
@@ -197,7 +215,9 @@ class FacilityImportBatch(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     valid_records: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     duplicate_records: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     invalid_records: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    status: Mapped[str] = mapped_column(String(30), default="PENDING_REVIEW", nullable=False, index=True)
+    status: Mapped[str] = mapped_column(
+        String(30), default="PENDING_REVIEW", nullable=False, index=True
+    )
     imported_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("users.id", ondelete="SET NULL"),
@@ -247,8 +267,8 @@ class FacilityStagingRecord(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         nullable=True,
         index=True,
     )
-    validation_errors: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
-    raw_payload: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    validation_errors: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    raw_payload: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     reviewed_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("users.id", ondelete="SET NULL"),
@@ -287,8 +307,8 @@ class FacilityChangeHistory(Base, UUIDPrimaryKeyMixin):
     change_type: Mapped[str] = mapped_column(
         String(50), nullable=False
     )  # "IMPORT_CREATION", "ADMIN_CORRECTION", "FIELD_VERIFICATION", "STATUS_CHANGE"
-    old_values: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
-    new_values: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    old_values: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    new_values: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
     change_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

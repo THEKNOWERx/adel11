@@ -66,7 +66,11 @@ class FCMService:
         if simulate_mode is not None:
             self.simulate_mode = simulate_mode
         else:
-            self.simulate_mode = os.getenv("MED_RESCUE_SIMULATE_FCM", "true").lower() in ("true", "1", "yes")
+            self.simulate_mode = os.getenv("MED_RESCUE_SIMULATE_FCM", "true").lower() in (
+                "true",
+                "1",
+                "yes",
+            )
 
         self._simulated_sent_messages: list[dict[str, Any]] = []
         self._forced_error_code: str | None = None
@@ -111,7 +115,9 @@ class FCMService:
             if re.search(term, clean_title_en, re.IGNORECASE):
                 clean_title_en = "Emergency Alert"
             if re.search(term, clean_body_ar, re.IGNORECASE):
-                clean_body_ar = "تحديث بخصوص بلاغ الطوارئ. افتح تطبيق MED-RESCUE للاطلاع على التفاصيل."
+                clean_body_ar = (
+                    "تحديث بخصوص بلاغ الطوارئ. افتح تطبيق MED-RESCUE للاطلاع على التفاصيل."
+                )
             if re.search(term, clean_title_ar, re.IGNORECASE):
                 clean_title_ar = "تنبيه طارئ"
 
@@ -192,9 +198,13 @@ class FCMService:
                 err_str = str(e)
                 if "UNREGISTERED" in err_str or "INVALID_ARGUMENT" in err_str:
                     # Non-retryable token error
-                    return FCMDeliveryResult(success=False, error_code="UNREGISTERED_TOKEN", is_token_invalid=True)
+                    return FCMDeliveryResult(
+                        success=False, error_code="UNREGISTERED_TOKEN", is_token_invalid=True
+                    )
 
-                last_result = FCMDeliveryResult(success=False, error_code="TRANSIENT_ERROR", retryable=True)
+                last_result = FCMDeliveryResult(
+                    success=False, error_code="TRANSIENT_ERROR", retryable=True
+                )
                 # Exponential backoff: base 0.2s * 2^attempt + jitter
                 delay = (0.2 * (2**attempt)) + random.uniform(0.01, 0.05)
                 await asyncio.sleep(delay)
@@ -215,14 +225,20 @@ class FCMService:
         if self._forced_error_code:
             code = self._forced_error_code
             if code == "UNREGISTERED_TOKEN":
-                return FCMDeliveryResult(success=False, error_code=code, is_token_invalid=True, retryable=False)
+                return FCMDeliveryResult(
+                    success=False, error_code=code, is_token_invalid=True, retryable=False
+                )
             if code == "RATE_LIMITED":
-                return FCMDeliveryResult(success=False, error_code=code, is_token_invalid=False, retryable=True)
+                return FCMDeliveryResult(
+                    success=False, error_code=code, is_token_invalid=False, retryable=True
+                )
             return FCMDeliveryResult(success=False, error_code=code, retryable=True)
 
         # Validate token format
         if not device_token or len(device_token) < 8:
-            return FCMDeliveryResult(success=False, error_code="INVALID_REGISTRATION_TOKEN", is_token_invalid=True)
+            return FCMDeliveryResult(
+                success=False, error_code="INVALID_REGISTRATION_TOKEN", is_token_invalid=True
+            )
 
         sim_msg_id = f"projects/med-rescue/messages/sim-{uuid.uuid4().hex[:16]}"
         record = {

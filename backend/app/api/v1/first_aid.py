@@ -1,6 +1,7 @@
 """First Aid Protocols and Clinical Review API Routes for MED-RESCUE Jordan."""
 
 import uuid
+from typing import Any
 
 from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -51,7 +52,9 @@ async def get_first_aid_categories(
 )
 async def list_first_aid_articles(
     request: Request,
-    category: str | None = Query(default=None, description="Category code (e.g. 'cpr-cardiac', 'burns')"),
+    category: str | None = Query(
+        default=None, description="Category code (e.g. 'cpr-cardiac', 'burns')"
+    ),
     q: str | None = Query(default=None, description="Bilingual search term in Arabic or English"),
     db: AsyncSession = Depends(get_db_session),
 ) -> ApiResponseEnvelope[list[FirstAidArticleSummary]]:
@@ -92,7 +95,7 @@ async def get_first_aid_article_detail(
 
 @router.post(
     "/articles",
-    response_model=ApiResponseEnvelope[dict],
+    response_model=ApiResponseEnvelope[dict[str, Any]],
     summary="Author a new first-aid draft protocol (Clinical Supervisors / Admins)",
     status_code=status.HTTP_201_CREATED,
 )
@@ -103,7 +106,7 @@ async def create_first_aid_draft(
         require_role(SystemRole.SYSTEM_ADMIN, SystemRole.MEDICAL_SUPERVISOR)
     ),
     db: AsyncSession = Depends(get_db_session),
-) -> ApiResponseEnvelope[dict]:
+) -> ApiResponseEnvelope[dict[str, Any]]:
     """Creates an article in DRAFT status. Prohibits publication until clinical review is completed."""
     correlation_id = getattr(request.state, "correlation_id", "fa-draft")
     article = await FirstAidService.create_article_draft(payload=payload, db=db)
@@ -121,7 +124,7 @@ async def create_first_aid_draft(
 
 @router.post(
     "/articles/{article_id}/submit-review",
-    response_model=ApiResponseEnvelope[dict],
+    response_model=ApiResponseEnvelope[dict[str, Any]],
     summary="Submit protocol for clinical review (DRAFT -> CLINICAL_REVIEW)",
     status_code=status.HTTP_200_OK,
 )
@@ -132,7 +135,7 @@ async def submit_for_review(
         require_role(SystemRole.SYSTEM_ADMIN, SystemRole.MEDICAL_SUPERVISOR)
     ),
     db: AsyncSession = Depends(get_db_session),
-) -> ApiResponseEnvelope[dict]:
+) -> ApiResponseEnvelope[dict[str, Any]]:
     """Transitions draft to CLINICAL_REVIEW status awaiting physician sign-off."""
     correlation_id = getattr(request.state, "correlation_id", "fa-subm")
     article = await FirstAidService.submit_for_clinical_review(article_id=article_id, db=db)
@@ -149,7 +152,7 @@ async def submit_for_review(
 
 @router.post(
     "/articles/{article_id}/review",
-    response_model=ApiResponseEnvelope[dict],
+    response_model=ApiResponseEnvelope[dict[str, Any]],
     summary="Formal clinical review audit sign-off by accredited emergency physician",
     status_code=status.HTTP_200_OK,
 )
@@ -161,7 +164,7 @@ async def review_first_aid_article(
         require_role(SystemRole.SYSTEM_ADMIN, SystemRole.MEDICAL_SUPERVISOR)
     ),
     db: AsyncSession = Depends(get_db_session),
-) -> ApiResponseEnvelope[dict]:
+) -> ApiResponseEnvelope[dict[str, Any]]:
     """Conducts clinical sign-off, recording Jordan Medical Association Syndicate ID and specialty."""
     correlation_id = getattr(request.state, "correlation_id", "fa-rev")
     article = await FirstAidService.review_article(
@@ -176,7 +179,9 @@ async def review_first_aid_article(
             "id": str(article.id),
             "slug": article.slug,
             "review_status": article.review_status,
-            "reviewed_at": article.last_reviewed_at.isoformat() if article.last_reviewed_at else None,
+            "reviewed_at": article.last_reviewed_at.isoformat()
+            if article.last_reviewed_at
+            else None,
         },
         correlationId=correlation_id,
     )
@@ -184,7 +189,7 @@ async def review_first_aid_article(
 
 @router.post(
     "/articles/{article_id}/publish",
-    response_model=ApiResponseEnvelope[dict],
+    response_model=ApiResponseEnvelope[dict[str, Any]],
     summary="Publish approved clinical protocol to production application",
     status_code=status.HTTP_200_OK,
 )
@@ -195,7 +200,7 @@ async def publish_first_aid_article(
         require_role(SystemRole.SYSTEM_ADMIN, SystemRole.MEDICAL_SUPERVISOR)
     ),
     db: AsyncSession = Depends(get_db_session),
-) -> ApiResponseEnvelope[dict]:
+) -> ApiResponseEnvelope[dict[str, Any]]:
     """Transitions APPROVED article to PUBLISHED. Rejects unreviewed or draft content."""
     correlation_id = getattr(request.state, "correlation_id", "fa-pub")
     article = await FirstAidService.publish_article(
@@ -219,7 +224,7 @@ async def publish_first_aid_article(
 
 @router.post(
     "/reviewers/register",
-    response_model=ApiResponseEnvelope[dict],
+    response_model=ApiResponseEnvelope[dict[str, Any]],
     summary="Register a medical reviewer account (Pending Verification)",
     status_code=status.HTTP_201_CREATED,
 )
@@ -230,7 +235,7 @@ async def register_medical_reviewer(
         require_role(SystemRole.SYSTEM_ADMIN, SystemRole.MEDICAL_SUPERVISOR)
     ),
     db: AsyncSession = Depends(get_db_session),
-) -> ApiResponseEnvelope[dict]:
+) -> ApiResponseEnvelope[dict[str, Any]]:
     """Registers an emergency physician reviewer profile in PENDING_VERIFICATION status."""
     correlation_id = getattr(request.state, "correlation_id", "rev-reg")
     reviewer = await FirstAidService.register_reviewer(
@@ -256,7 +261,7 @@ async def register_medical_reviewer(
 
 @router.post(
     "/reviewers/{reviewer_id}/verify",
-    response_model=ApiResponseEnvelope[dict],
+    response_model=ApiResponseEnvelope[dict[str, Any]],
     summary="Admin verification of physician credentials with Jordan Medical Association",
     status_code=status.HTTP_200_OK,
 )
@@ -266,7 +271,7 @@ async def verify_medical_reviewer(
     request: Request,
     current_user: AuthenticatedUser = Depends(require_role(SystemRole.SYSTEM_ADMIN)),
     db: AsyncSession = Depends(get_db_session),
-) -> ApiResponseEnvelope[dict]:
+) -> ApiResponseEnvelope[dict[str, Any]]:
     """Admin verifies, suspends, or revokes reviewer credentials following JMA Syndicate verification."""
     correlation_id = getattr(request.state, "correlation_id", "rev-ver")
     reviewer = await FirstAidService.verify_reviewer_credentials(
@@ -291,7 +296,7 @@ async def verify_medical_reviewer(
 
 @router.post(
     "/articles/{article_id}/rollback",
-    response_model=ApiResponseEnvelope[dict],
+    response_model=ApiResponseEnvelope[dict[str, Any]],
     summary="Rollback protocol to an approved historical version (resets to DRAFT)",
     status_code=status.HTTP_200_OK,
 )
@@ -303,7 +308,7 @@ async def rollback_first_aid_article(
         require_role(SystemRole.SYSTEM_ADMIN, SystemRole.MEDICAL_SUPERVISOR)
     ),
     db: AsyncSession = Depends(get_db_session),
-) -> ApiResponseEnvelope[dict]:
+) -> ApiResponseEnvelope[dict[str, Any]]:
     """Restores snapshot content from target version. Sets status to DRAFT for re-approval."""
     correlation_id = getattr(request.state, "correlation_id", "fa-roll")
     article = await FirstAidService.rollback_article_version(
@@ -329,7 +334,7 @@ async def rollback_first_aid_article(
 
 @router.post(
     "/articles/check-expirations",
-    response_model=ApiResponseEnvelope[dict],
+    response_model=ApiResponseEnvelope[dict[str, Any]],
     summary="Trigger automatic expiration sweep for outdated protocols",
     status_code=status.HTTP_200_OK,
 )
@@ -339,7 +344,7 @@ async def sweep_article_expirations(
         require_role(SystemRole.SYSTEM_ADMIN, SystemRole.MEDICAL_SUPERVISOR)
     ),
     db: AsyncSession = Depends(get_db_session),
-) -> ApiResponseEnvelope[dict]:
+) -> ApiResponseEnvelope[dict[str, Any]]:
     """Sweeps all published articles whose review_valid_until has passed and moves them to REVIEW_EXPIRED."""
     correlation_id = getattr(request.state, "correlation_id", "fa-exp-sweep")
     count = await FirstAidService.check_and_expire_reviews(db=db)

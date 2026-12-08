@@ -24,16 +24,26 @@ class StartDutySessionRequest(BaseModel):
     """Payload to authorize and begin a field response duty shift."""
 
     organization_id: uuid.UUID = Field(..., description="Healthcare organization tenant id")
-    consent_granted: bool = Field(True, description="Explicit consent for location tracking during duty")
-    shift_duration_hours: int = Field(default=8, ge=1, le=12, description="Scheduled shift duration (1-12 hours)")
-    operating_radius_meters: int = Field(default=5000, ge=500, le=25000, description="Response dispatch radius (500m-25km)")
+    consent_granted: bool = Field(
+        True, description="Explicit consent for location tracking during duty"
+    )
+    shift_duration_hours: int = Field(
+        default=8, ge=1, le=12, description="Scheduled shift duration (1-12 hours)"
+    )
+    operating_radius_meters: int = Field(
+        default=5000, ge=500, le=25000, description="Response dispatch radius (500m-25km)"
+    )
 
 
 class EndDutySessionRequest(BaseModel):
     """Payload to conclude or terminate a duty shift."""
 
-    duty_session_id: uuid.UUID | None = Field(default=None, description="Optional target duty session ID")
-    termination_reason: str = Field(default="SHIFT_COMPLETED", description="Reason for shift conclusion")
+    duty_session_id: uuid.UUID | None = Field(
+        default=None, description="Optional target duty session ID"
+    )
+    termination_reason: str = Field(
+        default="SHIFT_COMPLETED", description="Reason for shift conclusion"
+    )
 
 
 class DutySessionResponse(BaseModel):
@@ -57,13 +67,27 @@ class DutySessionResponse(BaseModel):
 class SubmitLocationRequest(BaseModel):
     """Payload for submitting GPS telemetry during active duty runs."""
 
-    latitude: float = Field(..., ge=29.18, le=33.38, description="Latitude inside Hashemite Kingdom of Jordan")
-    longitude: float = Field(..., ge=34.95, le=39.30, description="Longitude inside Hashemite Kingdom of Jordan")
-    accuracy_meters: float = Field(..., ge=0.0, le=100.0, description="GPS horizontal accuracy (max 100m for life safety)")
-    speed_kmh: float | None = Field(default=None, ge=0.0, le=250.0, description="Ground transit speed in km/h")
-    bearing_degrees: float | None = Field(default=None, ge=0.0, le=360.0, description="Compass bearing degrees")
-    recorded_at: datetime = Field(..., description="Client device hardware capture timestamp (ISO-8601 UTC)")
-    incident_id: uuid.UUID | None = Field(default=None, description="Active emergency incident assignment if dispatched")
+    latitude: float = Field(
+        ..., ge=29.18, le=33.38, description="Latitude inside Hashemite Kingdom of Jordan"
+    )
+    longitude: float = Field(
+        ..., ge=34.95, le=39.30, description="Longitude inside Hashemite Kingdom of Jordan"
+    )
+    accuracy_meters: float = Field(
+        ..., ge=0.0, le=100.0, description="GPS horizontal accuracy (max 100m for life safety)"
+    )
+    speed_kmh: float | None = Field(
+        default=None, ge=0.0, le=250.0, description="Ground transit speed in km/h"
+    )
+    bearing_degrees: float | None = Field(
+        default=None, ge=0.0, le=360.0, description="Compass bearing degrees"
+    )
+    recorded_at: datetime = Field(
+        ..., description="Client device hardware capture timestamp (ISO-8601 UTC)"
+    )
+    incident_id: uuid.UUID | None = Field(
+        default=None, description="Active emergency incident assignment if dispatched"
+    )
     duty_session_id: uuid.UUID | None = Field(default=None, description="Active duty session ID")
 
 

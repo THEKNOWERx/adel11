@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  Pressable,
-  Text,
-  StyleSheet,
-  ViewStyle,
-  TextStyle,
-  StyleProp,
-} from 'react-native';
+import { Pressable, Text, StyleSheet, ViewStyle, TextStyle, StyleProp } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
 
 export interface SecondaryButtonProps {
@@ -65,7 +58,9 @@ export const SecondaryButton: React.FC<SecondaryButtonProps> = ({
           styles.text,
           {
             color: disabled ? tokens.colors.neutral[400] : tokens.colors.brand.primary,
-            fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+            fontFamily: isRTL
+              ? tokens.typography.fontFamily.arabic
+              : tokens.typography.fontFamily.latin,
             fontSize: tokens.typography.fontSize.callout,
             fontWeight: tokens.typography.fontWeight.semiBold,
             marginHorizontal: icon ? 8 : 0,

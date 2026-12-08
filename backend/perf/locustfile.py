@@ -21,30 +21,33 @@ Run locally or in staging:
     locust -f backend/perf/locustfile.py --headless -u 500 -r 50 --run-time 5m --host http://localhost:8000
 """
 
-from datetime import datetime, timezone
-import json
 import random
-import time
 import uuid
+from datetime import UTC, datetime
 
 # When running in Locust runner, locust imports are available
 try:
-    from locust import HttpUser, TaskSet, between, events, tag, task
+    from locust import HttpUser, between, tag, task
 except ImportError:
     # Minimal stub class if locust is not installed in the current environment
     class HttpUser:  # type: ignore
         host = "http://localhost:8000"
         wait_time = None
+
     def task(weight=1):  # type: ignore
         def decorator(f):
             f._locust_weight = weight
             return f
+
         return decorator
+
     def tag(*tags):  # type: ignore
         def decorator(f):
             f._locust_tags = tags
             return f
+
         return decorator
+
     def between(a, b):  # type: ignore
         return lambda: random.uniform(a, b)
 
@@ -96,13 +99,17 @@ class CitizenUser(HttpUser):
         phone = f"+96279{random.randint(1000000, 9999999)}"
         # 1. Request OTP
         req_payload = {"phone": phone, "channel": "SMS"}
-        resp = self.client.post("/api/v1/auth/request-otp", json=req_payload, name="/api/v1/auth/request-otp")
+        resp = self.client.post(
+            "/api/v1/auth/request-otp", json=req_payload, name="/api/v1/auth/request-otp"
+        )
         if resp.status_code == 200:
             otp_data = resp.json().get("data", {})
             mock_otp = otp_data.get("mock_otp", "123456")
             # 2. Verify OTP
             verify_payload = {"phone": phone, "code": mock_otp, "device_id": self.device_id}
-            v_resp = self.client.post("/api/v1/auth/verify-otp", json=verify_payload, name="/api/v1/auth/verify-otp")
+            v_resp = self.client.post(
+                "/api/v1/auth/verify-otp", json=verify_payload, name="/api/v1/auth/verify-otp"
+            )
             if v_resp.status_code == 200:
                 self.auth_token = v_resp.json().get("data", {}).get("access_token")
 
@@ -181,7 +188,9 @@ class ResponderUser(HttpUser):
         responder_phone = f"+96278{random.randint(1000000, 9999999)}"
         # Mock token login
         req = {"phone": responder_phone, "channel": "SMS"}
-        r = self.client.post("/api/v1/auth/request-otp", json=req, name="/api/v1/auth/request-otp [RESP]")
+        r = self.client.post(
+            "/api/v1/auth/request-otp", json=req, name="/api/v1/auth/request-otp [RESP]"
+        )
         if r.status_code == 200:
             mock_otp = r.json().get("data", {}).get("mock_otp", "123456")
             v = self.client.post(
@@ -204,7 +213,7 @@ class ResponderUser(HttpUser):
             "latitude": round(self.cluster["lat"] + random.uniform(-0.02, 0.02), 6),
             "longitude": round(self.cluster["lng"] + random.uniform(-0.02, 0.02), 6),
             "accuracy_meters": round(random.uniform(3.0, 15.0), 1),
-            "recorded_at": datetime.now(timezone.utc).isoformat(),
+            "recorded_at": datetime.now(UTC).isoformat(),
         }
         self.client.post(
             "/api/v1/responder/location",
@@ -246,10 +255,15 @@ class DispatcherUser(HttpUser):
 
     def _authenticate_dispatcher(self):
         disp_phone = "+962791111100"
-        r = self.client.post("/api/v1/auth/request-otp", json={"phone": disp_phone, "channel": "SMS"})
+        r = self.client.post(
+            "/api/v1/auth/request-otp", json={"phone": disp_phone, "channel": "SMS"}
+        )
         if r.status_code == 200:
             mock_otp = r.json().get("data", {}).get("mock_otp", "123456")
-            v = self.client.post("/api/v1/auth/verify-otp", json={"phone": disp_phone, "code": mock_otp, "device_id": "disp-01"})
+            v = self.client.post(
+                "/api/v1/auth/verify-otp",
+                json={"phone": disp_phone, "code": mock_otp, "device_id": "disp-01"},
+            )
             if v.status_code == 200:
                 self.auth_token = v.json().get("data", {}).get("access_token")
 

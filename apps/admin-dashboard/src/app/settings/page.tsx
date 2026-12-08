@@ -25,8 +25,8 @@ export default function SettingsPage() {
       setPurgeStatus(
         t(
           `اكتملت عملية التطهير بنجاح: تم حذف ${res.purgedRecords} سجلاً متقادماً تجاوزت 24 ساعة وفقاً لقانون PDPL الأردني.`,
-          `Purge completed: ${res.purgedRecords} location records older than 24h statutory window successfully deleted.`
-        )
+          `Purge completed: ${res.purgedRecords} location records older than 24h statutory window successfully deleted.`,
+        ),
       );
     } catch {
       setPurgeStatus(t('فشل تشغيل عملية التطهير.', 'Failed to execute retention purge.'));
@@ -45,7 +45,7 @@ export default function SettingsPage() {
           <p className="text-sm text-slate-500 mt-1">
             {t(
               'معايير الأمان، بيئة المحاكاة، وسياسة الحذف الدوري للمواقع الجغرافية وفق القانون الأردني',
-              'Security controls, operational simulation flags, and Jordan PDPL data retention management'
+              'Security controls, operational simulation flags, and Jordan PDPL data retention management',
             )}
           </p>
         </div>
@@ -53,12 +53,17 @@ export default function SettingsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Statutory 24-Hour PDPL Retention */}
-        <Card title={t('سياسة حذف بيانات المواقع (PDPL 24-Hour Retention)', 'Jordan PDPL Location Data Retention')}>
+        <Card
+          title={t(
+            'سياسة حذف بيانات المواقع (PDPL 24-Hour Retention)',
+            'Jordan PDPL Location Data Retention',
+          )}
+        >
           <div className="space-y-4 pt-2">
             <div className="p-3 bg-slate-50 rounded-lg text-xs text-slate-700 leading-relaxed border border-slate-200">
               {t(
                 'تنص المادة القانونية على عدم الاحتفاظ ببيانات التتبع الجغرافي للمستجيبين لأكثر من 24 ساعة من انتهاء نوبة العمل، لمنع أي تتبع غير مبرر أو انتهاك لخصوصية الكوادر.',
-                'Mandated by the Jordan Personal Data Protection Law (PDPL): responder high-resolution GPS telemetry must be purged within 24 hours of duty conclusion.'
+                'Mandated by the Jordan Personal Data Protection Law (PDPL): responder high-resolution GPS telemetry must be purged within 24 hours of duty conclusion.',
               )}
             </div>
 
@@ -90,7 +95,10 @@ export default function SettingsPage() {
             >
               {isPurging
                 ? t('جاري تشغيل التطهير الحتمي...', 'Executing Purge...')
-                : t('تشغيل التطهير اليدوي الفوري (Purge Expired Locations)', 'Run Manual Retention Purge Now')}
+                : t(
+                    'تشغيل التطهير اليدوي الفوري (Purge Expired Locations)',
+                    'Run Manual Retention Purge Now',
+                  )}
             </Button>
           </div>
         </Card>
@@ -104,7 +112,10 @@ export default function SettingsPage() {
                   {t('حاجز المحاكاة العملياتية الصارم', 'Strict Simulation Guardrail')}
                 </span>
                 <span className="text-xs text-slate-500">
-                  {t('منع أي توجيه حقيقي للدفاع المدني 911', 'Block any real-world 911 dispatch calls')}
+                  {t(
+                    'منع أي توجيه حقيقي للدفاع المدني 911',
+                    'Block any real-world 911 dispatch calls',
+                  )}
                 </span>
               </div>
               <input
@@ -121,7 +132,10 @@ export default function SettingsPage() {
                   {t('فلتر تنقية وتثبيت GPS', 'GPS Jitter & Noise Filter')}
                 </span>
                 <span className="text-xs text-slate-500">
-                  {t('رفض الإحداثيات التي تتجاوز نسبة خطأ 100 متر', 'Reject telemetry updates with accuracy > 100m')}
+                  {t(
+                    'رفض الإحداثيات التي تتجاوز نسبة خطأ 100 متر',
+                    'Reject telemetry updates with accuracy > 100m',
+                  )}
                 </span>
               </div>
               <input
@@ -133,12 +147,18 @@ export default function SettingsPage() {
             </div>
 
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs space-y-1">
-              <span className="font-bold text-slate-700 block">{t('النطاق الجغرافي المعتمد للأردن:', 'Jordan Geographic Bounds:')}</span>
+              <span className="font-bold text-slate-700 block">
+                {t('النطاق الجغرافي المعتمد للأردن:', 'Jordan Geographic Bounds:')}
+              </span>
               <div className="font-mono text-slate-600">
                 Lat: 29.18° N — 33.38° N | Lon: 34.95° E — 39.31° E
               </div>
               <div className="text-emerald-700 font-semibold mt-1">
-                ✓ {t('أي إحداثيات خارج الحدود ترفض تلقائياً بـ 422 Unprocessable', 'Out-of-bounds coordinates rejected with 422')}
+                ✓{' '}
+                {t(
+                  'أي إحداثيات خارج الحدود ترفض تلقائياً بـ 422 Unprocessable',
+                  'Out-of-bounds coordinates rejected with 422',
+                )}
               </div>
             </div>
           </div>
@@ -176,7 +196,9 @@ export default function SettingsPage() {
             </div>
 
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 text-xs">
-              <span className="font-bold text-slate-700 block">{t('بيانات الجلسة النشطة:', 'Active Session Details:')}</span>
+              <span className="font-bold text-slate-700 block">
+                {t('بيانات الجلسة النشطة:', 'Active Session Details:')}
+              </span>
               <div className="mt-1 font-mono text-slate-600">
                 <div>User ID: {user?.id}</div>
                 <div>Role: {user?.role}</div>

@@ -32,18 +32,33 @@ class User(Base, UUIDPrimaryKeyMixin, TimestampMixin):
 
     phone: Mapped[str] = mapped_column(String(20), unique=True, index=True, nullable=False)
     email: Mapped[str | None] = mapped_column(String(255), unique=True, index=True, nullable=True)
-    password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)  # Null for guest / OTP-only users
+    password_hash: Mapped[str | None] = mapped_column(
+        String(255), nullable=True
+    )  # Null for guest / OTP-only users
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     is_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     preferred_locale: Mapped[str] = mapped_column(String(5), default="ar", nullable=False)
 
     # Relationships
-    citizen_profile: Mapped["CitizenProfile | None"] = relationship(back_populates="user", uselist=False, cascade="all, delete-orphan")
-    responder_profile: Mapped["ResponderProfile | None"] = relationship(back_populates="user", uselist=False, foreign_keys="ResponderProfile.user_id", cascade="all, delete-orphan")
-    user_roles: Mapped[list["UserRole"]] = relationship(back_populates="user", cascade="all, delete-orphan")
-    organization_memberships: Mapped[list["OrganizationMember"]] = relationship(back_populates="user", cascade="all, delete-orphan")
-    device_sessions: Mapped[list["DeviceSession"]] = relationship("DeviceSession", back_populates="user", cascade="all, delete-orphan")
+    citizen_profile: Mapped["CitizenProfile | None"] = relationship(
+        back_populates="user", uselist=False, cascade="all, delete-orphan"
+    )
+    responder_profile: Mapped["ResponderProfile | None"] = relationship(
+        back_populates="user",
+        uselist=False,
+        foreign_keys="ResponderProfile.user_id",
+        cascade="all, delete-orphan",
+    )
+    user_roles: Mapped[list["UserRole"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+    organization_memberships: Mapped[list["OrganizationMember"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
+    device_sessions: Mapped[list["DeviceSession"]] = relationship(
+        "DeviceSession", back_populates="user", cascade="all, delete-orphan"
+    )
 
     __table_args__ = (
         CheckConstraint(
@@ -78,7 +93,9 @@ class CitizenProfile(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     blood_type: Mapped[str | None] = mapped_column(String(5), nullable=True)
     emergency_contact_phone: Mapped[str | None] = mapped_column(String(20), nullable=True)
     emergency_contact_name: Mapped[str | None] = mapped_column(String(100), nullable=True)
-    known_allergies_encrypted: Mapped[str | None] = mapped_column(Text, nullable=True)  # AES-256 encrypted payload
+    known_allergies_encrypted: Mapped[str | None] = mapped_column(
+        Text, nullable=True
+    )  # AES-256 encrypted payload
 
     user: Mapped["User"] = relationship(back_populates="citizen_profile")
 
@@ -104,18 +121,26 @@ class ResponderProfile(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
     first_name: Mapped[str] = mapped_column(String(100), nullable=False)
     last_name: Mapped[str] = mapped_column(String(100), nullable=False)
-    national_id_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)  # SHA-256 hash
+    national_id_hash: Mapped[str] = mapped_column(
+        String(64), unique=True, index=True, nullable=False
+    )  # SHA-256 hash
     national_id_masked: Mapped[str] = mapped_column(String(20), nullable=False)  # e.g. "******1234"
     profession: Mapped[str] = mapped_column(String(50), nullable=False)
     license_number: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     is_on_duty: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
     operating_radius_meters: Mapped[int] = mapped_column(Integer, default=5000, nullable=False)
-    verification_status: Mapped[str] = mapped_column(String(20), default="PENDING", nullable=False, index=True)
+    verification_status: Mapped[str] = mapped_column(
+        String(20), default="PENDING", nullable=False, index=True
+    )
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    verified_by_user_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    verified_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
 
     user: Mapped["User"] = relationship(back_populates="responder_profile", foreign_keys=[user_id])
-    credentials: Mapped[list["ResponderCredential"]] = relationship(back_populates="responder", cascade="all, delete-orphan")
+    credentials: Mapped[list["ResponderCredential"]] = relationship(
+        back_populates="responder", cascade="all, delete-orphan"
+    )
 
     __table_args__ = (
         CheckConstraint(
@@ -144,9 +169,15 @@ class ResponderCredential(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         nullable=False,
         index=True,
     )
-    issuing_authority: Mapped[str] = mapped_column(String(100), nullable=False)  # e.g. "Jordan Medical Association"
-    certificate_type: Mapped[str] = mapped_column(String(50), nullable=False)  # e.g. "BLS", "ACLS", "PHTLS"
-    document_reference_hash: Mapped[str] = mapped_column(String(64), nullable=False)  # Encrypted storage key
+    issuing_authority: Mapped[str] = mapped_column(
+        String(100), nullable=False
+    )  # e.g. "Jordan Medical Association"
+    certificate_type: Mapped[str] = mapped_column(
+        String(50), nullable=False
+    )  # e.g. "BLS", "ACLS", "PHTLS"
+    document_reference_hash: Mapped[str] = mapped_column(
+        String(64), nullable=False
+    )  # Encrypted storage key
     issued_date: Mapped[date] = mapped_column(Date, nullable=False)
     expiry_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     is_valid: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
@@ -172,8 +203,12 @@ class Organization(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     code: Mapped[str] = mapped_column(String(50), unique=True, index=True, nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
-    members: Mapped[list["OrganizationMember"]] = relationship(back_populates="organization", cascade="all, delete-orphan")
-    facilities: Mapped[list["HealthcareFacility"]] = relationship("HealthcareFacility", back_populates="organization")
+    members: Mapped[list["OrganizationMember"]] = relationship(
+        back_populates="organization", cascade="all, delete-orphan"
+    )
+    facilities: Mapped[list["HealthcareFacility"]] = relationship(
+        "HealthcareFacility", back_populates="organization"
+    )
 
     __table_args__ = (
         CheckConstraint(
@@ -221,8 +256,12 @@ class Role(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     name: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
     description: Mapped[str] = mapped_column(String(255), nullable=False)
 
-    user_roles: Mapped[list["UserRole"]] = relationship(back_populates="role", cascade="all, delete-orphan")
-    permissions: Mapped[list["Permission"]] = relationship(back_populates="role", cascade="all, delete-orphan")
+    user_roles: Mapped[list["UserRole"]] = relationship(
+        back_populates="role", cascade="all, delete-orphan"
+    )
+    permissions: Mapped[list["Permission"]] = relationship(
+        back_populates="role", cascade="all, delete-orphan"
+    )
 
 
 class Permission(Base, UUIDPrimaryKeyMixin, TimestampMixin):
@@ -235,14 +274,14 @@ class Permission(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         ForeignKey("roles.id", ondelete="CASCADE"),
         nullable=False,
     )
-    action: Mapped[str] = mapped_column(String(100), nullable=False)  # e.g. "incident:manual_escalate"
+    action: Mapped[str] = mapped_column(
+        String(100), nullable=False
+    )  # e.g. "incident:manual_escalate"
     resource: Mapped[str] = mapped_column(String(100), nullable=False)  # e.g. "incidents"
 
     role: Mapped["Role"] = relationship(back_populates="permissions")
 
-    __table_args__ = (
-        Index("uq_role_permission", "role_id", "action", "resource", unique=True),
-    )
+    __table_args__ = (Index("uq_role_permission", "role_id", "action", "resource", unique=True),)
 
 
 class UserRole(Base, UUIDPrimaryKeyMixin, TimestampMixin):
@@ -264,6 +303,4 @@ class UserRole(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     user: Mapped["User"] = relationship(back_populates="user_roles")
     role: Mapped["Role"] = relationship(back_populates="user_roles")
 
-    __table_args__ = (
-        Index("uq_user_role", "user_id", "role_id", unique=True),
-    )
+    __table_args__ = (Index("uq_user_role", "user_id", "role_id", unique=True),)

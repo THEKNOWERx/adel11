@@ -37,7 +37,13 @@ export default function IncidentsPage() {
     isLoading,
     refetch,
   } = useQuery({
-    queryKey: ['incidents-list', statusFilter, categoryFilter, governorateFilter, user?.organizationId],
+    queryKey: [
+      'incidents-list',
+      statusFilter,
+      categoryFilter,
+      governorateFilter,
+      user?.organizationId,
+    ],
     queryFn: () =>
       adminApiClient.getIncidents({
         status: statusFilter,
@@ -62,7 +68,7 @@ export default function IncidentsPage() {
       return adminApiClient.assignIncident(
         assignModalIncident.id,
         selectedResponderId,
-        responder?.fullName || 'المستجيب الميداني'
+        responder?.fullName || 'المستجيب الميداني',
       );
     },
     onSuccess: () => {
@@ -81,7 +87,7 @@ export default function IncidentsPage() {
       return adminApiClient.updateIncidentStatus(
         reviewModalIncident.id,
         newStatus,
-        triageNotes || 'قرار تقييم غرفة العمليات'
+        triageNotes || 'قرار تقييم غرفة العمليات',
       );
     },
     onSuccess: () => {
@@ -113,7 +119,7 @@ export default function IncidentsPage() {
           <p className="text-sm text-slate-500 mt-1">
             {t(
               'متابعة البلاغات الواردة، فرز الحالات، والتوجيه الميداني لوحدات الإسعاف المعتمدة',
-              'Triage incoming emergency calls, assign responders, and monitor lifecycle progression'
+              'Triage incoming emergency calls, assign responders, and monitor lifecycle progression',
             )}
           </p>
         </div>
@@ -142,7 +148,10 @@ export default function IncidentsPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t('ابحث برقم البلاغ أو العنوان...', 'Search by ID, location, details...')}
+              placeholder={t(
+                'ابحث برقم البلاغ أو العنوان...',
+                'Search by ID, location, details...',
+              )}
               className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#006699] focus:outline-none"
             />
           </div>
@@ -256,7 +265,8 @@ export default function IncidentsPage() {
                     <td className="px-4 py-3 text-slate-600">
                       <div className="text-sm font-medium">{incident.address}</div>
                       <div className="text-xs text-slate-400 font-mono">
-                        {incident.latitude.toFixed(4)}, {incident.longitude.toFixed(4)} (±{incident.locationAccuracy}m)
+                        {incident.latitude.toFixed(4)}, {incident.longitude.toFixed(4)} (±
+                        {incident.locationAccuracy}m)
                       </div>
                     </td>
                     <td className="px-4 py-3">
@@ -266,7 +276,9 @@ export default function IncidentsPage() {
                       {incident.assignedResponderName ? (
                         <div className="flex items-center gap-1.5">
                           <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                          <span className="font-medium text-slate-800">{incident.assignedResponderName}</span>
+                          <span className="font-medium text-slate-800">
+                            {incident.assignedResponderName}
+                          </span>
                         </div>
                       ) : (
                         <span className="text-xs text-amber-600 font-medium">
@@ -313,7 +325,10 @@ export default function IncidentsPage() {
               ) : (
                 <tr>
                   <td colSpan={7} className="px-4 py-12 text-center text-slate-400">
-                    {t('لا توجد بلاغات تطابق معايير التصفية المحددة', 'No incidents match filter criteria')}
+                    {t(
+                      'لا توجد بلاغات تطابق معايير التصفية المحددة',
+                      'No incidents match filter criteria',
+                    )}
                   </td>
                 </tr>
               )}
@@ -328,17 +343,19 @@ export default function IncidentsPage() {
         onClose={() => setAssignModalIncident(null)}
         title={t(
           `تعيين فرقة إسعافية للبلاغ ${assignModalIncident?.id}`,
-          `Assign Responder to Incident ${assignModalIncident?.id}`
+          `Assign Responder to Incident ${assignModalIncident?.id}`,
         )}
       >
         <div className="space-y-4">
           <div className="p-3 bg-slate-50 rounded-lg text-xs space-y-1 text-slate-600">
             <div>
-              <span className="font-bold">{t('العنوان:', 'Address:')}</span> {assignModalIncident?.address}
+              <span className="font-bold">{t('العنوان:', 'Address:')}</span>{' '}
+              {assignModalIncident?.address}
             </div>
             <div>
               <span className="font-bold">{t('التصنيف:', 'Category:')}</span>{' '}
-              {assignModalIncident && t(assignModalIncident.categoryAr, assignModalIncident.categoryEn)}
+              {assignModalIncident &&
+                t(assignModalIncident.categoryAr, assignModalIncident.categoryEn)}
             </div>
           </div>
 
@@ -351,7 +368,9 @@ export default function IncidentsPage() {
               onChange={(e) => setSelectedResponderId(e.target.value)}
               className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-[#006699]"
             >
-              <option value="">{t('-- اختر مستجيباً في نوبة عمل نشطة --', '-- Select Active Duty Responder --')}</option>
+              <option value="">
+                {t('-- اختر مستجيباً في نوبة عمل نشطة --', '-- Select Active Duty Responder --')}
+              </option>
               {responders
                 ?.filter((r) => r.isVerified)
                 .map((resp) => (
@@ -364,13 +383,19 @@ export default function IncidentsPage() {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              {t('ملاحظات التوجيه والتعليمات الميدانية:', 'Dispatch Instructions / Tactical Notes:')}
+              {t(
+                'ملاحظات التوجيه والتعليمات الميدانية:',
+                'Dispatch Instructions / Tactical Notes:',
+              )}
             </label>
             <textarea
               rows={3}
               value={assignmentNotes}
               onChange={(e) => setAssignmentNotes(e.target.value)}
-              placeholder={t('أدخل توجيهات خاصة بالوصول أو حالة المريض...', 'Enter special access or condition notes...')}
+              placeholder={t(
+                'أدخل توجيهات خاصة بالوصول أو حالة المريض...',
+                'Enter special access or condition notes...',
+              )}
               className="w-full text-sm border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-[#006699]"
             />
           </div>
@@ -384,7 +409,9 @@ export default function IncidentsPage() {
               disabled={!selectedResponderId || assignMutation.isLoading}
               onClick={() => assignMutation.mutate()}
             >
-              {assignMutation.isLoading ? t('جاري التعيين...', 'Assigning...') : t('تأكيد التعيين والتوجيه', 'Confirm Assignment')}
+              {assignMutation.isLoading
+                ? t('جاري التعيين...', 'Assigning...')
+                : t('تأكيد التعيين والتوجيه', 'Confirm Assignment')}
             </Button>
           </div>
         </div>
@@ -396,7 +423,7 @@ export default function IncidentsPage() {
         onClose={() => setReviewModalIncident(null)}
         title={t(
           `قرار الفرز والمراجعة للبلاغ ${reviewModalIncident?.id}`,
-          `Triage & Clinical Review for Incident ${reviewModalIncident?.id}`
+          `Triage & Clinical Review for Incident ${reviewModalIncident?.id}`,
         )}
       >
         <div className="space-y-4">
@@ -439,7 +466,10 @@ export default function IncidentsPage() {
               rows={3}
               value={triageNotes}
               onChange={(e) => setTriageNotes(e.target.value)}
-              placeholder={t('دون أسباب القرار أو التوجيهات الطبية الإضافية...', 'Record reason or clinical protocol guidance...')}
+              placeholder={t(
+                'دون أسباب القرار أو التوجيهات الطبية الإضافية...',
+                'Record reason or clinical protocol guidance...',
+              )}
               className="w-full text-sm border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-[#006699]"
             />
           </div>
@@ -453,7 +483,9 @@ export default function IncidentsPage() {
               disabled={triageMutation.isLoading}
               onClick={() => triageMutation.mutate()}
             >
-              {triageMutation.isLoading ? t('جاري الحفظ...', 'Saving...') : t('اعتماد القرار', 'Commit Decision')}
+              {triageMutation.isLoading
+                ? t('جاري الحفظ...', 'Saving...')
+                : t('اعتماد القرار', 'Commit Decision')}
             </Button>
           </div>
         </div>

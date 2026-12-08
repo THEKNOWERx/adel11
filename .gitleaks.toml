@@ -1,0 +1,20 @@
+title = "MED-RESCUE gitleaks configuration"
+
+[extend]
+useDefault = true
+
+# Only documented placeholder values are allowlisted. Real secrets must never be
+# committed: they belong in GitHub Actions secrets or the deployment environment.
+[allowlist]
+description = "Placeholder values in example env files, local-dev defaults and test fixtures"
+paths = [
+  '''(^|/)\.env(\.[A-Za-z0-9_-]+)*\.example$''',
+  '''(^|/)backend/tests/''',
+  '''(^|/)apps/[^/]+/tests/''',
+]
+regexes = [
+  '''(?i)change[-_]?(this|me)?[-_]?(to[-_]a[-_]secure[-_]random[-_]secret[-_])?in[-_]production''',
+  '''(?i)(dev|local)[-_](dev[-_])?insecure''',
+  '''(?i)local[-_]dev[-_](jwt[-_])?secret''',
+  '''(?i)medrescue_(redis_)?dev_password''',
+]

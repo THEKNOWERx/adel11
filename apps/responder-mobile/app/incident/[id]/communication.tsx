@@ -18,7 +18,10 @@ import {
   SearchInput,
   NetworkStatusIndicator,
 } from '@med-rescue/ui-components';
-import { SAMPLE_ASSIGNED_INCIDENTS, SAMPLE_INCIDENT_NOTES } from '../../../src/data/responderDispatches';
+import {
+  SAMPLE_ASSIGNED_INCIDENTS,
+  SAMPLE_INCIDENT_NOTES,
+} from '../../../src/data/responderDispatches';
 import { ResponderIncidentService } from '../../../src/services/responderIncidentService';
 import type { IncidentNote } from '@med-rescue/shared-types';
 
@@ -33,10 +36,12 @@ const QUICK_CHIPS = [
 export default function IncidentCommunicationScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { tokens, t, isRTL, toggleLocale } = useTheme();
+  const { t, isRTL, toggleLocale } = useTheme();
 
-  const foundIncident = SAMPLE_ASSIGNED_INCIDENTS.find((i) => i.id === id) || SAMPLE_ASSIGNED_INCIDENTS[0];
-  const initialNotes = (id && SAMPLE_INCIDENT_NOTES[id]) || SAMPLE_INCIDENT_NOTES['inc-amman-101'] || [];
+  const foundIncident =
+    SAMPLE_ASSIGNED_INCIDENTS.find((i) => i.id === id) || SAMPLE_ASSIGNED_INCIDENTS[0]!;
+  const initialNotes =
+    (id && SAMPLE_INCIDENT_NOTES[id]) || SAMPLE_INCIDENT_NOTES['inc-amman-101'] || [];
 
   const [notes, setNotes] = useState<IncidentNote[]>(initialNotes);
   const [inputText, setInputText] = useState('');
@@ -51,7 +56,7 @@ export default function IncidentCommunicationScreen() {
       const res = await ResponderIncidentService.submitIncidentNote(
         foundIncident.id,
         'OPERATIONAL',
-        content
+        content,
       );
       if (res.success && res.note) {
         setNotes((prev) => [res.note!, ...prev]);
@@ -79,37 +84,32 @@ export default function IncidentCommunicationScreen() {
           onPress: toggleLocale,
         }}
       />
-      <NetworkStatusIndicator isConnected={true} />
+      <NetworkStatusIndicator isOffline={false} />
 
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
         <ScrollView
-          contentContainerStyle={[
-            styles.scrollContent,
-            { direction: isRTL ? 'rtl' : 'ltr' },
-          ]}
+          contentContainerStyle={[styles.scrollContent, { direction: isRTL ? 'rtl' : 'ltr' }]}
         >
           {/* Privacy Disclaimer Banner */}
           <View style={styles.privacyBanner}>
             <Text style={styles.privacyBannerText}>
               {t(
                 '🔒 حماية البيانات الطبية: هذا السجل مخصص للتنسيق اللوجستي والإسعافي الميداني. يمنع تدوين السجلات الطبية الشخصية للمصاب خارج البروتوكول المعتمد.',
-                '🔒 Medical Privacy: Restricted to operational dispatch coordination. Strictly zero private diagnosis leak.'
+                '🔒 Medical Privacy: Restricted to operational dispatch coordination. Strictly zero private diagnosis leak.',
               )}
             </Text>
           </View>
 
           {/* Quick Pre-formatted Action Chips */}
-          <Text style={styles.sectionTitle}>{t('تحديثات سريعة بنقرة واحدة', 'Quick Operational Chips')}</Text>
+          <Text style={styles.sectionTitle}>
+            {t('تحديثات سريعة بنقرة واحدة', 'Quick Operational Chips')}
+          </Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll}>
             {QUICK_CHIPS.map((chip, idx) => (
-              <TouchableOpacity
-                key={idx}
-                style={styles.chip}
-                onPress={() => handleSendNote(chip)}
-              >
+              <TouchableOpacity key={idx} style={styles.chip} onPress={() => handleSendNote(chip)}>
                 <Text style={styles.chipText}>{chip}</Text>
               </TouchableOpacity>
             ))}
@@ -120,15 +120,16 @@ export default function IncidentCommunicationScreen() {
             <SearchInput
               value={inputText}
               onChangeText={setInputText}
-              placeholder={t('اكتب ملاحظة عملياتية لغرفة القيادة...', 'Type operational note to dispatch...')}
+              placeholderAr={'اكتب ملاحظة عملياتية لغرفة القيادة...'}
+              placeholderEn={'Type operational note to dispatch...'}
               style={styles.textInput}
             />
             <View style={{ marginTop: 8 }}>
               <PrimaryButton
-                labelAr="إرسال الملاحظة لغرفة العمليات"
-                labelEn="Send Note to Dispatch"
+                titleAr="إرسال الملاحظة لغرفة العمليات"
+                titleEn="Send Note to Dispatch"
                 onPress={() => handleSendNote()}
-                loading={isSending}
+                isLoading={isSending}
                 disabled={isSending || !inputText.trim()}
               />
             </View>
@@ -141,7 +142,8 @@ export default function IncidentCommunicationScreen() {
 
           <View style={{ gap: 12 }}>
             {notes.map((item) => {
-              const isDispatcher = item.noteType === 'DISPATCHER_LOG' || item.authorRole === 'dispatcher';
+              const isDispatcher =
+                item.noteType === 'DISPATCHER_LOG' || item.authorRole === 'dispatcher';
               return (
                 <View
                   key={item.id}
@@ -155,7 +157,10 @@ export default function IncidentCommunicationScreen() {
                       {isDispatcher ? '🚨 غرفة القيادة والسيطرة 911' : '🚑 المسعف الميداني'}
                     </Text>
                     <Text style={styles.noteTime}>
-                      {new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {new Date(item.createdAt).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
                     </Text>
                   </View>
                   <Text style={styles.noteContent}>{item.content}</Text>

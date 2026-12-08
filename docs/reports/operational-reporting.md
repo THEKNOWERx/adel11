@@ -21,6 +21,7 @@ This document specifies the operational reporting and analytics architecture for
 ## 2. Core Operational Metrics (8 Required Groups)
 
 ### Metric 1: Incident Volume
+
 - **English Title**: Total Emergency Incident Volume
 - **Arabic Title**: حجم وبلاغات الطوارئ الإجمالية
 - **Mathematical Formula**:
@@ -36,6 +37,7 @@ This document specifies the operational reporting and analytics architecture for
 ---
 
 ### Metric 2: Incident Categories & Clinical Acuity
+
 - **English Title**: Medical Categories & ESI Triage Distribution
 - **Arabic Title**: تصنيفات الحالات الطبية ومستويات الخطورة
 - **Mathematical Formula**:
@@ -50,6 +52,7 @@ This document specifies the operational reporting and analytics architecture for
 ---
 
 ### Metric 3: Geographic Distribution
+
 - **English Title**: Geographic Distribution across Jordan Governorates
 - **Arabic Title**: التوزيع الجغرافي حسب المحافظات الأردنية
 - **Mathematical Formula**:
@@ -62,6 +65,7 @@ This document specifies the operational reporting and analytics architecture for
 ---
 
 ### Metric 4: Incident Status Lifecycle Distribution
+
 - **English Title**: Incident Lifecycle Status Distribution (12 States)
 - **Arabic Title**: توزيع الحالات عبر دورة حياة البلاغ
 - **Mathematical Formula**:
@@ -73,6 +77,7 @@ This document specifies the operational reporting and analytics architecture for
 ---
 
 ### Metric 5: Assignment Statistics
+
 - **English Title**: Dispatcher & Proximity Assignment Statistics
 - **Arabic Title**: إحصاءات التعيين وتوجيه الفرق الإسعافية
 - **Mathematical Formulas**:
@@ -86,6 +91,7 @@ This document specifies the operational reporting and analytics architecture for
 ---
 
 ### Metric 6: Completion Rates & Baseline Governance
+
 - **English Title**: Incident Completion, Closure & Cancellation Rates
 - **Arabic Title**: معدلات الإنجاز والإغلاق وأسباب الإلغاء
 - **Mathematical Formulas**:
@@ -100,6 +106,7 @@ This document specifies the operational reporting and analytics architecture for
 ---
 
 ### Metric 7: Data Freshness & Telemetry SLA
+
 - **English Title**: Telemetry Signal Freshness & GPS Precision SLA
 - **Arabic Title**: جاهزية وحداثة إشارات التتبع الجغرافي GPS
 - **Mathematical Formulas**:
@@ -115,6 +122,7 @@ This document specifies the operational reporting and analytics architecture for
 ---
 
 ### Metric 8: System Delivery Failures & Technical Error Rates
+
 - **English Title**: System Delivery Failures & Technical Error Rates
 - **Arabic Title**: إخفاقات التسليم البرمجي والأخطاء التقنية
 - **Mathematical Formula**:
@@ -132,23 +140,25 @@ This document specifies the operational reporting and analytics architecture for
 
 ## 3. Role-Based Access Control (RBAC) Matrix
 
-| Platform Role | View National Reports | View Scoped Org Reports | Export Reports (CSV/JSON) | View Definitions |
-|---|:---:|:---:|:---:|:---:|
-| `system_admin` | ✅ Full | ✅ Full | ✅ Full (Audited) | ✅ Full |
-| `dispatcher` | ✅ Full | ✅ Scoped | ✅ Full (Audited) | ✅ Full |
-| `medical_supervisor` | ✅ Full | ✅ Scoped | ✅ Full (Audited) | ✅ Full |
-| `org_admin` | ❌ Blocked (403) | ✅ Own Org Only | ✅ Own Org (Audited) | ✅ Full |
-| `verified_responder` | ❌ Blocked (403) | ❌ Blocked (403) | ❌ Blocked (403) | ❌ Blocked |
-| `citizen` | ❌ Blocked (403) | ❌ Blocked (403) | ❌ Blocked (403) | ❌ Blocked |
+| Platform Role        | View National Reports | View Scoped Org Reports | Export Reports (CSV/JSON) | View Definitions |
+| -------------------- | :-------------------: | :---------------------: | :-----------------------: | :--------------: |
+| `system_admin`       |        ✅ Full        |         ✅ Full         |     ✅ Full (Audited)     |     ✅ Full      |
+| `dispatcher`         |        ✅ Full        |        ✅ Scoped        |     ✅ Full (Audited)     |     ✅ Full      |
+| `medical_supervisor` |        ✅ Full        |        ✅ Scoped        |     ✅ Full (Audited)     |     ✅ Full      |
+| `org_admin`          |   ❌ Blocked (403)    |     ✅ Own Org Only     |   ✅ Own Org (Audited)    |     ✅ Full      |
+| `verified_responder` |   ❌ Blocked (403)    |    ❌ Blocked (403)     |     ❌ Blocked (403)      |    ❌ Blocked    |
+| `citizen`            |   ❌ Blocked (403)    |    ❌ Blocked (403)     |     ❌ Blocked (403)      |    ❌ Blocked    |
 
 ---
 
 ## 4. API Endpoints
 
 ### 1. `GET /api/v1/reports/operational`
+
 Returns complete aggregated report.
 
 **Parameters**:
+
 - `preset`: `24h`, `7d`, `30d`, `90d`, `custom`.
 - `start_date`: ISO timestamp (optional).
 - `end_date`: ISO timestamp (optional).
@@ -156,24 +166,29 @@ Returns complete aggregated report.
 - `organization_id`: Scoped organization UUID.
 
 **Headers**:
+
 - `Authorization: Bearer <JWT>`
 - `X-Correlation-ID: <string>`
 
 ---
 
 ### 2. `GET /api/v1/reports/definitions`
+
 Returns formal definitions, formulas, and baseline requirements for all 8 metrics.
 
 ---
 
 ### 3. `GET /api/v1/reports/export`
+
 Exports authorized reports in `csv` or `json` format.
 
 **Parameters**:
+
 - `format`: `csv` or `json`.
 - `preset`, `start_date`, `end_date`, `governorate`, `organization_id`.
 
 **Response**:
+
 - File stream with `Content-Disposition: attachment; filename="med_rescue_report_<report_id>.<ext>"`.
 - Automatically logs `AuditLog` entry with action `report:export_csv` or `report:export_json`.
 

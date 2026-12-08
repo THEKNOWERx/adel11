@@ -1,4 +1,5 @@
 # Apple App Store Submission Checklist: MED-RESCUE
+
 **Document ID**: `STORE-CHK-APPLE-006`  
 **Version**: 1.0.0  
 **Applications Covered**: `jo.medrescue.citizen` & `jo.medrescue.responder`  
@@ -9,26 +10,26 @@
 
 ## 1. App Store Connect Application Information
 
-| Step ID | Verification Item | Specific Criteria | Citizen App | Responder App | Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **AP-INF-01** | **Bundle Identifier Alignment** | Matches production bundle ID in Xcode / Expo config. | `jo.medrescue.citizen` | `jo.medrescue.responder` | `[VERIFIED]` |
-| **AP-INF-02** | **App Title (Max 30 Chars)** | Concise, branded, bilingual support. | `MED-RESCUE: Jordan Emergency` | `MED-RESCUE Responder` | `[VERIFIED]` |
-| **AP-INF-03** | **Subtitle (Max 30 Chars)** | Clear value proposition without keyword stuffing. | `Jordan ER & First-Aid Guide` | `Field Triage & Proximity Tool` | `[VERIFIED]` |
-| **AP-INF-04** | **Primary & Secondary Category** | Primary: Medical / Secondary: Navigation (Citizen) or Business (Responder). | Medical / Navigation | Medical / Business | `[VERIFIED]` |
-| **AP-INF-05** | **Content Rights Attestation** | Affirm ownership and institutional license from MoH Jordan. | Form Signed | Form Signed | `[VERIFIED]` |
-| **AP-INF-06** | **Age Rating Declaration** | Set to 12+ (Citizen: Medical Reference) / 17+ (Responder: Emergency Triage). | 12+ | 17+ | `[VERIFIED]` |
+| Step ID       | Verification Item                | Specific Criteria                                                            | Citizen App                    | Responder App                   | Status       |
+| :------------ | :------------------------------- | :--------------------------------------------------------------------------- | :----------------------------- | :------------------------------ | :----------- |
+| **AP-INF-01** | **Bundle Identifier Alignment**  | Matches production bundle ID in Xcode / Expo config.                         | `jo.medrescue.citizen`         | `jo.medrescue.responder`        | `[VERIFIED]` |
+| **AP-INF-02** | **App Title (Max 30 Chars)**     | Concise, branded, bilingual support.                                         | `MED-RESCUE: Jordan Emergency` | `MED-RESCUE Responder`          | `[VERIFIED]` |
+| **AP-INF-03** | **Subtitle (Max 30 Chars)**      | Clear value proposition without keyword stuffing.                            | `Jordan ER & First-Aid Guide`  | `Field Triage & Proximity Tool` | `[VERIFIED]` |
+| **AP-INF-04** | **Primary & Secondary Category** | Primary: Medical / Secondary: Navigation (Citizen) or Business (Responder).  | Medical / Navigation           | Medical / Business              | `[VERIFIED]` |
+| **AP-INF-05** | **Content Rights Attestation**   | Affirm ownership and institutional license from MoH Jordan.                  | Form Signed                    | Form Signed                     | `[VERIFIED]` |
+| **AP-INF-06** | **Age Rating Declaration**       | Set to 12+ (Citizen: Medical Reference) / 17+ (Responder: Emergency Triage). | 12+                            | 17+                             | `[VERIFIED]` |
 
 ---
 
 ## 2. Visual Assets & Media Specifications
 
-| Step ID | Asset Requirement | Technical Specification | Citizen App | Responder App | Status |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **AP-AS-01** | **App Store Icon** | 1024 x 1024 px, PNG, zero alpha transparency, 72 dpi. | Verified (No Alpha) | Verified (No Alpha) | `[VERIFIED]` |
-| **AP-AS-02** | **6.7" iPhone Display Screenshots** | 1290 x 2796 px (or 1179 x 2556 px), portrait, localized captions. | 5 Slides Verified | 5 Slides Verified | `[VERIFIED]` |
-| **AP-AS-03** | **6.5" iPhone Display Screenshots** | 1242 x 2688 px, portrait, crisp text rendering. | 5 Slides Formatted | 5 Slides Formatted | `[VERIFIED]` |
-| **AP-AS-04** | **12.9" iPad Pro Screenshots** | 2048 x 2732 px (if tablet binary enabled, otherwise disabled). | Verified Portrait | Verified Portrait | `[VERIFIED]` |
-| **AP-AS-05** | **Zero Real Patient Data** | Rigorous inspection ensuring all names, numbers, and notes are synthetic. | Zero PHI Confirmed | Zero PHI Confirmed | `[VERIFIED]` |
+| Step ID      | Asset Requirement                   | Technical Specification                                                   | Citizen App         | Responder App       | Status       |
+| :----------- | :---------------------------------- | :------------------------------------------------------------------------ | :------------------ | :------------------ | :----------- |
+| **AP-AS-01** | **App Store Icon**                  | 1024 x 1024 px, PNG, zero alpha transparency, 72 dpi.                     | Verified (No Alpha) | Verified (No Alpha) | `[VERIFIED]` |
+| **AP-AS-02** | **6.7" iPhone Display Screenshots** | 1290 x 2796 px (or 1179 x 2556 px), portrait, localized captions.         | 5 Slides Verified   | 5 Slides Verified   | `[VERIFIED]` |
+| **AP-AS-03** | **6.5" iPhone Display Screenshots** | 1242 x 2688 px, portrait, crisp text rendering.                           | 5 Slides Formatted  | 5 Slides Formatted  | `[VERIFIED]` |
+| **AP-AS-04** | **12.9" iPad Pro Screenshots**      | 2048 x 2732 px (if tablet binary enabled, otherwise disabled).            | Verified Portrait   | Verified Portrait   | `[VERIFIED]` |
+| **AP-AS-05** | **Zero Real Patient Data**          | Rigorous inspection ensuring all names, numbers, and notes are synthetic. | Zero PHI Confirmed  | Zero PHI Confirmed  | `[VERIFIED]` |
 
 ---
 
@@ -87,9 +88,9 @@ Contact for Review Team:
 
 ## 5. Version Release Protocol
 
-* **Version Release Option Selected**: **"Manually release this version"**  
-  *(Never select "Automatically release" to ensure strict coordination with Ministry of Health press releases and field readiness).*
-* **Phased Release for Automatic Updates**: Enabled over 7 days for existing TestFlight/Pilot users.
+- **Version Release Option Selected**: **"Manually release this version"**  
+  _(Never select "Automatically release" to ensure strict coordination with Ministry of Health press releases and field readiness)._
+- **Phased Release for Automatic Updates**: Enabled over 7 days for existing TestFlight/Pilot users.
 
 ---
 

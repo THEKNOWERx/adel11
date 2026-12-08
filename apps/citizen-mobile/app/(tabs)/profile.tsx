@@ -10,16 +10,11 @@ import {
   Alert,
 } from 'react-native';
 import { router } from 'expo-router';
-import {
-  useTheme,
-  AppHeader,
-  BottomNavigation,
-  PrimaryButton,
-} from '@med-rescue/ui-components';
+import { useTheme, AppHeader, BottomNavigation } from '@med-rescue/ui-components';
 import { useAuth } from '../../src/auth/AuthContext';
 
 export default function ProfileScreen() {
-  const { tokens, t, isRTL, toggleLocale } = useTheme();
+  const { t, isRTL } = useTheme();
   const { user, isAuthenticated, logout } = useAuth();
 
   const handleLogout = () => {
@@ -36,13 +31,19 @@ export default function ProfileScreen() {
             router.replace('/(auth)/login');
           },
         },
-      ]
+      ],
     );
   };
 
   const navItems = [
     { id: 'home', labelAr: 'الرئيسية', labelEn: 'Home', iconName: 'home' },
-    { id: 'emergency', labelAr: 'طوارئ', labelEn: 'Emergency', iconName: 'alert', isEmergencySos: true },
+    {
+      id: 'emergency',
+      labelAr: 'طوارئ',
+      labelEn: 'Emergency',
+      iconName: 'alert',
+      isEmergencySos: true,
+    },
     { id: 'map', labelAr: 'الخريطة', labelEn: 'Map', iconName: 'map' },
     { id: 'firstAid', labelAr: 'الإسعافات', labelEn: 'First Aid', iconName: 'heart' },
     { id: 'profile', labelAr: 'حسابي', labelEn: 'Profile', iconName: 'user' },
@@ -61,18 +62,13 @@ export default function ProfileScreen() {
       />
 
       <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          { direction: isRTL ? 'rtl' : 'ltr' },
-        ]}
+        contentContainerStyle={[styles.scrollContent, { direction: isRTL ? 'rtl' : 'ltr' }]}
         showsVerticalScrollIndicator={false}
       >
         {/* User Card */}
         <View style={styles.userCard}>
           <View style={styles.avatarCircle}>
-            <Text style={styles.avatarText}>
-              {user?.fullName ? user.fullName.charAt(0) : '👤'}
-            </Text>
+            <Text style={styles.avatarText}>{user?.fullName ? user.fullName.charAt(0) : '👤'}</Text>
           </View>
 
           <View style={styles.userInfo}>
@@ -83,8 +79,18 @@ export default function ProfileScreen() {
               {user?.phoneNumber || t('لم يتم تسجيل الدخول بعد', 'Not logged in')}
             </Text>
             <View style={styles.badgeRow}>
-              <View style={[styles.statusBadge, isAuthenticated ? styles.verifiedBadge : styles.guestBadge]}>
-                <Text style={[styles.statusBadgeText, isAuthenticated ? styles.verifiedText : styles.guestText]}>
+              <View
+                style={[
+                  styles.statusBadge,
+                  isAuthenticated ? styles.verifiedBadge : styles.guestBadge,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.statusBadgeText,
+                    isAuthenticated ? styles.verifiedText : styles.guestText,
+                  ]}
+                >
                   {isAuthenticated ? t('✓ هاتف موثق', '✓ Verified Phone') : t('حساب زائر', 'Guest')}
                 </Text>
               </View>
@@ -92,10 +98,7 @@ export default function ProfileScreen() {
           </View>
 
           {!isAuthenticated && (
-            <TouchableOpacity
-              style={styles.loginPill}
-              onPress={() => router.push('/(auth)/login')}
-            >
+            <TouchableOpacity style={styles.loginPill} onPress={() => router.push('/(auth)/login')}>
               <Text style={styles.loginPillText}>{t('دخول', 'Login')}</Text>
             </TouchableOpacity>
           )}
@@ -103,16 +106,22 @@ export default function ProfileScreen() {
 
         {/* Section 1: Emergency & Medical Shortcuts */}
         <View style={styles.menuSection}>
-          <Text style={styles.sectionTitle}>{t('الملف الطبي والطوارئ', 'Medical & Emergency')}</Text>
+          <Text style={styles.sectionTitle}>
+            {t('الملف الطبي والطوارئ', 'Medical & Emergency')}
+          </Text>
 
-          <TouchableOpacity
-            style={styles.menuItem}
-            onPress={() => router.push('/emergency-info')}
-          >
+          <TouchableOpacity style={styles.menuItem} onPress={() => router.push('/emergency-info')}>
             <Text style={styles.menuIcon}>🩸</Text>
             <View style={styles.menuTextWrap}>
-              <Text style={styles.menuItemTitle}>{t('الهوية الطبية للطوارئ (Medical ID)', 'Emergency Medical ID')}</Text>
-              <Text style={styles.menuItemSubtitle}>{t('فصيلة الدم، الحساسية، والأمراض المزمنة', 'Blood type, allergies, chronic conditions')}</Text>
+              <Text style={styles.menuItemTitle}>
+                {t('الهوية الطبية للطوارئ (Medical ID)', 'Emergency Medical ID')}
+              </Text>
+              <Text style={styles.menuItemSubtitle}>
+                {t(
+                  'فصيلة الدم، الحساسية، والأمراض المزمنة',
+                  'Blood type, allergies, chronic conditions',
+                )}
+              </Text>
             </View>
             <Text style={styles.menuArrow}>{isRTL ? '◀' : '▶'}</Text>
           </TouchableOpacity>
@@ -123,20 +132,28 @@ export default function ProfileScreen() {
           >
             <Text style={styles.menuIcon}>📞</Text>
             <View style={styles.menuTextWrap}>
-              <Text style={styles.menuItemTitle}>{t('جهات اتصال الطوارئ', 'Emergency Contacts')}</Text>
-              <Text style={styles.menuItemSubtitle}>{t('الأقارب الذين يتم إشعارهم عند استغاثة SOS', 'Next of kin notified on SOS trigger')}</Text>
+              <Text style={styles.menuItemTitle}>
+                {t('جهات اتصال الطوارئ', 'Emergency Contacts')}
+              </Text>
+              <Text style={styles.menuItemSubtitle}>
+                {t(
+                  'الأقارب الذين يتم إشعارهم عند استغاثة SOS',
+                  'Next of kin notified on SOS trigger',
+                )}
+              </Text>
             </View>
             <Text style={styles.menuArrow}>{isRTL ? '◀' : '▶'}</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={styles.menuItem}
-            onPress={() => router.push('/notifications')}
-          >
+          <TouchableOpacity style={styles.menuItem} onPress={() => router.push('/notifications')}>
             <Text style={styles.menuIcon}>🔔</Text>
             <View style={styles.menuTextWrap}>
-              <Text style={styles.menuItemTitle}>{t('الإنذارات والإشعارات', 'Alerts & Notifications')}</Text>
-              <Text style={styles.menuItemSubtitle}>{t('تحذيرات الدفاع المدني وبلاغات الطوارئ', 'Civil defense warnings and updates')}</Text>
+              <Text style={styles.menuItemTitle}>
+                {t('الإنذارات والإشعارات', 'Alerts & Notifications')}
+              </Text>
+              <Text style={styles.menuItemSubtitle}>
+                {t('تحذيرات الدفاع المدني وبلاغات الطوارئ', 'Civil defense warnings and updates')}
+              </Text>
             </View>
             <Text style={styles.menuArrow}>{isRTL ? '◀' : '▶'}</Text>
           </TouchableOpacity>
@@ -153,7 +170,9 @@ export default function ProfileScreen() {
             <Text style={styles.menuIcon}>🌐</Text>
             <View style={styles.menuTextWrap}>
               <Text style={styles.menuItemTitle}>{t('لغة التطبيق', 'App Language')}</Text>
-              <Text style={styles.menuItemSubtitle}>{isRTL ? 'العربية (الأردن)' : 'English (US)'}</Text>
+              <Text style={styles.menuItemSubtitle}>
+                {isRTL ? 'العربية (الأردن)' : 'English (US)'}
+              </Text>
             </View>
             <Text style={styles.menuArrow}>{isRTL ? '◀' : '▶'}</Text>
           </TouchableOpacity>
@@ -164,8 +183,12 @@ export default function ProfileScreen() {
           >
             <Text style={styles.menuIcon}>🔒</Text>
             <View style={styles.menuTextWrap}>
-              <Text style={styles.menuItemTitle}>{t('إعدادات الخصوصية وحماية البيانات', 'Privacy & Data Protection')}</Text>
-              <Text style={styles.menuItemSubtitle}>{t('إدارة مشاركة الموقع وحذف البيانات', 'Manage GPS sharing and data consent')}</Text>
+              <Text style={styles.menuItemTitle}>
+                {t('إعدادات الخصوصية وحماية البيانات', 'Privacy & Data Protection')}
+              </Text>
+              <Text style={styles.menuItemSubtitle}>
+                {t('إدارة مشاركة الموقع وحذف البيانات', 'Manage GPS sharing and data consent')}
+              </Text>
             </View>
             <Text style={styles.menuArrow}>{isRTL ? '◀' : '▶'}</Text>
           </TouchableOpacity>
@@ -174,7 +197,9 @@ export default function ProfileScreen() {
         {/* Logout or Login Button */}
         {isAuthenticated && (
           <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-            <Text style={styles.logoutButtonText}>{t('تسجيل الخروج من الحساب', 'Sign Out of Account')}</Text>
+            <Text style={styles.logoutButtonText}>
+              {t('تسجيل الخروج من الحساب', 'Sign Out of Account')}
+            </Text>
           </TouchableOpacity>
         )}
 
@@ -253,6 +278,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
+  },
+  statusBadgeText: {
+    fontSize: 11,
   },
   verifiedBadge: {
     backgroundColor: '#ECFDF5',

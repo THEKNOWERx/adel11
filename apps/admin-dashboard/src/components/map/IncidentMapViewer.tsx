@@ -5,11 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { Card, CardHeader, CardContent } from '../ui/Card';
 import { Badge, StatusBadge, EsiBadge } from '../ui/Badge';
 import { Button } from '../ui/Button';
-import {
-  IncidentRecord,
-  ResponderRecord,
-  FacilityRecord,
-} from '../../services/syntheticData';
+import { IncidentRecord, ResponderRecord, FacilityRecord } from '../../services/syntheticData';
 
 interface MapViewerProps {
   incidents: IncidentRecord[];
@@ -18,7 +14,7 @@ interface MapViewerProps {
 }
 
 export function IncidentMapViewer({ incidents, responders, facilities }: MapViewerProps) {
-  const { t, isRTL } = useLanguage();
+  const { t } = useLanguage();
 
   const [showIncidents, setShowIncidents] = useState(true);
   const [showResponders, setShowResponders] = useState(true);
@@ -30,15 +26,13 @@ export function IncidentMapViewer({ incidents, responders, facilities }: MapView
   } | null>(null);
 
   const filteredIncidents = incidents.filter(
-    (i) => selectedGovernorate === 'ALL' || i.governorate === selectedGovernorate
+    (i) => selectedGovernorate === 'ALL' || i.governorate === selectedGovernorate,
   );
 
-  const filteredResponders = responders.filter(
-    (r) => r.isOnDuty && Boolean(r.currentLocation)
-  );
+  const filteredResponders = responders.filter((r) => r.isOnDuty && Boolean(r.currentLocation));
 
   const filteredFacilities = facilities.filter(
-    (f) => selectedGovernorate === 'ALL' || f.governorate === selectedGovernorate
+    (f) => selectedGovernorate === 'ALL' || f.governorate === selectedGovernorate,
   );
 
   return (
@@ -48,7 +42,9 @@ export function IncidentMapViewer({ incidents, responders, facilities }: MapView
         {/* Layer Filters HUD */}
         <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-bold text-slate-700">{t('طبقات الخريطة:', 'Map Layers:')}</span>
+            <span className="text-xs font-bold text-slate-700">
+              {t('طبقات الخريطة:', 'Map Layers:')}
+            </span>
             <button
               onClick={() => setShowIncidents(!showIncidents)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
@@ -104,10 +100,16 @@ export function IncidentMapViewer({ incidents, responders, facilities }: MapView
           <div className="flex justify-between items-start z-10">
             <div className="bg-slate-900/90 backdrop-blur-md px-3.5 py-2 rounded-xl border border-slate-700 text-xs">
               <div className="text-sky-400 font-bold">
-                {t('نظام الملاحة الجغرافية الموحد (WGS84 EPSG:4326)', 'Unified GIS Coordinate Grid')}
+                {t(
+                  'نظام الملاحة الجغرافية الموحد (WGS84 EPSG:4326)',
+                  'Unified GIS Coordinate Grid',
+                )}
               </div>
               <div className="text-slate-400 text-[11px] mt-0.5">
-                {t('المركز: المملكة الأردنية الهاشمية (31.95°N, 35.91°E)', 'Jordan National Center')}
+                {t(
+                  'المركز: المملكة الأردنية الهاشمية (31.95°N, 35.91°E)',
+                  'Jordan National Center',
+                )}
               </div>
             </div>
 
@@ -128,13 +130,19 @@ export function IncidentMapViewer({ incidents, responders, facilities }: MapView
                   className="bg-slate-900/85 hover:bg-slate-800 cursor-pointer p-3 rounded-xl border border-rose-500/40 hover:border-rose-400 transition-all shadow-lg"
                 >
                   <div className="flex items-center justify-between gap-1 mb-1.5">
-                    <span className="text-rose-400 font-bold text-xs truncate">🚨 {inc.incidentNumber}</span>
+                    <span className="text-rose-400 font-bold text-xs truncate">
+                      🚨 {inc.incidentNumber}
+                    </span>
                     <EsiBadge level={inc.severityLevel} />
                   </div>
-                  <p className="text-slate-200 text-xs font-medium line-clamp-1">{inc.description}</p>
+                  <p className="text-slate-200 text-xs font-medium line-clamp-1">
+                    {inc.description}
+                  </p>
                   <div className="text-[11px] text-slate-400 mt-1 flex justify-between">
                     <span>{inc.governorate}</span>
-                    <span>{inc.latitude.toFixed(3)}°N, {inc.longitude.toFixed(3)}°E</span>
+                    <span>
+                      {inc.latitude.toFixed(3)}°N, {inc.longitude.toFixed(3)}°E
+                    </span>
                   </div>
                 </div>
               ))}
@@ -148,7 +156,9 @@ export function IncidentMapViewer({ incidents, responders, facilities }: MapView
                     key={resp.id}
                     onClick={() => setSelectedItem({ type: 'responder', data: resp })}
                     className={`bg-slate-900/85 hover:bg-slate-800 cursor-pointer p-3 rounded-xl border transition-all shadow-lg ${
-                      isLive ? 'border-emerald-500/50 hover:border-emerald-400' : 'border-amber-500/40'
+                      isLive
+                        ? 'border-emerald-500/50 hover:border-emerald-400'
+                        : 'border-amber-500/40'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1 mb-1.5">
@@ -189,8 +199,16 @@ export function IncidentMapViewer({ incidents, responders, facilities }: MapView
 
           {/* Bottom Coordinate Bar & Legal Guardrail */}
           <div className="flex flex-col sm:flex-row justify-between items-center text-[11px] text-slate-400 bg-slate-900/80 px-4 py-2 rounded-xl border border-slate-800 gap-2 z-10">
-            <span>🔒 {t('نظام مراقبة جغرافي محمي بموجب قانون حماية البيانات الأردني (حذف تلقائي بعد 24 ساعة)', 'Telemetry auto-purged after 24 hours under Jordan PDPL')}</span>
-            <span>{t('نطاق التغطية: المملكة الأردنية الهاشمية', 'Jordan National Boundary Protected')}</span>
+            <span>
+              🔒{' '}
+              {t(
+                'نظام مراقبة جغرافي محمي بموجب قانون حماية البيانات الأردني (حذف تلقائي بعد 24 ساعة)',
+                'Telemetry auto-purged after 24 hours under Jordan PDPL',
+              )}
+            </span>
+            <span>
+              {t('نطاق التغطية: المملكة الأردنية الهاشمية', 'Jordan National Boundary Protected')}
+            </span>
           </div>
         </div>
       </div>
@@ -200,7 +218,11 @@ export function IncidentMapViewer({ incidents, responders, facilities }: MapView
         <Card className="h-full flex flex-col">
           <CardHeader
             title={t('تفاصيل الموقع المحدد', 'Location Inspector')}
-            subtitle={selectedItem ? t('بيانات المعلم الجغرافي', 'Selected point telemetries') : t('انقر على معلم لمعاينة تفاصيله', 'Click marker on map')}
+            subtitle={
+              selectedItem
+                ? t('بيانات المعلم الجغرافي', 'Selected point telemetries')
+                : t('انقر على معلم لمعاينة تفاصيله', 'Click marker on map')
+            }
           />
           <CardContent className="flex-1 flex flex-col justify-between">
             {selectedItem ? (
@@ -214,7 +236,9 @@ export function IncidentMapViewer({ incidents, responders, facilities }: MapView
                       </p>
                     </div>
                     <div>
-                      <span className="text-slate-400">{t('الحالة والأولوية:', 'Status & Triage:')}</span>
+                      <span className="text-slate-400">
+                        {t('الحالة والأولوية:', 'Status & Triage:')}
+                      </span>
                       <div className="flex gap-2 mt-1">
                         <StatusBadge status={(selectedItem.data as IncidentRecord).status} />
                         <EsiBadge level={(selectedItem.data as IncidentRecord).severityLevel} />
@@ -227,7 +251,9 @@ export function IncidentMapViewer({ incidents, responders, facilities }: MapView
                       </p>
                     </div>
                     <div>
-                      <span className="text-slate-400">{t('الإحداثيات الجغرافية:', 'GPS Coordinates:')}</span>
+                      <span className="text-slate-400">
+                        {t('الإحداثيات الجغرافية:', 'GPS Coordinates:')}
+                      </span>
                       <p className="font-mono text-slate-700 mt-0.5">
                         {(selectedItem.data as IncidentRecord).latitude.toFixed(5)}°N,{' '}
                         {(selectedItem.data as IncidentRecord).longitude.toFixed(5)}°E
@@ -243,32 +269,42 @@ export function IncidentMapViewer({ incidents, responders, facilities }: MapView
                       <p className="text-sm font-bold text-slate-900">
                         {(selectedItem.data as ResponderRecord).fullName}
                       </p>
-                      <p className="text-slate-500">{(selectedItem.data as ResponderRecord).profession}</p>
+                      <p className="text-slate-500">
+                        {(selectedItem.data as ResponderRecord).profession}
+                      </p>
                     </div>
                     <div>
-                      <span className="text-slate-400">{t('حالة الاتصال والجاهزية:', 'Connection Freshness:')}</span>
+                      <span className="text-slate-400">
+                        {t('حالة الاتصال والجاهزية:', 'Connection Freshness:')}
+                      </span>
                       <div className="mt-1">
                         <Badge
                           variant={
-                            (selectedItem.data as ResponderRecord).currentLocation?.freshnessStatus === 'LIVE'
+                            (selectedItem.data as ResponderRecord).currentLocation
+                              ?.freshnessStatus === 'LIVE'
                               ? 'live'
                               : 'stale'
                           }
                         >
-                          {(selectedItem.data as ResponderRecord).currentLocation?.freshnessStatus === 'LIVE'
+                          {(selectedItem.data as ResponderRecord).currentLocation
+                            ?.freshnessStatus === 'LIVE'
                             ? t('متصل ومباشر (LIVE)', 'Live Connection')
                             : t('إشارة قديمة (STALE)', 'Stale Coordinates')}
                         </Badge>
                       </div>
                     </div>
                     <div>
-                      <span className="text-slate-400">{t('الجهة التابع لها:', 'Organization:')}</span>
+                      <span className="text-slate-400">
+                        {t('الجهة التابع لها:', 'Organization:')}
+                      </span>
                       <p className="text-slate-800 font-medium">
                         {(selectedItem.data as ResponderRecord).organizationName}
                       </p>
                     </div>
                     <div>
-                      <span className="text-slate-400">{t('رقم ترخيص النقابة:', 'Syndicate ID:')}</span>
+                      <span className="text-slate-400">
+                        {t('رقم ترخيص النقابة:', 'Syndicate ID:')}
+                      </span>
                       <p className="text-slate-800 font-mono">
                         {(selectedItem.data as ResponderRecord).licenseNumber}
                       </p>
@@ -279,19 +315,29 @@ export function IncidentMapViewer({ incidents, responders, facilities }: MapView
                 {selectedItem.type === 'facility' && (
                   <>
                     <div>
-                      <span className="text-slate-400">{t('اسم المستشفى / المركز:', 'Facility Name:')}</span>
+                      <span className="text-slate-400">
+                        {t('اسم المستشفى / المركز:', 'Facility Name:')}
+                      </span>
                       <p className="text-sm font-bold text-slate-900">
                         {(selectedItem.data as FacilityRecord).nameAr}
                       </p>
-                      <p className="text-slate-500">{(selectedItem.data as FacilityRecord).nameEn}</p>
+                      <p className="text-slate-500">
+                        {(selectedItem.data as FacilityRecord).nameEn}
+                      </p>
                     </div>
                     <div>
                       <span className="text-slate-400">{t('العنوان:', 'Address:')}</span>
-                      <p className="text-slate-800">{(selectedItem.data as FacilityRecord).addressAr}</p>
+                      <p className="text-slate-800">
+                        {(selectedItem.data as FacilityRecord).addressAr}
+                      </p>
                     </div>
                     <div>
-                      <span className="text-slate-400">{t('هاتف الطوارئ:', 'Emergency Line:')}</span>
-                      <p className="font-bold text-[#006699]">{(selectedItem.data as FacilityRecord).phone}</p>
+                      <span className="text-slate-400">
+                        {t('هاتف الطوارئ:', 'Emergency Line:')}
+                      </span>
+                      <p className="font-bold text-[#006699]">
+                        {(selectedItem.data as FacilityRecord).phone}
+                      </p>
                     </div>
                   </>
                 )}
@@ -300,7 +346,7 @@ export function IncidentMapViewer({ incidents, responders, facilities }: MapView
               <div className="py-12 text-center text-slate-400 text-xs">
                 {t(
                   'انقر على أي بلاغ أو مستجيب ميداني في الخريطة لعرض إحداثياته الدقيقة وبياناته العملياتية.',
-                  'Select any active marker on the map to inspect live telemetries and details.'
+                  'Select any active marker on the map to inspect live telemetries and details.',
                 )}
               </div>
             )}

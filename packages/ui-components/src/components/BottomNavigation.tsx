@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-  StyleSheet,
-  ViewStyle,
-  StyleProp,
-} from 'react-native';
+import { View, Text, Pressable, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
 
 export interface TabItem {
@@ -75,25 +68,47 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
   const defaultResponderTabs: TabItem[] = [
     { id: 'dashboard', titleAr: 'لوحة القيادة', titleEn: 'Dashboard', icon: '📋' },
     { id: 'incidents', titleAr: 'البلاغات', titleEn: 'Incidents', icon: '⚡' },
-    { id: 'emergency', titleAr: 'طوارئ 911', titleEn: 'Call 911', icon: '🚨', isEmergencyCenter: true },
+    {
+      id: 'emergency',
+      titleAr: 'طوارئ 911',
+      titleEn: 'Call 911',
+      icon: '🚨',
+      isEmergencyCenter: true,
+    },
     { id: 'navigation', titleAr: 'الملاحة', titleEn: 'Navigation', icon: '🧭' },
     { id: 'history', titleAr: 'السجل', titleEn: 'History', icon: '📑' },
   ];
 
-  const baseTabs = items && items.length > 0
-    ? items.map(item => ({
-        ...item,
-        titleAr: item.titleAr || item.labelAr || '',
-        titleEn: item.titleEn || item.labelEn || '',
-        icon: item.icon || (item.iconName === 'home' ? '🏠' : item.iconName === 'alert' ? '🚨' : item.iconName === 'map' ? '📍' : item.iconName === 'heart' ? '🩹' : '👤'),
-        isEmergencyCenter: item.isEmergencyCenter || item.isEmergencySos || false,
-      }))
-    : (isResponder ? defaultResponderTabs : defaultCitizenTabs);
+  const baseTabs =
+    items && items.length > 0
+      ? items.map((item) => ({
+          ...item,
+          titleAr: item.titleAr || item.labelAr || '',
+          titleEn: item.titleEn || item.labelEn || '',
+          icon:
+            item.icon ||
+            (item.iconName === 'home'
+              ? '🏠'
+              : item.iconName === 'alert'
+                ? '🚨'
+                : item.iconName === 'map'
+                  ? '📍'
+                  : item.iconName === 'heart'
+                    ? '🩹'
+                    : '👤'),
+          isEmergencyCenter: item.isEmergencyCenter || item.isEmergencySos || false,
+        }))
+      : isResponder
+        ? defaultResponderTabs
+        : defaultCitizenTabs;
 
   // If RTL, display tabs in reading order: first tab on the right
   const displayTabs = isRTL ? [...baseTabs].reverse() : baseTabs;
 
-  const barHeight = (tokens as any)?.navigation?.bottomBarHeight || (tokens as any)?.layout?.bottomBarHeightMobile || 64;
+  const barHeight =
+    (tokens as any)?.navigation?.bottomBarHeight ||
+    (tokens as any)?.layout?.bottomBarHeightMobile ||
+    64;
 
   return (
     <View
@@ -152,8 +167,12 @@ export const BottomNavigation: React.FC<BottomNavigationProps> = ({
                 styles.tabLabel,
                 {
                   color: isActive ? tokens.colors.brand.primary : tokens.colors.neutral[400],
-                  fontWeight: isActive ? tokens.typography.fontWeight.bold : tokens.typography.fontWeight.medium,
-                  fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+                  fontWeight: isActive
+                    ? tokens.typography.fontWeight.bold
+                    : tokens.typography.fontWeight.medium,
+                  fontFamily: isRTL
+                    ? tokens.typography.fontFamily.arabic
+                    : tokens.typography.fontFamily.latin,
                   fontSize: tokens.typography.fontSize.caption2,
                 },
               ]}

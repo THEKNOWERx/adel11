@@ -107,7 +107,9 @@ class RateLimitStore:
                 is_used=True,
             )
 
-    def check_endpoint_rate_limit(self, key: str, max_requests: int = 60, window_seconds: int = 60) -> None:
+    def check_endpoint_rate_limit(
+        self, key: str, max_requests: int = 60, window_seconds: int = 60
+    ) -> None:
         """Generic sliding window rate limiter for endpoints."""
         now = datetime.now(UTC)
         history = self._endpoint_rate_limits.get(key, [])

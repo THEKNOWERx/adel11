@@ -1,7 +1,7 @@
 # MED-RESCUE — External Dependencies & Prerequisite Inventory
 
 **Audit Date**: November 21, 2026  
-**Auditor**: Independent Principal Software Engineer & Technical Auditor  
+**Auditor**: Independent Principal Software Engineer & Technical Auditor
 
 This document details all technical runtimes, third-party libraries, cloud infrastructure elements, and institutional regulatory dependencies required to operate MED-RESCUE.
 
@@ -9,16 +9,16 @@ This document details all technical runtimes, third-party libraries, cloud infra
 
 ### 1. Technology Runtime & System Dependencies
 
-| Component | Technology | Version Required | Audited Status | Dependency Impact |
-| :--- | :--- | :--- | :--- | :--- |
-| **Backend Runtime** | Python (CPython) | 3.12+ (tested on 3.14) | Installed & Verified | Core FastAPI application runtime |
-| **Mobile Runtime** | Node.js | v20 LTS / v22 LTS / v24 | Installed & Verified | Expo bundler & workspace toolchain |
-| **Mobile Framework**| Expo SDK | ~52.0.0 | Installed & Verified | Native mobile builds & cross-platform bridge |
-| **Database** | PostgreSQL | 16.x + PostGIS 3.4+ | Configured in Compose | Relational spatial persistence |
-| **Cache & Bus** | Redis | 7.x (Alpine) | Configured in Compose | Rate limiting, session, location buffer |
-| **Web Ingress** | Nginx | 1.25+ (Alpine) | Configured in Deploy | TLS termination, rate limiting, gzip |
-| **Metrics Engine** | Prometheus | 2.50+ | Configured in Compose | Real-time SLA & system telemetry |
-| **Telemetry UI** | Grafana | 10.3+ | Configured in Compose | Operational visualization dashboards |
+| Component            | Technology       | Version Required        | Audited Status        | Dependency Impact                            |
+| :------------------- | :--------------- | :---------------------- | :-------------------- | :------------------------------------------- |
+| **Backend Runtime**  | Python (CPython) | 3.12+ (tested on 3.14)  | Installed & Verified  | Core FastAPI application runtime             |
+| **Mobile Runtime**   | Node.js          | v20 LTS / v22 LTS / v24 | Installed & Verified  | Expo bundler & workspace toolchain           |
+| **Mobile Framework** | Expo SDK         | ~52.0.0                 | Installed & Verified  | Native mobile builds & cross-platform bridge |
+| **Database**         | PostgreSQL       | 16.x + PostGIS 3.4+     | Configured in Compose | Relational spatial persistence               |
+| **Cache & Bus**      | Redis            | 7.x (Alpine)            | Configured in Compose | Rate limiting, session, location buffer      |
+| **Web Ingress**      | Nginx            | 1.25+ (Alpine)          | Configured in Deploy  | TLS termination, rate limiting, gzip         |
+| **Metrics Engine**   | Prometheus       | 2.50+                   | Configured in Compose | Real-time SLA & system telemetry             |
+| **Telemetry UI**     | Grafana          | 10.3+                   | Configured in Compose | Operational visualization dashboards         |
 
 ---
 

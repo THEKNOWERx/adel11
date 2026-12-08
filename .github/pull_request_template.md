@@ -1,8 +1,11 @@
 ## 1. Description & Context
+
 <!-- Describe what this change accomplishes and link relevant issue/ADR -->
+
 Fixes / Relates to: #
 
 ## 2. Type of Change
+
 - [ ] `feat`: New feature
 - [ ] `fix`: Bug fix
 - [ ] `safety`: Medical safety / disclaimer / protocol update
@@ -11,6 +14,7 @@ Fixes / Relates to: #
 - [ ] `chore`: Tooling, CI, or dependency update
 
 ## 3. Medical Safety & Privacy Checklist (MANDATORY)
+
 - [ ] **No Real Medical Data**: Confirmed no PHI or real citizen records are introduced.
 - [ ] **No Unverified Dispatch**: Confirmed no code emits live dispatch signals to CDD/911.
 - [ ] **Non-Diagnostic**: Changes do not introduce algorithmic diagnosis or unapproved guidance.
@@ -19,7 +23,9 @@ Fixes / Relates to: #
 - [ ] **Localization**: Arabic (RTL) and English strings provided if UI is modified.
 
 ## 4. Verification & Testing
+
 <!-- Describe commands executed to test this change locally -->
+
 ```bash
 npm run typecheck
 npm run format:check

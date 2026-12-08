@@ -7,7 +7,7 @@ global:
   scrape_timeout: 10s
 
 rule_files:
-  - "alert_rules.yml"
+  - 'alert_rules.yml'
 
 alerting:
   alertmanagers:

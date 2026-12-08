@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-  Linking,
-  StyleSheet,
-  ViewStyle,
-  StyleProp,
-} from 'react-native';
+import { View, Text, Pressable, Linking, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
 
 export interface ErrorStateProps {
@@ -58,7 +50,9 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
           styles.title,
           {
             color: tokens.colors.status.error,
-            fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+            fontFamily: isRTL
+              ? tokens.typography.fontFamily.arabic
+              : tokens.typography.fontFamily.latin,
             fontSize: tokens.typography.fontSize.callout,
             textAlign: isRTL ? 'right' : 'left',
           },
@@ -73,7 +67,9 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
             styles.description,
             {
               color: tokens.colors.text.primary,
-              fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+              fontFamily: isRTL
+                ? tokens.typography.fontFamily.arabic
+                : tokens.typography.fontFamily.latin,
               fontSize: tokens.typography.fontSize.subhead,
               textAlign: isRTL ? 'right' : 'left',
             },
@@ -84,12 +80,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
       )}
 
       {/* Action Buttons */}
-      <View
-        style={[
-          styles.actionsRow,
-          { flexDirection: isRTL ? 'row-reverse' : 'row' },
-        ]}
-      >
+      <View style={[styles.actionsRow, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
         {onRetry && (
           <Pressable
             accessible={true}
@@ -101,9 +92,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
               { backgroundColor: tokens.colors.brand.primary, borderRadius: tokens.radii.sm },
             ]}
           >
-            <Text style={styles.retryText}>
-              {t('إعادة المحاولة 🔄', 'Retry 🔄')}
-            </Text>
+            <Text style={styles.retryText}>{t('إعادة المحاولة 🔄', 'Retry 🔄')}</Text>
           </Pressable>
         )}
 
@@ -122,9 +111,7 @@ export const ErrorState: React.FC<ErrorStateProps> = ({
               },
             ]}
           >
-            <Text style={styles.callText}>
-              {t('اتصال بـ 911 📞', 'Call 911 📞')}
-            </Text>
+            <Text style={styles.callText}>{t('اتصال بـ 911 📞', 'Call 911 📞')}</Text>
           </Pressable>
         )}
       </View>

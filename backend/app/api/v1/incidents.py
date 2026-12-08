@@ -110,10 +110,14 @@ async def get_incident(
 )
 async def list_incidents(
     request: Request,
-    status_filter: str | None = Query(default=None, alias="status", description="Filter by IncidentStatus"),
+    status_filter: str | None = Query(
+        default=None, alias="status", description="Filter by IncidentStatus"
+    ),
     category: str | None = Query(default=None, description="Filter by emergency category"),
     governorate: str | None = Query(default=None, description="Filter by Jordanian governorate"),
-    organization_id: uuid.UUID | None = Query(default=None, description="Filter by assigned organization"),
+    organization_id: uuid.UUID | None = Query(
+        default=None, description="Filter by assigned organization"
+    ),
     limit: int = Query(default=20, ge=1, le=100, description="Page limit"),
     offset: int = Query(default=0, ge=0, description="Page offset"),
     current_user: AuthenticatedUser = Depends(get_current_user_claims),

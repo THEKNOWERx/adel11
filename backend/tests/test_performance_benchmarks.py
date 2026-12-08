@@ -11,7 +11,6 @@ Evaluates:
 import time
 import uuid
 from datetime import timedelta
-import pytest
 
 from app.core.rate_limit import rate_limiter
 from app.core.security import create_access_token, decode_token
@@ -54,7 +53,9 @@ def test_geospatial_search_latency_over_1000_facilities():
     elapsed_ms = (time.perf_counter() - start) * 1000
 
     assert len(nearest_10) == 10
-    assert elapsed_ms < 50.0, f"Spatial scan of 1,000 facilities took {elapsed_ms:.2f}ms (exceeds 50ms SLA)"
+    assert elapsed_ms < 50.0, (
+        f"Spatial scan of 1,000 facilities took {elapsed_ms:.2f}ms (exceeds 50ms SLA)"
+    )
 
 
 def test_jwt_issuance_and_verification_throughput():
@@ -68,7 +69,9 @@ def test_jwt_issuance_and_verification_throughput():
     # Measure issuance
     start_issue = time.perf_counter()
     tokens = [
-        create_access_token(user_id, roles, permissions, session_id, expires_delta=timedelta(minutes=15))
+        create_access_token(
+            user_id, roles, permissions, session_id, expires_delta=timedelta(minutes=15)
+        )
         for _ in range(iterations)
     ]
     issue_elapsed = time.perf_counter() - start_issue
@@ -83,7 +86,9 @@ def test_jwt_issuance_and_verification_throughput():
     verify_ops = iterations / verify_elapsed
 
     assert issue_ops > 500, f"JWT issuance throughput {issue_ops:.0f} ops/s below 500 ops/s SLA"
-    assert verify_ops > 1_000, f"JWT verification throughput {verify_ops:.0f} ops/s below 1,000 ops/s SLA"
+    assert verify_ops > 1_000, (
+        f"JWT verification throughput {verify_ops:.0f} ops/s below 1,000 ops/s SLA"
+    )
 
 
 def test_sliding_window_rate_limiter_performance():
@@ -98,25 +103,31 @@ def test_sliding_window_rate_limiter_performance():
     elapsed = time.perf_counter() - start
     ops_per_second = iterations / elapsed
 
-    assert ops_per_second > 5_000, f"Rate limiter throughput {ops_per_second:.0f} ops/s below 5,000 ops/s"
+    assert ops_per_second > 5_000, (
+        f"Rate limiter throughput {ops_per_second:.0f} ops/s below 5,000 ops/s"
+    )
 
 
 def test_csv_ingestion_parsing_throughput():
     """Benchmarks CSV parsing and validation throughput over 500 medical facility records."""
     csv_rows = ["name_ar,name_en,facility_type,governorate,address_ar,latitude,longitude,phone"]
     for i in range(500):
-        csv_rows.append(f"مستشفى تجريبي {i},Test Hospital {i},PUBLIC_HOSPITAL,Amman,عمان الشميساني,31.9539,35.9106,+9626500000{i%10}")
+        csv_rows.append(
+            f"مستشفى تجريبي {i},Test Hospital {i},PUBLIC_HOSPITAL,Amman,عمان الشميساني,31.9539,35.9106,+9626500000{i % 10}"
+        )
     csv_content = "\n".join(csv_rows)
 
     start = time.perf_counter()
     parsed_records = FacilityIngestionService.parse_csv(csv_content)
     validated_records = []
     for r in parsed_records:
-        clean_rec, errors = FacilityIngestionService.validate_record(r)
+        clean_rec, _errors = FacilityIngestionService.validate_record(r)
         if clean_rec:
             validated_records.append(clean_rec)
     elapsed = time.perf_counter() - start
 
     assert len(validated_records) == 500
     records_per_sec = 500 / elapsed
-    assert records_per_sec > 500, f"Ingestion throughput {records_per_sec:.0f} records/s below 500 records/s SLA"
+    assert records_per_sec > 500, (
+        f"Ingestion throughput {records_per_sec:.0f} records/s below 500 records/s SLA"
+    )

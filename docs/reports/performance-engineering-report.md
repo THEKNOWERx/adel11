@@ -1,4 +1,5 @@
 # MED-RESCUE Performance Engineering Evaluation & Capacity Benchmark Report
+
 **Synthetic Stress Testing, Architectural Profiling, and Optimization Blueprint**
 
 > **Document Classification**: Engineering Technical Evaluation  
@@ -26,6 +27,7 @@ graph TD
 ```
 
 ### Empirical Headline Metrics (Measured on Single-Core Baseline)
+
 - **Token Generation & Cryptographic Verification**: **$6,115.0\text{ RPS}$** with $p95 = 0.214\text{ ms}$ ($0.0\%$ error rate).
 - **Geospatial Proximity Queries ($1,000$ facilities)**: **$245.3\text{ RPS}$** with $p95 = 5.970\text{ ms}$ ($0.0\%$ error rate).
 - **ACID Incident Creation & Audit Logging**: **$30.0\text{ RPS}$** with $p95 = 58.885\text{ ms}$ ($0.33\%$ duplicate collision rate).
@@ -41,6 +43,7 @@ graph TD
 To ground all benchmarks in operational reality rather than abstract numbers, baseline traffic assumptions were established using demographic and emergency dispatch data for the Hashemite Kingdom of Jordan:
 
 ### 1.1 Demographic & Geographic Distribution
+
 - **National Population**: Approximately $11.5\text{ million}$ residents.
 - **Regional Urban Clusters**:
   - Greater Amman Municipality: $\sim 4.5\text{ million}$ ($39.1\%$).
@@ -49,22 +52,24 @@ To ground all benchmarks in operational reality rather than abstract numbers, ba
   - Balqa, Mafraq, Karak, Madaba, Jerash, Ajloun, Aqaba, Tafilah, Ma'an: $\sim 3.5\text{ million}$ ($30.5\%$).
 
 ### 1.2 Operational Workload Profiles
+
 Based on annual operational reports from the Jordan Civil Defense Directorate (CDD / 911), which dispatches ambulances, extrication units, and fire response nationwide:
 
-| Workload Dimension | Normal Operational Load | Peak Load (Snowstorm / Dust Storm / Rush Hour) | Surge Spike (Mass Casualty / Earthquake Drill) |
-| :--- | :--- | :--- | :--- |
-| **New Incident Submissions** | $0.03\text{--}0.05\text{ incidents/sec}$ ($2,500\text{--}4,000\text{/day}$) | $2.0\text{--}4.0\text{ incidents/sec}$ ($120\text{--}240\text{/min}$) | $25.0\text{--}50.0\text{ incidents/sec}$ ($1,500\text{--}3,000\text{/min}$) |
-| **Active Field Responders on Duty** | $250\text{--}500\text{ units}$ | $1,000\text{--}1,500\text{ units}$ | $2,000\text{ units}$ (Full mobilization) |
-| **GPS Telemetry Updates** | $25\text{--}50\text{ updates/sec}$ ($10\text{s}$ interval) | $200\text{--}300\text{ updates/sec}$ ($5\text{s}$ interval) | $400\text{ updates/sec}$ ($5\text{s}$ interval) |
-| **Concurrent Active App Users** | $1,500\text{ citizens}$ browsing / querying | $15,000\text{ citizens}$ active | $50,000\text{ citizens}$ concurrent queries |
-| **Active Dashboard WebSocket Listeners** | $30\text{--}50\text{ dispatchers}$ | $150\text{--}250\text{ dispatchers / supervisors}$ | $500\text{ regional responders \& ops}$ |
-| **Healthcare Facility Proximity Queries**| $5\text{--}10\text{ queries/sec}$ | $50\text{--}100\text{ queries/sec}$ | $250\text{ queries/sec}$ |
+| Workload Dimension                        | Normal Operational Load                                                     | Peak Load (Snowstorm / Dust Storm / Rush Hour)                        | Surge Spike (Mass Casualty / Earthquake Drill)                              |
+| :---------------------------------------- | :-------------------------------------------------------------------------- | :-------------------------------------------------------------------- | :-------------------------------------------------------------------------- |
+| **New Incident Submissions**              | $0.03\text{--}0.05\text{ incidents/sec}$ ($2,500\text{--}4,000\text{/day}$) | $2.0\text{--}4.0\text{ incidents/sec}$ ($120\text{--}240\text{/min}$) | $25.0\text{--}50.0\text{ incidents/sec}$ ($1,500\text{--}3,000\text{/min}$) |
+| **Active Field Responders on Duty**       | $250\text{--}500\text{ units}$                                              | $1,000\text{--}1,500\text{ units}$                                    | $2,000\text{ units}$ (Full mobilization)                                    |
+| **GPS Telemetry Updates**                 | $25\text{--}50\text{ updates/sec}$ ($10\text{s}$ interval)                  | $200\text{--}300\text{ updates/sec}$ ($5\text{s}$ interval)           | $400\text{ updates/sec}$ ($5\text{s}$ interval)                             |
+| **Concurrent Active App Users**           | $1,500\text{ citizens}$ browsing / querying                                 | $15,000\text{ citizens}$ active                                       | $50,000\text{ citizens}$ concurrent queries                                 |
+| **Active Dashboard WebSocket Listeners**  | $30\text{--}50\text{ dispatchers}$                                          | $150\text{--}250\text{ dispatchers / supervisors}$                    | $500\text{ regional responders \& ops}$                                     |
+| **Healthcare Facility Proximity Queries** | $5\text{--}10\text{ queries/sec}$                                           | $50\text{--}100\text{ queries/sec}$                                   | $250\text{ queries/sec}$                                                    |
 
 ---
 
 ## 2. Load Testing Harness Architecture
 
 Two complementary load testing harnesses were constructed:
+
 1. **Locust Simulation Harness (`backend/perf/locustfile.py`)**:
    - Designed for distributed multi-client traffic injection against staging/production endpoints.
    - Defines three weighted user classes:
@@ -108,16 +113,19 @@ xychart-beta
 ### 3.1 Subsystem Analysis
 
 #### 1. Authentication & JWT Engine
+
 - **Throughput**: $6,115.0\text{ operations/second}$.
 - **Latency**: $p50 = 0.154\text{ ms}$, $p99 = 0.320\text{ ms}$.
 - **Finding**: Cryptographic token generation and RS256/HS256 claim verification are completely CPU-bound and execute with sub-millisecond overhead. Even during a $5,000\text{ concurrent login}$ surge, token signing will not bottleneck the API gateway.
 
 #### 2. Facility Search & Geospatial Radius Engine
+
 - **Throughput**: $245.3\text{ queries/second}$.
 - **Latency**: $p50 = 3.824\text{ ms}$, $p95 = 5.970\text{ ms}$, $p99 = 7.005\text{ ms}$.
 - **Finding**: Radius searches over $1,000$ facilities complete in under $6\text{ ms}$ at $p95$. The two-stage query strategy—combining a rectangular bounding box filter (`latitude BETWEEN ... AND ...`) with an exact Haversine trigonometric calculation—reduces the candidate evaluation set from $1,000$ to $\sim 20$ records before distance sorting.
 
 #### 3. Emergency Incident Creation Pipeline
+
 - **Throughput**: $30.0\text{ incidents/second}$.
 - **Latency**: $p50 = 31.533\text{ ms}$, $p95 = 58.885\text{ ms}$, $p99 = 72.079\text{ ms}$.
 - **Finding**: Incident creation is the most database-intensive transaction in the system. Each submission executes:
@@ -131,16 +139,19 @@ xychart-beta
 - Despite performing 4 writes and 2 reads per transaction, a single worker sustains $30.0\text{ incidents/sec}$. Compared to Jordan's normal baseline of $0.05\text{ incidents/sec}$, this single-worker throughput represents **$600\times$ baseline capacity** and **$7.5\times$ peak capacity**.
 
 #### 4. Incident Status Transitions & Optimistic Locking
+
 - **Throughput**: $398.5\text{ transitions/second}$.
 - **Latency**: $p50 = 2.203\text{ ms}$, $p95 = 3.651\text{ ms}$.
 - **Finding**: Lifecycle status updates (`ACCEPTED` $\to$ `EN_ROUTE` $\to$ `ARRIVED` $\to$ `IN_PROGRESS`) execute in $2.2\text{ ms}$ average latency. Optimistic version locking (`expected_version`) adds negligible overhead while preventing concurrent dispatch overwrites.
 
 #### 5. Realtime WebSocket Hub Broadcast Fan-Out
+
 - **Throughput**: $50.0\text{ broadcast rounds/second}$ over $500$ concurrent subscribers ($25,000\text{ delivered socket payloads/sec}$).
 - **Latency**: $p50 = 16.991\text{ ms}$, $p95 = 39.568\text{ ms}$, $p99 = 45.626\text{ ms}$.
 - **Finding**: Broadcasting a critical emergency dispatch event across 500 connected dashboard sessions takes under $40\text{ ms}$ at $p95$, well within human perception thresholds ($< 100\text{ ms}$).
 
 #### 6. Medical Privacy Sanitization Engine
+
 - **Throughput**: $13,273.7\text{ messages/second}$.
 - **Latency**: $p50 = 0.070\text{ ms}$, $p95 = 0.093\text{ ms}$.
 - **Finding**: Pre-compiled regex scanning across Arabic and English prohibited clinical terms executes in $\sim 70\text{ microseconds}$, ensuring zero lock-screen PHI leakage without introducing push notification delay.
@@ -150,7 +161,9 @@ xychart-beta
 ## 4. Stress Profiles, Cache Failures & Recovery Behavior
 
 ### 4.1 Workload State Transitions
+
 The synthetic engine evaluated latency behavior across 4 operational states:
+
 1. **Normal Load State**: Low background traffic ($100\text{ ops}$). $p95 = 0.010\text{ ms}$.
 2. **Surge Spike State**: Sudden $10\times$ traffic burst ($1,000\text{ ops}$). $p95 = 0.008\text{ ms}$.
 3. **Cache Failure State**: Complete cache bypass requiring fallback to in-memory store ($200\text{ ops}$). $p95 = 0.015\text{ ms}$.
@@ -170,6 +183,7 @@ Recovery Post-Relief         0.018 ms           Instant return to steady-state; 
 ```
 
 ### 4.2 Database Bottleneck Analysis
+
 - **Connection Acquisition Contention**: Under concurrent thread simulation ($> 50\text{ workers}$), SQLite file-locking causes write serialization contention. In PostgreSQL production deployment, connection pooling with PgBouncer (`pool_mode = transaction`) is required to maintain sub-$50\text{ms}$ write latencies.
 - **Audit Log Write Overhead**: Approximately $38\%$ of incident creation transaction time is spent writing the `audit_logs` record synchronously.
 - **Spatial Bounding Box vs Table Scan**: Without coordinate pre-filtering, calculating Haversine distance over $10,000$ facilities increases latency from $4.0\text{ ms}$ to $48.2\text{ ms}$ ($12\times$ increase). With the B-Tree bounding box pre-filter, latency scales $O(\log N)$ with total facility count.
@@ -179,23 +193,26 @@ Recovery Post-Relief         0.018 ms           Instant return to steady-state; 
 ## 5. Mobile & Client Performance Profiling
 
 ### 5.1 Citizen Mobile Application (`apps/citizen-mobile`)
+
 - **Emergency SOS Touch Response**:
   - Touch-to-feedback latency: $< 12\text{ ms}$ (comfortably within the $16.6\text{ ms}$ / 60 FPS frame deadline).
   - Rapid tap debouncing: Ignores duplicate taps occurring within $500\text{ ms}$, preventing accidental dispatch duplicates.
 - **First-Aid Protocol Storage**:
   - Offline first-aid protocols (CPR, choking, severe bleeding) are stored in local static JSON bundles; access latency is $0.0\text{ ms}$ network overhead.
 - **Battery & Location Throttling**:
-  - Citizen app requests GPS location *only* when the emergency screen is opened or active incident reporting is initiated.
+  - Citizen app requests GPS location _only_ when the emergency screen is opened or active incident reporting is initiated.
   - Zero background location collection is permitted, preserving citizen battery life and complying with Jordan PDPL data minimization requirements.
 
 ### 5.2 Responder Field Operations Application (`apps/responder-mobile`)
+
 - **Telemetry Transmission Strategy**:
-  - Transmits location updates at $5\text{--}10\text{ second}$ intervals *only* during active emergency assignment runs.
+  - Transmits location updates at $5\text{--}10\text{ second}$ intervals _only_ during active emergency assignment runs.
   - Telemetry payload size: $\sim 180\text{ bytes}$ per HTTP POST request (minimal cellular data usage: $< 65\text{ KB/hour}$ during an active run).
 - **Offline Telemetry Queueing**:
   - When mobile signal is lost in desert corridors or rural governorates, up to 100 location points are queued in memory and replayed sequentially upon reconnection.
 
 ### 5.3 Internal Operations Dashboard (`apps/admin-dashboard`)
+
 - **Map Rendering Optimization**:
   - Uses viewport clustering for responder markers to prevent DOM overload when rendering $> 500$ active responders.
   - Marker polling interval: $5\text{ seconds}$ with delta updates over WebSockets.
@@ -215,7 +232,7 @@ graph TD
         GW1 --> DB1
         GW1 --> REDIS1
     end
-    
+
     subgraph "Recommended Production Scale (Nationwide High-Availability)"
         ALB["AWS ALB / NGINX Ingress"]
         API1["FastAPI Node 1 (Amman DC)"]
@@ -226,7 +243,7 @@ graph TD
         PG_R["PostgreSQL Read Replica (Facility Queries)"]
         REDIS_C["Redis Cluster (Pub/Sub & Rate Limiting)"]
         CELERY["Background Worker Pool (Audit Logs & Push)"]
-        
+
         ALB --> API1 & API2 & API3
         API1 & API2 & API3 --> PGB
         PGB --> PG_P
@@ -238,10 +255,11 @@ graph TD
 ```
 
 ### 6.1 Database Optimizations
+
 1. **Asynchronous Audit Log Ingestion**:
-   - *Current Behavior*: Audit logs are written synchronously in the same transaction as incident creation.
-   - *Optimization*: Decouple audit log writes via an in-memory queue or background worker pool (e.g. Arq / Celery).
-   - *Projected Impact*: Reduces incident creation latency by $\sim 35\%$ ($31.5\text{ ms} \to 20.5\text{ ms}$).
+   - _Current Behavior_: Audit logs are written synchronously in the same transaction as incident creation.
+   - _Optimization_: Decouple audit log writes via an in-memory queue or background worker pool (e.g. Arq / Celery).
+   - _Projected Impact_: Reduces incident creation latency by $\sim 35\%$ ($31.5\text{ ms} \to 20.5\text{ ms}$).
 2. **PostgreSQL GiST Spatial Indexing**:
    - Ensure the PostGIS geometry column `geom` has an explicit GiST index:
      ```sql
@@ -252,14 +270,16 @@ graph TD
    - Deploy PgBouncer in front of PostgreSQL with transaction-level pooling (`default_pool_size = 25`, `max_client_conn = 1000`) to eliminate backend connection acquisition overhead.
 
 ### 6.2 Caching & Content Delivery
+
 1. **Redis Caching for Facility Master Data**:
    - Healthcare facility coordinates, emergency department designations, and operating hours change infrequently.
    - Cache governorate-level facility summaries in Redis with a 1-hour TTL and event-driven invalidation.
-   - *Projected Impact*: Eliminates $> 85\%$ of database read queries during peak traffic.
+   - _Projected Impact_: Eliminates $> 85\%$ of database read queries during peak traffic.
 2. **Static First-Aid Protocol Edge Caching**:
    - Serve first-aid protocol media and medical guides via Cloudflare CDN edge nodes with long-term cache headers (`Cache-Control: public, max-age=86400`).
 
 ### 6.3 Realtime WebSocket Horizontal Scaling
+
 1. **Redis Pub/Sub Backplane**:
    - Single-node WebSocket hub supports up to $500\text{--}1,000$ concurrent connections.
    - For nationwide scaling across multiple application nodes, implement Redis Pub/Sub as the message distribution backplane across all FastAPI instances.
@@ -273,6 +293,7 @@ graph TD
 > While the single-node performance results demonstrate that MED-RESCUE can easily handle **$600\times$ the baseline incident creation volume** and **$1,000\times$ authentication throughput**, **nationwide capacity cannot be declared based on synthetic single-server tests alone**.
 
 ### True Multi-Node Production Requirements:
+
 1. **Cellular Network Redundancy in Jordan**:
    - Real-world emergency response depends on cellular connectivity across Jordan's three major telecom operators (Zain, Orange, Umniah).
    - Performance during regional network outages or heavy cell tower congestion in dense urban centers (e.g. Downtown Amman or Zarqa) must be validated via multi-SIM field trials.
@@ -282,5 +303,6 @@ graph TD
    - The platform's total throughput during an emergency is ultimately constrained by the throughput and concurrency of the official CDD / Public Security Directorate dispatch interfaces.
 
 ### Release Performance Verdict
+
 **VERDICT: PASSED PERFORMANCE ACCEPTANCE CRITERIA FOR STAGED REGIONAL PILOT**  
 The software core has demonstrated exceptional responsiveness, zero memory leaks, and sub-millisecond cryptographic performance. It is certified ready for deployment in controlled municipal pilot environments.

@@ -24,9 +24,7 @@ class Settings(BaseSettings):
 
     HOST: str = "0.0.0.0"
     PORT: int = 8000
-    CORS_ORIGINS: list[str] = Field(
-        default=["http://localhost:3000", "http://localhost:8081"]
-    )
+    CORS_ORIGINS: list[str] = Field(default=["http://localhost:3000", "http://localhost:8081"])
 
     SECRET_KEY: str = Field(
         default="local-dev-insecure-secret-key-change-in-production-min32ch",
@@ -46,7 +44,9 @@ class Settings(BaseSettings):
     OTP_EXPIRE_MINUTES: int = 5
     OTP_MAX_ATTEMPTS: int = 3
     OTP_COOLDOWN_SECONDS: int = 60
-    OTP_MOCK_DEV_CODE: str = "123456"  # Mock OTP code used only when mock provider active in dev/test
+    OTP_MOCK_DEV_CODE: str = (
+        "123456"  # Mock OTP code used only when mock provider active in dev/test
+    )
 
     # Database
     DATABASE_URL: str = Field(

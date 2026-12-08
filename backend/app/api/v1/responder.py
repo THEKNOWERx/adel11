@@ -11,6 +11,7 @@ Endpoints:
 
 import uuid
 from datetime import UTC, datetime
+from typing import Any
 
 from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -40,14 +41,14 @@ router = APIRouter(prefix="/responder", tags=["Responder Operations & Location T
 
 @router.get(
     "/dashboard",
-    response_model=ApiResponseEnvelope[dict],
+    response_model=ApiResponseEnvelope[dict[str, Any]],
     summary="Access responder clinical dispatch board",
     status_code=status.HTTP_200_OK,
 )
 async def get_responder_dashboard(
     request: Request,
     current_user: AuthenticatedUser = Depends(require_role(SystemRole.VERIFIED_RESPONDER)),
-) -> ApiResponseEnvelope[dict]:
+) -> ApiResponseEnvelope[dict[str, Any]]:
     """Protected endpoint: Only verified responders may access dispatch board."""
     correlation_id = getattr(request.state, "correlation_id", "resp-dash")
     return ApiResponseEnvelope(
@@ -158,7 +159,7 @@ async def end_duty_session(
 
 @router.post(
     "/location",
-    response_model=ApiResponseEnvelope[dict],
+    response_model=ApiResponseEnvelope[dict[str, Any]],
     summary="Submit location telemetry update during active, authorized duty",
     status_code=status.HTTP_201_CREATED,
 )
@@ -167,7 +168,7 @@ async def submit_location(
     request: Request,
     current_user: AuthenticatedUser = Depends(require_role(SystemRole.VERIFIED_RESPONDER)),
     db: AsyncSession = Depends(get_db_session),
-) -> ApiResponseEnvelope[dict]:
+) -> ApiResponseEnvelope[dict[str, Any]]:
     """Submits location telemetry. Rejects submissions if responder is off duty or consent is missing."""
     correlation_id = getattr(request.state, "correlation_id", "loc-submit")
 

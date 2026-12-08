@@ -60,7 +60,7 @@ export class DutyLocationService {
    */
   public static async setDutyStatus(
     isOnDuty: boolean,
-    activeIncidentId: string | null = null
+    activeIncidentId: string | null = null,
   ): Promise<DutyLocationState> {
     this.currentState.isOnDuty = isOnDuty;
     this.currentState.activeIncidentId = activeIncidentId;
@@ -121,7 +121,7 @@ export class DutyLocationService {
    * Ingests a new GPS reading from hardware, validates borders, and sends/buffers.
    */
   public static async recordLocationUpdate(
-    coords: LocationCoordinates
+    coords: LocationCoordinates,
   ): Promise<{ success: boolean; error?: string }> {
     // 1. Guard: Never record telemetry if not tracking
     if (!this.currentState.isTrackingActive) {

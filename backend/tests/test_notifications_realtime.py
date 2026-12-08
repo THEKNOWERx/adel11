@@ -14,20 +14,20 @@ Verifies:
 11. Development safety barrier: zero real emergency notifications dispatched during development.
 """
 
-from datetime import datetime, timedelta, timezone
 import json
 import uuid
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
-from app.core.errors import ForbiddenException, NotFoundException, UnauthorizedException
+from app.core.errors import ForbiddenException, UnauthorizedException
 from app.core.security import create_access_token
 from app.models.base import Base
 from app.models.emergency import Incident
 from app.models.identity import Organization, OrganizationMember, ResponderProfile, User
-from app.models.system import DevicePushToken, Notification, NotificationPreference
+from app.models.system import DevicePushToken
 from app.permissions.rbac import AuthenticatedUser, SystemRole
 from app.schemas.notifications import (
     DeliveryStatus,
@@ -43,7 +43,6 @@ from app.services.notification_service import NotificationService
 from app.services.realtime_hub import (
     ClientConnection,
     ConnectionState,
-    RealtimeHub,
     realtime_hub,
 )
 
@@ -211,7 +210,7 @@ def notif_test_db():
     session.add(resp_profile)
 
     # 5. Incident (Citizen + Assigned to Responder in Org A)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     incident = Incident(
         id=uuid.UUID("99999999-9999-9999-9999-999999999999"),
         idempotency_key="idemp-notif-01",
@@ -250,8 +249,12 @@ def test_fcm_medical_payload_sanitization():
     """Security Requirement: Never include sensitive medical information in push payloads."""
     raw_title_ar = "حالة إسعافية: توقف القلب"
     raw_title_en = "Emergency Call: Cardiac Arrest in Progress"
-    raw_body_ar = "المريض يعاني من توقف القلب الحاد ونزيف حاد في شارع الجامعة، هاتف المرافق 0791234567"
-    raw_body_en = "Patient in cardiac arrest with severe hemorrhage on University Street, contact 0791234567"
+    raw_body_ar = (
+        "المريض يعاني من توقف القلب الحاد ونزيف حاد في شارع الجامعة، هاتف المرافق 0791234567"
+    )
+    raw_body_en = (
+        "Patient in cardiac arrest with severe hemorrhage on University Street, contact 0791234567"
+    )
 
     clean_t_ar, clean_t_en, clean_b_ar, clean_b_en, clean_data = FCMService.sanitize_payload(
         title_ar=raw_title_ar,
@@ -285,7 +288,9 @@ def test_fcm_medical_payload_sanitization():
 
 def test_development_safety_barrier_zero_real_emergency_notifications():
     """Development Safety: Do not send real emergency notifications during development."""
-    assert fcm_service.simulate_mode is True, "FCM Service MUST be in simulation mode during test/development"
+    assert fcm_service.simulate_mode is True, (
+        "FCM Service MUST be in simulation mode during test/development"
+    )
 
     res = run_coroutine(
         fcm_service.send_push_notification(
@@ -352,15 +357,19 @@ def test_delivery_lifecycle_and_no_unconfirmed_delivered_claim(notif_test_db):
 
     # When accepted by FCM gateway, state is ACCEPTED, NOT DELIVERED
     assert notif.delivery_status == DeliveryStatus.ACCEPTED.value
-    assert notif.delivered_at is None, "Must NEVER claim DELIVERED without client receipt confirmation"
+    assert notif.delivered_at is None, (
+        "Must NEVER claim DELIVERED without client receipt confirmation"
+    )
 
     # 2. Client mobile app sends delivery receipt
     receipt_delivered = NotificationDeliveryReceiptRequest(
         notification_id=notif.id,
         receipt_type="DELIVERED",
-        client_timestamp=datetime.now(timezone.utc),
+        client_timestamp=datetime.now(UTC),
     )
-    updated_notif = run_coroutine(NotificationService.handle_delivery_receipt(notif_test_db, receipt_delivered))
+    updated_notif = run_coroutine(
+        NotificationService.handle_delivery_receipt(notif_test_db, receipt_delivered)
+    )
     assert updated_notif.delivery_status == DeliveryStatus.DELIVERED.value
     assert updated_notif.delivered_at is not None
     assert updated_notif.is_read is False
@@ -369,9 +378,11 @@ def test_delivery_lifecycle_and_no_unconfirmed_delivered_claim(notif_test_db):
     receipt_opened = NotificationDeliveryReceiptRequest(
         notification_id=notif.id,
         receipt_type="OPENED",
-        client_timestamp=datetime.now(timezone.utc),
+        client_timestamp=datetime.now(UTC),
     )
-    opened_notif = run_coroutine(NotificationService.handle_delivery_receipt(notif_test_db, receipt_opened))
+    opened_notif = run_coroutine(
+        NotificationService.handle_delivery_receipt(notif_test_db, receipt_opened)
+    )
     assert opened_notif.delivery_status == DeliveryStatus.OPENED.value
     assert opened_notif.is_read is True
     assert opened_notif.read_at is not None
@@ -394,14 +405,16 @@ def test_failed_push_delivery_and_token_invalidation(notif_test_db):
         body_en="Please respond",
     )
 
-    notif = run_coroutine(NotificationService.send_notification(notif_test_db, req))
+    run_coroutine(NotificationService.send_notification(notif_test_db, req))
 
     # Verify dead token was deactivated
     token_stmt = select(DevicePushToken).where(DevicePushToken.user_id == responder_user_id)
     token_res = run_coroutine(notif_test_db.execute(token_stmt))
     token_entry = token_res.scalars().first()
 
-    assert token_entry.is_active is False, "Dead token must be deactivated upon UNREGISTERED provider error"
+    assert token_entry.is_active is False, (
+        "Dead token must be deactivated upon UNREGISTERED provider error"
+    )
 
 
 def test_unauthorized_channel_subscriptions():
@@ -537,7 +550,9 @@ def test_notification_preferences_enforcement(notif_test_db):
         sound_enabled=False,
         preferred_locale="en",
     )
-    updated_prefs = run_coroutine(NotificationService.update_user_preferences(notif_test_db, user_id, update_req))
+    updated_prefs = run_coroutine(
+        NotificationService.update_user_preferences(notif_test_db, user_id, update_req)
+    )
 
     assert updated_prefs.push_enabled is False
     assert updated_prefs.sound_enabled is False
@@ -557,7 +572,9 @@ def test_notification_preferences_enforcement(notif_test_db):
         body_en="General content",
     )
     run_coroutine(NotificationService.send_notification(notif_test_db, std_req))
-    assert len(fcm_service.get_simulated_sent_messages()) == 0, "Non-critical alert should not push when disabled"
+    assert len(fcm_service.get_simulated_sent_messages()) == 0, (
+        "Non-critical alert should not push when disabled"
+    )
 
     # 3. Critical VOIP alert bypasses push disablement due to life-safety policy
     crit_req = SendNotificationRequest(
@@ -576,4 +593,6 @@ def test_notification_preferences_enforcement(notif_test_db):
         )
     )
     run_coroutine(NotificationService.send_notification(notif_test_db, crit_req))
-    assert len(fcm_service.get_simulated_sent_messages()) == 1, "Critical VOIP alert MUST bypass user push disablement"
+    assert len(fcm_service.get_simulated_sent_messages()) == 1, (
+        "Critical VOIP alert MUST bypass user push disablement"
+    )

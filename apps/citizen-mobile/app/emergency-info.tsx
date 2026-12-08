@@ -16,24 +16,41 @@ import { EmergencyMedicalInfoSchema } from '../src/validation/profileSchemas';
 import type { EmergencyMedicalInfo } from '@med-rescue/shared-types';
 
 export default function EmergencyInfoScreen() {
-  const { tokens, t, isRTL } = useTheme();
+  const { t, isRTL } = useTheme();
 
   const [bloodType, setBloodType] = useState<EmergencyMedicalInfo['bloodType']>('O+');
   const [allergiesText, setAllergiesText] = useState('البنسلين (Penicillin)');
   const [conditionsText, setConditionsText] = useState('حساسية صدرية (Asthma)');
   const [medicationsText, setMedicationsText] = useState('بخاخ فينتولين عند اللزوم (Ventolin)');
   const [organDonor, setOrganDonor] = useState(true);
-  const [notes, setNotes] = useState('يوجد جهاز تنظيم ضربات القلب');
-  const [isSaved, setIsSaved] = useState(false);
+  const [notes] = useState('يوجد جهاز تنظيم ضربات القلب');
+  const [, setIsSaved] = useState(false);
 
   const bloodTypes: Array<EmergencyMedicalInfo['bloodType']> = [
-    'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'UNKNOWN',
+    'A+',
+    'A-',
+    'B+',
+    'B-',
+    'AB+',
+    'AB-',
+    'O+',
+    'O-',
+    'UNKNOWN',
   ];
 
   const handleSave = () => {
-    const allergies = allergiesText.split(',').map((s) => s.trim()).filter(Boolean);
-    const chronicConditions = conditionsText.split(',').map((s) => s.trim()).filter(Boolean);
-    const currentMedications = medicationsText.split(',').map((s) => s.trim()).filter(Boolean);
+    const allergies = allergiesText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const chronicConditions = conditionsText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const currentMedications = medicationsText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
 
     const validation = EmergencyMedicalInfoSchema.safeParse({
       bloodType,
@@ -54,8 +71,8 @@ export default function EmergencyInfoScreen() {
       t('تم حفظ الهوية الطبية بنجاح', 'Medical ID Saved Successfully'),
       t(
         'تم تخزين بياناتك الطبية بشكل آمن على جهازك لتسهيل وصول طواقم الإسعاف في الطوارئ.',
-        'Your medical ID is securely cached on your device for emergency first responder access.'
-      )
+        'Your medical ID is securely cached on your device for emergency first responder access.',
+      ),
     );
   };
 
@@ -76,9 +93,10 @@ export default function EmergencyInfoScreen() {
         {/* First Responder Access Banner */}
         <View style={styles.disclaimerBanner}>
           <Text style={styles.disclaimerText}>
-            🛡️ {t(
+            🛡️{' '}
+            {t(
               'هذه البيانات اختيارية ولكنها تتيح لطواقم الإسعاف والدفاع المدني التدخل الطبي الصحيح فاقد الوعي.',
-              'Optional health data that empowers paramedics to deliver rapid, safe medical care in critical emergencies.'
+              'Optional health data that empowers paramedics to deliver rapid, safe medical care in critical emergencies.',
             )}
           </Text>
         </View>
@@ -92,18 +110,10 @@ export default function EmergencyInfoScreen() {
             {bloodTypes.map((type) => (
               <TouchableOpacity
                 key={type}
-                style={[
-                  styles.bloodTypePill,
-                  bloodType === type && styles.activeBloodPill,
-                ]}
+                style={[styles.bloodTypePill, bloodType === type && styles.activeBloodPill]}
                 onPress={() => setBloodType(type)}
               >
-                <Text
-                  style={[
-                    styles.bloodTypeText,
-                    bloodType === type && styles.activeBloodText,
-                  ]}
-                >
+                <Text style={[styles.bloodTypeText, bloodType === type && styles.activeBloodText]}>
                   {type}
                 </Text>
               </TouchableOpacity>
@@ -116,7 +126,12 @@ export default function EmergencyInfoScreen() {
           <Text style={[styles.sectionTitle, { textAlign: isRTL ? 'right' : 'left' }]}>
             {t('الحساسية الدوائية والغذائية', 'Allergies & Adverse Reactions')}
           </Text>
-          <Text style={styles.fieldHint}>{t('افصل بين كل عنصر بفاصلة (مثال: بنسلين، مكسرات)', 'Separate items with commas (e.g. Penicillin, Peanuts)')}</Text>
+          <Text style={styles.fieldHint}>
+            {t(
+              'افصل بين كل عنصر بفاصلة (مثال: بنسلين، مكسرات)',
+              'Separate items with commas (e.g. Penicillin, Peanuts)',
+            )}
+          </Text>
           <TextInput
             style={styles.textArea}
             multiline
@@ -159,14 +174,16 @@ export default function EmergencyInfoScreen() {
 
         {/* 5. Organ Donor Toggle */}
         <View style={styles.card}>
-          <TouchableOpacity
-            style={styles.donorRow}
-            onPress={() => setOrganDonor(!organDonor)}
-          >
+          <TouchableOpacity style={styles.donorRow} onPress={() => setOrganDonor(!organDonor)}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.donorTitle}>{t('التبرع بالأعضاء بعد الوفاة', 'Organ Donor Registration')}</Text>
+              <Text style={styles.donorTitle}>
+                {t('التبرع بالأعضاء بعد الوفاة', 'Organ Donor Registration')}
+              </Text>
               <Text style={styles.donorSubtext}>
-                {t('تسجيل رغبتك بالتبرع الإنساني بالأعضاء كوصية طبية', 'Voluntary indication of organ donor status')}
+                {t(
+                  'تسجيل رغبتك بالتبرع الإنساني بالأعضاء كوصية طبية',
+                  'Voluntary indication of organ donor status',
+                )}
               </Text>
             </View>
             <View style={[styles.switchBox, organDonor && styles.switchBoxActive]}>

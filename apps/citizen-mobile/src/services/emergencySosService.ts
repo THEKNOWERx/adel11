@@ -10,8 +10,14 @@
  * - Graceful offline and network failure handling with immediate 911 escalation
  */
 
-import { isDispatchConfigurationValid, isWithinJordanBounds } from '../../../../packages/validation/src/index.ts';
-import type { Coordinates, JordanGovernorate } from '../../../../packages/shared-types/src/index.ts';
+import {
+  isDispatchConfigurationValid,
+  isWithinJordanBounds,
+} from '../../../../packages/validation/src/index.ts';
+import type {
+  Coordinates,
+  JordanGovernorate,
+} from '../../../../packages/shared-types/src/index.ts';
 
 export type EmergencyDialerFn = () => Promise<void>;
 
@@ -124,7 +130,7 @@ export class EmergencySosManager {
    */
   public async acquireLocation(
     provider: LocationProviderInterface,
-    resolveGovernorateFn: (lat: number, lon: number) => JordanGovernorate
+    resolveGovernorateFn: (lat: number, lon: number) => JordanGovernorate,
   ): Promise<SosLocationState> {
     this.status = 'ACQUIRING_LOCATION';
 
@@ -180,7 +186,7 @@ export class EmergencySosManager {
   public async submitIncident(
     params: EmergencySubmissionParams,
     apiClient: ApiClientInterface,
-    envConfig: { mode: string; appEnv: string; isOnline: boolean }
+    envConfig: { mode: string; appEnv: string; isOnline: boolean },
   ): Promise<EmergencySubmissionResult> {
     // A. In-Flight Submission Guard (Double-tap prevention)
     if (this.inFlightSubmission) {
@@ -230,7 +236,8 @@ export class EmergencySosManager {
         isSimulated: true,
         status: 'SUBMISSION_FAILED',
         confirmationMessageAr: 'تهيئة الإرسال غير مصرح بها في هذا الوضع. اتصل بـ 911 مباشرة.',
-        confirmationMessageEn: 'Dispatch configuration invalid in this environment. Call 911 directly.',
+        confirmationMessageEn:
+          'Dispatch configuration invalid in this environment. Call 911 directly.',
         errorMessage: 'INVALID_DISPATCH_CONFIG',
       };
     }
@@ -282,8 +289,10 @@ export class EmergencySosManager {
         success: false,
         isSimulated: true,
         status: 'SUBMISSION_FAILED',
-        confirmationMessageAr: 'تعذر تأكيد استلام البلاغ من الخادم. يرجى الاتصال فوراً برقم طوارئ الدفاع المدني 911.',
-        confirmationMessageEn: 'Failed to confirm incident with server. Dial Jordan Civil Defense (911) immediately.',
+        confirmationMessageAr:
+          'تعذر تأكيد استلام البلاغ من الخادم. يرجى الاتصال فوراً برقم طوارئ الدفاع المدني 911.',
+        confirmationMessageEn:
+          'Failed to confirm incident with server. Dial Jordan Civil Defense (911) immediately.',
         errorMessage: msg,
       };
     } finally {
@@ -294,10 +303,7 @@ export class EmergencySosManager {
   /**
    * 4. Cancellation Handling
    */
-  public async cancelEmergency(
-    reason: string,
-    apiClient?: ApiClientInterface
-  ): Promise<boolean> {
+  public async cancelEmergency(reason: string, apiClient?: ApiClientInterface): Promise<boolean> {
     if (this.activeIncidentId && apiClient?.cancelIncident) {
       try {
         await apiClient.cancelIncident(this.activeIncidentId, reason);

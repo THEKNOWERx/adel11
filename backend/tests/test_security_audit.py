@@ -12,19 +12,24 @@ Validates:
 
 import json
 import uuid
+
 import pytest
-from starlette.requests import Request
-from starlette.responses import Response
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
+from starlette.requests import Request
+from starlette.responses import Response
 
-from app.core.config import settings
-from app.core.errors import AppErrorCode, BadRequestException, ForbiddenException, RateLimitException
+from app.core.errors import (
+    AppErrorCode,
+    BadRequestException,
+    ForbiddenException,
+    RateLimitException,
+)
 from app.core.rate_limit import rate_limiter
 from app.main import correlation_and_security_headers_middleware
 from app.models.base import Base
-from app.models.emergency import Incident, IncidentLocation
-from app.models.identity import Organization, OrganizationMember, Role, User, UserRole
+from app.models.emergency import Incident
+from app.models.identity import Organization, OrganizationMember, User
 from app.permissions.rbac import AuthenticatedUser, SystemRole
 from app.schemas.incidents import IncidentStatus
 from app.services.incident_service import IncidentService
@@ -120,6 +125,7 @@ def test_security_headers_enforcement():
         ],
         "client": ("127.0.0.1", 12345),
     }
+
     async def recv():
         return {"type": "http.request", "body": b"", "more_body": False}
 
@@ -155,6 +161,7 @@ def test_request_payload_size_limit_413():
         ],
         "client": ("127.0.0.1", 12345),
     }
+
     async def recv():
         return {"type": "http.request", "body": b"", "more_body": False}
 
@@ -243,19 +250,23 @@ def test_cross_tenant_idor_incident_isolation(mock_db: MockAsyncSession):
 
     # 5. Attempt to access Incident B -> Must raise Cross-Tenant ForbiddenException
     with pytest.raises(ForbiddenException) as exc_info:
-        run_coroutine(IncidentService.get_incident(
-            incident_id=incident_b.id,
-            caller=caller_a,
-            db=mock_db,
-        ))
+        run_coroutine(
+            IncidentService.get_incident(
+                incident_id=incident_b.id,
+                caller=caller_a,
+                db=mock_db,
+            )
+        )
 
     assert exc_info.value.code == AppErrorCode.CROSS_TENANT_ACCESS_DENIED
 
     # 6. Attempt to list incidents -> Must not return Incident B
-    incidents, total = run_coroutine(IncidentService.list_incidents(
-        caller=caller_a,
-        db=mock_db,
-    ))
+    incidents, total = run_coroutine(
+        IncidentService.list_incidents(
+            caller=caller_a,
+            db=mock_db,
+        )
+    )
     assert total == 0
     assert len(incidents) == 0
 
@@ -288,19 +299,23 @@ def test_sql_injection_resilience(mock_db: MockAsyncSession):
     ]
 
     for payload in sqli_payloads:
-        incidents, total = run_coroutine(IncidentService.list_incidents(
-            caller=admin_caller,
-            governorate=payload,
-            db=mock_db,
-        ))
+        incidents, total = run_coroutine(
+            IncidentService.list_incidents(
+                caller=admin_caller,
+                governorate=payload,
+                db=mock_db,
+            )
+        )
         assert total == 0
         assert len(incidents) == 0
 
     # Ensure table was not compromised
-    incidents_all, total_all = run_coroutine(IncidentService.list_incidents(
-        caller=admin_caller,
-        db=mock_db,
-    ))
+    _incidents_all, total_all = run_coroutine(
+        IncidentService.list_incidents(
+            caller=admin_caller,
+            db=mock_db,
+        )
+    )
     assert total_all == 1
 
 
@@ -337,8 +352,8 @@ def test_websocket_concurrency_limit_protection():
 
     # Open 3 connections (allowed limit)
     c1 = run_coroutine(hub.register_connection(MockWebSocket(), test_user))
-    c2 = run_coroutine(hub.register_connection(MockWebSocket(), test_user))
-    c3 = run_coroutine(hub.register_connection(MockWebSocket(), test_user))
+    run_coroutine(hub.register_connection(MockWebSocket(), test_user))
+    run_coroutine(hub.register_connection(MockWebSocket(), test_user))
     assert len(hub._user_connections[user_id]) == 3
 
     # Attempt 4th connection -> must raise RateLimitException
@@ -350,5 +365,5 @@ def test_websocket_concurrency_limit_protection():
     # Unregister one connection -> 4th connection now permitted
     run_coroutine(hub.unregister_connection(c1.connection_id))
     assert len(hub._user_connections[user_id]) == 2
-    c4 = run_coroutine(hub.register_connection(MockWebSocket(), test_user))
+    run_coroutine(hub.register_connection(MockWebSocket(), test_user))
     assert len(hub._user_connections[user_id]) == 3

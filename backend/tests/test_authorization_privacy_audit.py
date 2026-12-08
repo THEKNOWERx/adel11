@@ -17,27 +17,33 @@ Validates:
 14. Privacy Workflow: Global Session Invalidation and Token Termination.
 """
 
-from datetime import date, datetime, timedelta, timezone
 import json
 import uuid
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
-from app.core.errors import AppErrorCode, ForbiddenException, NotFoundException
+from app.core.errors import AppErrorCode, ForbiddenException
 from app.core.rate_limit import rate_limiter
 from app.models.base import Base
-from app.models.emergency import Incident, IncidentLocation, ResponderLocation
-from app.models.identity import CitizenProfile, Organization, OrganizationMember, ResponderProfile, Role, User, UserRole
-from app.models.privacy import ConsentRecord, DataRetentionRecord, PrivacyRequest
+from app.models.emergency import Incident, ResponderLocation
+from app.models.identity import (
+    CitizenProfile,
+    Organization,
+    OrganizationMember,
+    ResponderProfile,
+    User,
+)
+from app.models.privacy import ConsentRecord, PrivacyRequest
 from app.models.system import AuditLog, DeviceSession, SystemSetting
 from app.permissions.rbac import AuthenticatedUser, SystemRole, verify_organization_access
-from app.schemas.incidents import IncidentCategory, IncidentStatus
+from app.schemas.incidents import IncidentStatus
 from app.schemas.privacy import (
     ConsentGrantRequest,
     ConsentWithdrawRequest,
     MedicalProfileUpdateRequest,
-    RetentionPurgeRequest,
 )
 from app.schemas.responder_location import StartDutySessionRequest
 from app.services.incident_service import IncidentService
@@ -125,6 +131,7 @@ def mock_db():
 # 1. Authorization Boundary Tests
 # ============================================================================
 
+
 def test_citizens_cannot_access_responder_records(mock_db: MockAsyncSession):
     """Verifies that citizen users cannot access responder duty endpoints or location records."""
     citizen_user = AuthenticatedUser(
@@ -137,11 +144,13 @@ def test_citizens_cannot_access_responder_records(mock_db: MockAsyncSession):
 
     # Attempt to start duty shift as citizen -> Must be rejected with forbidden
     with pytest.raises(ForbiddenException) as exc_info:
-        run_coroutine(ResponderLocationService.start_duty_session(
-            caller=citizen_user,
-            payload=StartDutySessionRequest(organization_id=uuid.uuid4()),
-            db=mock_db,
-        ))
+        run_coroutine(
+            ResponderLocationService.start_duty_session(
+                caller=citizen_user,
+                payload=StartDutySessionRequest(organization_id=uuid.uuid4()),
+                db=mock_db,
+            )
+        )
     assert exc_info.value.code == AppErrorCode.FORBIDDEN
 
     # Attempt to query responder location history as citizen -> Must be rejected
@@ -166,11 +175,13 @@ def test_citizens_cannot_access_responder_records(mock_db: MockAsyncSession):
     run_coroutine(mock_db.commit())
 
     with pytest.raises(ForbiddenException) as exc_info:
-        run_coroutine(ResponderLocationService.get_location_history(
-            responder_profile_id=target_responder_id,
-            caller=citizen_user,
-            db=mock_db,
-        ))
+        run_coroutine(
+            ResponderLocationService.get_location_history(
+                responder_profile_id=target_responder_id,
+                caller=citizen_user,
+                db=mock_db,
+            )
+        )
     assert exc_info.value.code == AppErrorCode.CROSS_TENANT_ACCESS_DENIED
 
 
@@ -182,8 +193,28 @@ def test_responders_cannot_access_unrelated_incidents(mock_db: MockAsyncSession)
     mock_db.add_all([u1, u2])
     run_coroutine(mock_db.flush())
 
-    p1 = ResponderProfile(id=uuid.uuid4(), user_id=u1.id, first_name="علي", last_name="المسعف", national_id_hash="h1", national_id_masked="******1111", profession="PARAMEDIC", license_number="JMA-1", verification_status="VERIFIED")
-    p2 = ResponderProfile(id=uuid.uuid4(), user_id=u2.id, first_name="عمر", last_name="المسعف", national_id_hash="h2", national_id_masked="******2222", profession="PARAMEDIC", license_number="JMA-2", verification_status="VERIFIED")
+    p1 = ResponderProfile(
+        id=uuid.uuid4(),
+        user_id=u1.id,
+        first_name="علي",
+        last_name="المسعف",
+        national_id_hash="h1",
+        national_id_masked="******1111",
+        profession="PARAMEDIC",
+        license_number="JMA-1",
+        verification_status="VERIFIED",
+    )
+    p2 = ResponderProfile(
+        id=uuid.uuid4(),
+        user_id=u2.id,
+        first_name="عمر",
+        last_name="المسعف",
+        national_id_hash="h2",
+        national_id_masked="******2222",
+        profession="PARAMEDIC",
+        license_number="JMA-2",
+        verification_status="VERIFIED",
+    )
     mock_db.add_all([p1, p2])
     run_coroutine(mock_db.flush())
 
@@ -209,18 +240,32 @@ def test_responders_cannot_access_unrelated_incidents(mock_db: MockAsyncSession)
 
     # Responder 1 attempts to access incident assigned to Responder 2 -> Must be blocked
     with pytest.raises(ForbiddenException) as exc_info:
-        run_coroutine(IncidentService.get_incident(
-            incident_id=inc.id,
-            caller=caller_resp_1,
-            db=mock_db,
-        ))
+        run_coroutine(
+            IncidentService.get_incident(
+                incident_id=inc.id,
+                caller=caller_resp_1,
+                db=mock_db,
+            )
+        )
     assert exc_info.value.code == AppErrorCode.IDOR_ACCESS_DENIED
 
 
 def test_organization_administrators_cannot_access_other_organizations(mock_db: MockAsyncSession):
     """Verifies that organization administrators are strictly isolated to their own tenant."""
-    org_a = Organization(name_ar="مستشفى البشير", name_en="Al-Bashir Hospital", org_type="MINISTRY_OF_HEALTH", code="MOH-BASHIR", is_active=True)
-    org_b = Organization(name_ar="المستشفى التخصصي", name_en="Specialty Hospital", org_type="PRIVATE_HOSPITAL", code="PVT-SPEC", is_active=True)
+    org_a = Organization(
+        name_ar="مستشفى البشير",
+        name_en="Al-Bashir Hospital",
+        org_type="MINISTRY_OF_HEALTH",
+        code="MOH-BASHIR",
+        is_active=True,
+    )
+    org_b = Organization(
+        name_ar="المستشفى التخصصي",
+        name_en="Specialty Hospital",
+        org_type="PRIVATE_HOSPITAL",
+        code="PVT-SPEC",
+        is_active=True,
+    )
     mock_db.add_all([org_a, org_b])
     run_coroutine(mock_db.flush())
 
@@ -228,7 +273,9 @@ def test_organization_administrators_cannot_access_other_organizations(mock_db: 
     mock_db.add(admin_a_user)
     run_coroutine(mock_db.flush())
 
-    member_a = OrganizationMember(organization_id=org_a.id, user_id=admin_a_user.id, membership_role="ADMIN", is_active=True)
+    member_a = OrganizationMember(
+        organization_id=org_a.id, user_id=admin_a_user.id, membership_role="ADMIN", is_active=True
+    )
     mock_db.add(member_a)
     run_coroutine(mock_db.commit())
 
@@ -240,20 +287,24 @@ def test_organization_administrators_cannot_access_other_organizations(mock_db: 
     )
 
     # Accessing own organization -> Allowed
-    own_membership = run_coroutine(verify_organization_access(
-        organization_id=org_a.id,
-        user=caller_admin_a,
-        db=mock_db,
-    ))
+    own_membership = run_coroutine(
+        verify_organization_access(
+            organization_id=org_a.id,
+            user=caller_admin_a,
+            db=mock_db,
+        )
+    )
     assert own_membership.organization_id == org_a.id
 
     # Accessing Organization B -> Blocked with 403 Cross Tenant Denied
     with pytest.raises(ForbiddenException) as exc_info:
-        run_coroutine(verify_organization_access(
-            organization_id=org_b.id,
-            user=caller_admin_a,
-            db=mock_db,
-        ))
+        run_coroutine(
+            verify_organization_access(
+                organization_id=org_b.id,
+                user=caller_admin_a,
+                db=mock_db,
+            )
+        )
     assert exc_info.value.code == AppErrorCode.CROSS_TENANT_ACCESS_DENIED
 
 
@@ -282,9 +333,15 @@ def test_super_administrators_are_subject_to_audit(mock_db: MockAsyncSession):
 
     # Simulate System Admin updating security settings
     setting_key = "security_configuration"
-    new_cfg = {"mfa_enforced": True, "session_timeout_minutes": 15, "emergency_simulation_mode": True}
+    new_cfg = {
+        "mfa_enforced": True,
+        "session_timeout_minutes": 15,
+        "emergency_simulation_mode": True,
+    }
 
-    setting = SystemSetting(key=setting_key, value=new_cfg, description="Core security settings", is_encrypted=False)
+    setting = SystemSetting(
+        key=setting_key, value=new_cfg, description="Core security settings", is_encrypted=False
+    )
     mock_db.add(setting)
 
     audit_entry = AuditLog(
@@ -297,7 +354,7 @@ def test_super_administrators_are_subject_to_audit(mock_db: MockAsyncSession):
         new_state=new_cfg,
         correlation_id="audit-sec-test-123",
         ip_address_hash="hash_127_0_0_1",
-        timestamp=datetime.now(timezone.utc),
+        timestamp=datetime.now(UTC),
     )
     mock_db.add(audit_entry)
     run_coroutine(mock_db.commit())
@@ -338,7 +395,7 @@ def test_unauthorized_users_cannot_retrieve_location_histories(mock_db: MockAsyn
         longitude=35.9106,
         geom=(35.9106, 31.9539),
         accuracy_meters=5.0,
-        recorded_at=datetime.now(timezone.utc),
+        recorded_at=datetime.now(UTC),
     )
     mock_db.add(loc1)
     run_coroutine(mock_db.commit())
@@ -352,11 +409,13 @@ def test_unauthorized_users_cannot_retrieve_location_histories(mock_db: MockAsyn
     )
 
     with pytest.raises(ForbiddenException) as exc_info:
-        run_coroutine(ResponderLocationService.get_location_history(
-            responder_profile_id=responder.id,
-            caller=unauthorized_caller,
-            db=mock_db,
-        ))
+        run_coroutine(
+            ResponderLocationService.get_location_history(
+                responder_profile_id=responder.id,
+                caller=unauthorized_caller,
+                db=mock_db,
+            )
+        )
     assert exc_info.value.code == AppErrorCode.CROSS_TENANT_ACCESS_DENIED
 
 
@@ -389,17 +448,20 @@ def test_users_cannot_retrieve_other_users_medical_information(mock_db: MockAsyn
 
     # User A requests User B's medical profile -> Must be blocked with 403 IDOR
     with pytest.raises(ForbiddenException) as exc_info:
-        run_coroutine(PrivacyService.get_medical_profile(
-            caller=caller_a,
-            target_user_id=user_b.id,
-            db=mock_db,
-        ))
+        run_coroutine(
+            PrivacyService.get_medical_profile(
+                caller=caller_a,
+                target_user_id=user_b.id,
+                db=mock_db,
+            )
+        )
     assert exc_info.value.code == AppErrorCode.IDOR_ACCESS_DENIED
 
 
 # ============================================================================
 # 2. Privacy Workflows (Jordan PDPL No. 24 of 2023)
 # ============================================================================
+
 
 def test_privacy_consent_withdrawal(mock_db: MockAsyncSession):
     """Verifies consent grant and withdrawal lifecycle under Jordan PDPL Article 5 & 8."""
@@ -409,24 +471,30 @@ def test_privacy_consent_withdrawal(mock_db: MockAsyncSession):
 
     # 1. Grant consent for telemetry
     grant_req = ConsentGrantRequest(purpose="EMERGENCY_TELEMETRY", user_agent="Mozilla/5.0")
-    consent = run_coroutine(PrivacyService.grant_consent(
-        user_id=user.id,
-        payload=grant_req,
-        client_ip="192.168.1.1",
-        db=mock_db,
-    ))
+    consent = run_coroutine(
+        PrivacyService.grant_consent(
+            user_id=user.id,
+            payload=grant_req,
+            client_ip="192.168.1.1",
+            db=mock_db,
+        )
+    )
     assert consent.is_granted is True
     assert consent.consent_purpose == "EMERGENCY_TELEMETRY"
     assert consent.revoked_at is None
 
     # 2. Withdraw consent
-    withdraw_req = ConsentWithdrawRequest(purpose="EMERGENCY_TELEMETRY", reason="User changed privacy preferences")
-    priv_req = run_coroutine(PrivacyService.withdraw_consent(
-        user_id=user.id,
-        payload=withdraw_req,
-        client_ip="192.168.1.1",
-        db=mock_db,
-    ))
+    withdraw_req = ConsentWithdrawRequest(
+        purpose="EMERGENCY_TELEMETRY", reason="User changed privacy preferences"
+    )
+    priv_req = run_coroutine(
+        PrivacyService.withdraw_consent(
+            user_id=user.id,
+            payload=withdraw_req,
+            client_ip="192.168.1.1",
+            db=mock_db,
+        )
+    )
     assert priv_req.status == "FULFILLED"
     assert priv_req.request_type == "CONSENT_WITHDRAWAL"
 
@@ -470,12 +538,14 @@ def test_privacy_data_access_request(mock_db: MockAsyncSession):
         session_id=uuid.uuid4(),
     )
 
-    export_pkg = run_coroutine(PrivacyService.export_user_data(
-        caller=caller,
-        target_user_id=user.id,
-        client_ip="192.168.1.1",
-        db=mock_db,
-    ))
+    export_pkg = run_coroutine(
+        PrivacyService.export_user_data(
+            caller=caller,
+            target_user_id=user.id,
+            client_ip="192.168.1.1",
+            db=mock_db,
+        )
+    )
 
     assert export_pkg.user_id == user.id
     assert export_pkg.phone == "+962796666662"
@@ -514,13 +584,15 @@ def test_privacy_data_correction(mock_db: MockAsyncSession):
         allergies=["Ibuprofen"],
     )
 
-    updated = run_coroutine(PrivacyService.update_medical_profile(
-        caller=caller,
-        target_user_id=user.id,
-        payload=update_payload,
-        client_ip="192.168.1.1",
-        db=mock_db,
-    ))
+    updated = run_coroutine(
+        PrivacyService.update_medical_profile(
+            caller=caller,
+            target_user_id=user.id,
+            payload=update_payload,
+            client_ip="192.168.1.1",
+            db=mock_db,
+        )
+    )
 
     assert updated.blood_type == "AB+"
     assert updated.emergency_contact_name == "Omar Mansour"
@@ -562,12 +634,14 @@ def test_privacy_deletion_with_active_incident_legal_override(mock_db: MockAsync
     )
 
     # Erasure request must be rejected with legal override status
-    res = run_coroutine(PrivacyService.request_erasure(
-        caller=caller,
-        target_user_id=user.id,
-        client_ip="192.168.1.1",
-        db=mock_db,
-    ))
+    res = run_coroutine(
+        PrivacyService.request_erasure(
+            caller=caller,
+            target_user_id=user.id,
+            client_ip="192.168.1.1",
+            db=mock_db,
+        )
+    )
 
     assert res.status == "REJECTED_LEGAL_OVERRIDE"
     assert "active emergency incident" in res.fulfillment_notes.lower()
@@ -582,7 +656,12 @@ def test_privacy_deletion_clean_execution(mock_db: MockAsyncSession):
     prof = CitizenProfile(user_id=user.id, first_name="Tareq", last_name="Nasser")
     mock_db.add(prof)
 
-    consent = ConsentRecord(user_id=user.id, consent_purpose="NON_URGENT_HEALTH_PROFILE", is_granted=True, ip_address_hash="h1")
+    consent = ConsentRecord(
+        user_id=user.id,
+        consent_purpose="NON_URGENT_HEALTH_PROFILE",
+        is_granted=True,
+        ip_address_hash="h1",
+    )
     mock_db.add(consent)
 
     session = DeviceSession(
@@ -592,7 +671,7 @@ def test_privacy_deletion_clean_execution(mock_db: MockAsyncSession):
         device_platform="IOS",
         app_version="1.0.0",
         is_revoked=False,
-        expires_at=datetime.now(timezone.utc) + timedelta(days=7),
+        expires_at=datetime.now(UTC) + timedelta(days=7),
     )
     mock_db.add(session)
     run_coroutine(mock_db.commit())
@@ -604,25 +683,39 @@ def test_privacy_deletion_clean_execution(mock_db: MockAsyncSession):
         session_id=uuid.uuid4(),
     )
 
-    res = run_coroutine(PrivacyService.request_erasure(
-        caller=caller,
-        target_user_id=user.id,
-        client_ip="192.168.1.1",
-        db=mock_db,
-    ))
+    res = run_coroutine(
+        PrivacyService.request_erasure(
+            caller=caller,
+            target_user_id=user.id,
+            client_ip="192.168.1.1",
+            db=mock_db,
+        )
+    )
 
     assert res.status == "FULFILLED"
 
     # Verify profile deleted
-    p = (run_coroutine(mock_db.execute(select(CitizenProfile).where(CitizenProfile.user_id == user.id)))).scalar_one_or_none()
+    p = (
+        run_coroutine(
+            mock_db.execute(select(CitizenProfile).where(CitizenProfile.user_id == user.id))
+        )
+    ).scalar_one_or_none()
     assert p is None
 
     # Verify consent revoked
-    c = (run_coroutine(mock_db.execute(select(ConsentRecord).where(ConsentRecord.user_id == user.id)))).scalar_one_or_none()
+    c = (
+        run_coroutine(
+            mock_db.execute(select(ConsentRecord).where(ConsentRecord.user_id == user.id))
+        )
+    ).scalar_one_or_none()
     assert c.is_granted is False
 
     # Verify session revoked
-    s = (run_coroutine(mock_db.execute(select(DeviceSession).where(DeviceSession.user_id == user.id)))).scalar_one_or_none()
+    s = (
+        run_coroutine(
+            mock_db.execute(select(DeviceSession).where(DeviceSession.user_id == user.id))
+        )
+    ).scalar_one_or_none()
     assert s.is_revoked is True
 
 
@@ -633,10 +726,20 @@ def test_privacy_retention_expiration_purge(mock_db: MockAsyncSession):
     mock_db.add(resp_user)
     run_coroutine(mock_db.flush())
 
-    responder = ResponderProfile(id=uuid.uuid4(), user_id=resp_user.id, first_name="محمود", last_name="المسعف", national_id_hash="h-purge", national_id_masked="******4444", profession="PARAMEDIC", license_number="JMA-PURGE", verification_status="VERIFIED")
+    responder = ResponderProfile(
+        id=uuid.uuid4(),
+        user_id=resp_user.id,
+        first_name="محمود",
+        last_name="المسعف",
+        national_id_hash="h-purge",
+        national_id_masked="******4444",
+        profession="PARAMEDIC",
+        license_number="JMA-PURGE",
+        verification_status="VERIFIED",
+    )
     mock_db.add(responder)
 
-    stale_time = datetime.now(timezone.utc) - timedelta(hours=48)
+    stale_time = datetime.now(UTC) - timedelta(hours=48)
     stale_loc = ResponderLocation(
         responder_profile_id=responder.id,
         latitude=31.9539,
@@ -654,13 +757,15 @@ def test_privacy_retention_expiration_purge(mock_db: MockAsyncSession):
         session_id=uuid.uuid4(),
     )
 
-    purge_res = run_coroutine(PrivacyService.execute_retention_purge(
-        table_name="responder_locations",
-        retention_days=1,
-        actor=admin_caller,
-        client_ip="127.0.0.1",
-        db=mock_db,
-    ))
+    purge_res = run_coroutine(
+        PrivacyService.execute_retention_purge(
+            table_name="responder_locations",
+            retention_days=1,
+            actor=admin_caller,
+            client_ip="127.0.0.1",
+            db=mock_db,
+        )
+    )
 
     assert purge_res.status == "PURGED_SUCCESSFULLY"
     assert purge_res.records_purged_count == 1
@@ -676,22 +781,50 @@ def test_privacy_session_termination(mock_db: MockAsyncSession):
     mock_db.add(user)
     run_coroutine(mock_db.flush())
 
-    s1 = DeviceSession(user_id=user.id, device_fingerprint_hash="f1", refresh_token_hash="r1", device_platform="ANDROID", app_version="1.0", is_revoked=False, expires_at=datetime.now(timezone.utc) + timedelta(days=1))
-    s2 = DeviceSession(user_id=user.id, device_fingerprint_hash="f2", refresh_token_hash="r2", device_platform="IOS", app_version="1.0", is_revoked=False, expires_at=datetime.now(timezone.utc) + timedelta(days=1))
+    s1 = DeviceSession(
+        user_id=user.id,
+        device_fingerprint_hash="f1",
+        refresh_token_hash="r1",
+        device_platform="ANDROID",
+        app_version="1.0",
+        is_revoked=False,
+        expires_at=datetime.now(UTC) + timedelta(days=1),
+    )
+    s2 = DeviceSession(
+        user_id=user.id,
+        device_fingerprint_hash="f2",
+        refresh_token_hash="r2",
+        device_platform="IOS",
+        app_version="1.0",
+        is_revoked=False,
+        expires_at=datetime.now(UTC) + timedelta(days=1),
+    )
     mock_db.add_all([s1, s2])
     run_coroutine(mock_db.commit())
 
-    caller = AuthenticatedUser(user_id=user.id, roles=[SystemRole.CITIZEN.value], permissions=[], session_id=uuid.uuid4())
+    caller = AuthenticatedUser(
+        user_id=user.id, roles=[SystemRole.CITIZEN.value], permissions=[], session_id=uuid.uuid4()
+    )
 
-    revoked_count = run_coroutine(PrivacyService.terminate_all_sessions(
-        caller=caller,
-        target_user_id=user.id,
-        client_ip="127.0.0.1",
-        db=mock_db,
-    ))
+    revoked_count = run_coroutine(
+        PrivacyService.terminate_all_sessions(
+            caller=caller,
+            target_user_id=user.id,
+            client_ip="127.0.0.1",
+            db=mock_db,
+        )
+    )
 
     assert revoked_count == 2
 
     # Verify both sessions are revoked
-    sessions = (run_coroutine(mock_db.execute(select(DeviceSession).where(DeviceSession.user_id == user.id)))).scalars().all()
+    sessions = (
+        (
+            run_coroutine(
+                mock_db.execute(select(DeviceSession).where(DeviceSession.user_id == user.id))
+            )
+        )
+        .scalars()
+        .all()
+    )
     assert all(s.is_revoked is True for s in sessions)

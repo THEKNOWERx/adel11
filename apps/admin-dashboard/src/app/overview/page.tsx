@@ -4,14 +4,14 @@ import React from 'react';
 import Link from 'next/link';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { Card } from '../../components/ui/Card';
-import { Badge, StatusBadge, EsiBadge } from '../../components/ui/Badge';
+import { StatusBadge, EsiBadge } from '../../components/ui/Badge';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { useQuery } from '../../hooks/useQuery';
 import { adminApiClient } from '../../services/adminApiClient';
 
 export default function OverviewPage() {
-  const { t, isRTL } = useLanguage();
+  const { t } = useLanguage();
   const { user } = useAuth();
 
   const { data: metrics, isLoading: metricsLoading } = useQuery({
@@ -34,12 +34,15 @@ export default function OverviewPage() {
           <span className="text-xl">⚠️</span>
           <div>
             <h4 className="text-sm font-semibold text-amber-800">
-              {t('بيئة تدريبية ومحاكاة عملياتية منضبطة', 'Controlled Operational Simulation & Training Environment')}
+              {t(
+                'بيئة تدريبية ومحاكاة عملياتية منضبطة',
+                'Controlled Operational Simulation & Training Environment',
+              )}
             </h4>
             <p className="text-xs text-amber-700 mt-0.5">
               {t(
                 'المنظومة متصلة بقواعد بيانات تجريبية. لا يتم إرسال أي نداءات حقيقية لجهاز الدفاع المدني 911 من هذه الواجهة.',
-                'System operates in synthetic sandbox mode. No real-world 911 dispatch calls are initiated from this console.'
+                'System operates in synthetic sandbox mode. No real-world 911 dispatch calls are initiated from this console.',
               )}
             </p>
           </div>
@@ -58,7 +61,7 @@ export default function OverviewPage() {
           <p className="text-sm text-slate-500 mt-1">
             {t(
               `مرحباً، ${user?.fullName || 'المدير'} • نطاق العمليات: ${user?.organizationName || 'المملكة الأردنية الهاشمية'}`,
-              `Welcome, ${user?.fullName || 'Administrator'} • Scope: ${user?.organizationName || 'Hashemite Kingdom of Jordan'}`
+              `Welcome, ${user?.fullName || 'Administrator'} • Scope: ${user?.organizationName || 'Hashemite Kingdom of Jordan'}`,
             )}
           </p>
         </div>
@@ -89,7 +92,7 @@ export default function OverviewPage() {
             <span className="text-lg">🚨</span>
           </div>
           <div className="mt-2 text-3xl font-extrabold text-slate-900">
-            {metricsLoading ? '...' : metrics?.totalIncidents ?? 0}
+            {metricsLoading ? '...' : (metrics?.totalIncidents ?? 0)}
           </div>
           <p className="mt-1 text-xs text-slate-500">
             {t('خلال الـ 24 ساعة الماضية', 'Past 24 hours recorded')}
@@ -104,7 +107,7 @@ export default function OverviewPage() {
             <span className="text-lg">⏳</span>
           </div>
           <div className="mt-2 text-3xl font-extrabold text-amber-600">
-            {metricsLoading ? '...' : metrics?.pendingReview ?? 0}
+            {metricsLoading ? '...' : (metrics?.pendingReview ?? 0)}
           </div>
           <p className="mt-1 text-xs text-slate-500">
             {t('تتطلب قرار فوري من المُرحّل', 'Requires dispatcher action')}
@@ -119,7 +122,7 @@ export default function OverviewPage() {
             <span className="text-lg">🚑</span>
           </div>
           <div className="mt-2 text-3xl font-extrabold text-blue-600">
-            {metricsLoading ? '...' : metrics?.assignedIncidents ?? 0}
+            {metricsLoading ? '...' : (metrics?.assignedIncidents ?? 0)}
           </div>
           <p className="mt-1 text-xs text-slate-500">
             {t('فرق ميدانية في طريقها للموقع', 'Crews en-route or on-site')}
@@ -134,7 +137,7 @@ export default function OverviewPage() {
             <span className="text-lg">🩺</span>
           </div>
           <div className="mt-2 text-3xl font-extrabold text-emerald-600">
-            {metricsLoading ? '...' : metrics?.activeResponders ?? 0}
+            {metricsLoading ? '...' : (metrics?.activeResponders ?? 0)}
           </div>
           <p className="mt-1 text-xs text-slate-500">
             {t('في نوبات عمل مصرحة ومفعلة', 'In verified active duty')}
@@ -149,7 +152,7 @@ export default function OverviewPage() {
             <span className="text-lg">✅</span>
           </div>
           <div className="mt-2 text-3xl font-extrabold text-slate-700">
-            {metricsLoading ? '...' : metrics?.completedIncidents ?? 0}
+            {metricsLoading ? '...' : (metrics?.completedIncidents ?? 0)}
           </div>
           <p className="mt-1 text-xs text-slate-500">
             {t('تم تقديم الرعاية وإغلاق البلاغ', 'Resolved and transferred')}
@@ -161,7 +164,10 @@ export default function OverviewPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Geographic Distribution */}
         <Card
-          title={t('التوزيع الجغرافي للبلاغات حسب المحافظة', 'Geographic Distribution by Governorate')}
+          title={t(
+            'التوزيع الجغرافي للبلاغات حسب المحافظة',
+            'Geographic Distribution by Governorate',
+          )}
           className="lg:col-span-2"
         >
           <div className="space-y-4 pt-2">
@@ -193,15 +199,21 @@ export default function OverviewPage() {
         <Card title={t('مؤشرات الجودة والزمن العملياتي', 'Operational Benchmarks & Telemetry')}>
           <div className="space-y-4 pt-2">
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-              <div className="text-xs text-slate-500">{t('متوسط زمن الاستجابة الأولي', 'Avg. Initial Response Time')}</div>
+              <div className="text-xs text-slate-500">
+                {t('متوسط زمن الاستجابة الأولي', 'Avg. Initial Response Time')}
+              </div>
               <div className="text-2xl font-bold text-slate-800 mt-1">
                 {metrics?.averageResponseTimeMinutes || 7.8} {t('دقيقة', 'mins')}
               </div>
-              <div className="text-xs text-emerald-600 mt-0.5">↓ 1.2 دقيقة أقل من المعيار الوطني</div>
+              <div className="text-xs text-emerald-600 mt-0.5">
+                ↓ 1.2 دقيقة أقل من المعيار الوطني
+              </div>
             </div>
 
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-              <div className="text-xs text-slate-500">{t('جاهزية بث التتبع الفوري', 'Live Telemetry Integrity')}</div>
+              <div className="text-xs text-slate-500">
+                {t('جاهزية بث التتبع الفوري', 'Live Telemetry Integrity')}
+              </div>
               <div className="text-2xl font-bold text-slate-800 mt-1">
                 {metrics?.telemetryFreshnessRate || 98.4}%
               </div>
@@ -211,7 +223,9 @@ export default function OverviewPage() {
             </div>
 
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-              <div className="text-xs text-slate-500">{t('الامتثال لقانون حماية البيانات PDPL', 'PDPL Statutory Compliance')}</div>
+              <div className="text-xs text-slate-500">
+                {t('الامتثال لقانون حماية البيانات PDPL', 'PDPL Statutory Compliance')}
+              </div>
               <div className="text-sm font-bold text-emerald-700 mt-1 flex items-center gap-1">
                 <span>🛡️</span>
                 <span>{t('حذف تلقائي للتتبع بعد 24 ساعة مفعّل', '24h Location Purge Active')}</span>
@@ -256,9 +270,7 @@ export default function OverviewPage() {
               ) : incidents && incidents.length > 0 ? (
                 incidents.map((inc) => (
                   <tr key={inc.id} className="hover:bg-slate-50/70 transition">
-                    <td className="px-4 py-3 font-mono font-medium text-slate-900">
-                      {inc.id}
-                    </td>
+                    <td className="px-4 py-3 font-mono font-medium text-slate-900">{inc.id}</td>
                     <td className="px-4 py-3 text-slate-700">
                       {t(inc.categoryAr, inc.categoryEn)}
                     </td>

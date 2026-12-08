@@ -31,12 +31,15 @@ flowchart TD
 ## 2. Controlled Ingestion Principles
 
 ### 2.1 Authorized Sourcing & Licensing
-- **Public & Licensed Only:** Only datasets with documented open government licenses (e.g., *Open Government Data License Jordan*, *Creative Commons Attribution 4.0 International / CC-BY-4.0*, or direct Ministry of Health / Royal Medical Services agreements) are accepted.
+
+- **Public & Licensed Only:** Only datasets with documented open government licenses (e.g., _Open Government Data License Jordan_, _Creative Commons Attribution 4.0 International / CC-BY-4.0_, or direct Ministry of Health / Royal Medical Services agreements) are accepted.
 - **Strict No-Scraping Rule:** The pipeline explicitly forbids scraping commercial directories, private health portals, or restricted government portals.
 - **Mandatory Metadata:** Every batch must record `source_name` and `source_license`.
 
 ### 2.2 Geographic Territory Validation
+
 Coordinates are strictly validated against the official geographical extent of the Hashemite Kingdom of Jordan:
+
 - **Latitude Range:** $29.18^\circ\text{ N}$ to $33.38^\circ\text{ N}$
 - **Longitude Range:** $34.95^\circ\text{ E}$ to $39.30^\circ\text{ E}$
 
@@ -45,9 +48,11 @@ Any record with coordinates falling outside these bounds (e.g., Cairo, Damascus,
 ### 2.3 Official Taxonomies
 
 #### Approved Jordanian Governorates (12)
+
 `Amman`, `Zarqa`, `Irbid`, `Aqaba`, `Mafraq`, `Jerash`, `Ajloun`, `Balqa`, `Madaba`, `Karak`, `Tafilah`, `Maan`.
 
 #### Approved Facility Categories
+
 - `EMERGENCY_HOSPITAL`: Accredited 24/7 emergency departments with trauma stabilization.
 - `PUBLIC_HOSPITAL`: Ministry of Health or military general hospitals.
 - `PRIVATE_HOSPITAL`: Accredited private healthcare centers and hospitals.
@@ -61,6 +66,7 @@ Any record with coordinates falling outside these bounds (e.g., Cairo, Damascus,
 ## 3. Duplicate Detection Engine
 
 Duplicate detection operates on a two-tier spatial and semantic heuristic:
+
 1. **Spatial Proximity:** Uses Haversine spherical distance with an indexing bounding box $\Delta \approx 100\text{ meters}$ ($\sim 0.0009^\circ$).
 2. **Bilingual Semantic Normalization:**
    - **Arabic Text Normalization:** Strips Tashkeel (diacritics: `َ, ُ, ِ, ْ, ّ`), standardizes Alef variants (`أ, إ, آ` $\to$ `ا`), converts Taa Marbuta (`ة` $\to$ `ه`), and maps Alef Maqsura (`ى` $\to$ `ي`).
@@ -72,24 +78,27 @@ Duplicate detection operates on a two-tier spatial and semantic heuristic:
 ## 4. Administrative Review & Change History
 
 ### 4.1 Staging State Machine
+
 ```mermaid
 stateDiagram-v2
     [*] --> Staged: Ingest Dataset
     Staged --> PENDING_REVIEW: Valid & Unique
     Staged --> DUPLICATE: Matched Existing Facility (<=100m)
     Staged --> REJECTED: Validation Failure / Coordinate Out of Bounds
-    
+
     PENDING_REVIEW --> APPROVED: Clinical Reviewer Approval
     PENDING_REVIEW --> REJECTED: Clinical Reviewer Rejection
     DUPLICATE --> APPROVED: Reviewer Confirms Separate Facility
     DUPLICATE --> REJECTED: Reviewer Confirms Redundant
-    
+
     APPROVED --> [*]: Promoted to Live Facility + Change History Logged
     REJECTED --> [*]: Preserved in Audit Trail
 ```
 
 ### 4.2 Append-Only Change History (`facility_change_history`)
+
 Upon promotion of a staging record to `healthcare_facilities`, an immutable history record is created:
+
 - `facility_id`: Reference to newly promoted live facility.
 - `changed_by_user_id`: Administrator or clinical supervisor who reviewed and approved the record.
 - `change_type`: `"IMPORT_CREATION"`.
@@ -106,19 +115,20 @@ Additionally, an append-only system `AuditLog` entry is written with `action: "f
 
 All ingestion endpoints require `SYSTEM_ADMIN` role authorization via JWT Bearer authentication:
 
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `POST` | `/api/v1/facilities/ingest` | Ingest CSV or GeoJSON dataset into staging |
-| `GET` | `/api/v1/facilities/ingest/batches` | List import batches with validation statistics |
-| `GET` | `/api/v1/facilities/ingest/batches/{id}/records` | List staged facilities for human review |
+| Method | Endpoint                                         | Description                                     |
+| :----- | :----------------------------------------------- | :---------------------------------------------- |
+| `POST` | `/api/v1/facilities/ingest`                      | Ingest CSV or GeoJSON dataset into staging      |
+| `GET`  | `/api/v1/facilities/ingest/batches`              | List import batches with validation statistics  |
+| `GET`  | `/api/v1/facilities/ingest/batches/{id}/records` | List staged facilities for human review         |
 | `POST` | `/api/v1/facilities/ingest/records/{id}/approve` | Promote staged record to verified live facility |
-| `POST` | `/api/v1/facilities/ingest/records/{id}/reject` | Reject staged record with documented reason |
+| `POST` | `/api/v1/facilities/ingest/records/{id}/reject`  | Reject staged record with documented reason     |
 
 ---
 
 ## 6. Synthetic Sample Datasets
 
 Synthetic development datasets are supplied under `backend/app/data/`:
+
 1. **`sample_jordan_facilities.csv`**: Realistic facility records covering Amman, Irbid, Zarqa, Aqaba, and Balqa governorates with bilingual naming, coordinate positioning, 24/7 indicators, and verified emergency phone contacts.
 2. **`sample_jordan_facilities.geojson`**: GeoJSON FeatureCollection containing Point geometries for major regional hospitals (Jordan University Hospital, King Abdullah University Hospital, Prince Hashem Military Hospital).
 
@@ -127,6 +137,7 @@ Synthetic development datasets are supplied under `backend/app/data/`:
 ## 7. Verification & Automated Test Coverage
 
 The ingestion pipeline is comprehensively tested in `backend/tests/test_facility_ingestion.py`:
+
 - [x] CSV dataset parsing and header normalization.
 - [x] GeoJSON FeatureCollection parsing and coordinate extraction.
 - [x] Malformed GeoJSON and empty geometry rejection.

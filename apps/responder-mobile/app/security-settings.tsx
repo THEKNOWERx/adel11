@@ -7,24 +7,21 @@ import {
   SafeAreaView,
   StatusBar,
   Switch,
-  TouchableOpacity,
   Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import {
   useTheme,
   AppHeader,
-  PrimaryButton,
   SecondaryButton,
   StatusBadge,
   ConfirmationDialog,
 } from '@med-rescue/ui-components';
 import { useResponderAuth } from '../src/auth/ResponderAuthContext';
-import { secureStorage } from '../src/auth/secureStorage';
 
 export default function ResponderSecuritySettingsScreen() {
   const router = useRouter();
-  const { tokens, t, isRTL, toggleLocale } = useTheme();
+  const { t, isRTL, toggleLocale } = useTheme();
   const { isBiometricLockEnabled, toggleBiometrics, logout } = useResponderAuth();
 
   const [screenShieldEnabled, setScreenShieldEnabled] = useState(true);
@@ -35,7 +32,7 @@ export default function ResponderSecuritySettingsScreen() {
     await logout();
     Alert.alert(
       t('تم إنهاء جميع الجلسات النشطة', 'All Sessions Revoked'),
-      t('تم تسجيل الخروج من كافة الأجهزة المسجلة.', 'Logged out from all active devices.')
+      t('تم تسجيل الخروج من كافة الأجهزة المسجلة.', 'Logged out from all active devices.'),
     );
     router.replace('/(auth)/login');
   };
@@ -59,22 +56,26 @@ export default function ResponderSecuritySettingsScreen() {
       />
 
       <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          { direction: isRTL ? 'rtl' : 'ltr' },
-        ]}
+        contentContainerStyle={[styles.scrollContent, { direction: isRTL ? 'rtl' : 'ltr' }]}
       >
         {/* Device Lock & Biometrics */}
         <View style={styles.card}>
-          <Text style={styles.sectionHeader}>{t('المصادقة البيومترية وقفل التطبيق', 'Biometrics & App Lock')}</Text>
+          <Text style={styles.sectionHeader}>
+            {t('المصادقة البيومترية وقفل التطبيق', 'Biometrics & App Lock')}
+          </Text>
 
           <View style={styles.switchRow}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.itemTitle}>{t('القفل البيومتري (بصمة الإصبع / الوجه)', 'Biometric Lock (FaceID / Fingerprint)')}</Text>
+              <Text style={styles.itemTitle}>
+                {t(
+                  'القفل البيومتري (بصمة الإصبع / الوجه)',
+                  'Biometric Lock (FaceID / Fingerprint)',
+                )}
+              </Text>
               <Text style={styles.itemSub}>
                 {t(
                   'المطالبة بالتحقق البيومتري عند فتح التطبيق أو العودة إليه من الخلفية',
-                  'Require biometric check upon app foregrounding'
+                  'Require biometric check upon app foregrounding',
                 )}
               </Text>
             </View>
@@ -86,13 +87,20 @@ export default function ResponderSecuritySettingsScreen() {
             />
           </View>
 
-          <View style={[styles.switchRow, { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#1E293B' }]}>
+          <View
+            style={[
+              styles.switchRow,
+              { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#1E293B' },
+            ]}
+          >
             <View style={{ flex: 1 }}>
-              <Text style={styles.itemTitle}>{t('حماية الشاشة من الالتقاط (Screen Shield)', 'Screen Capture Protection')}</Text>
+              <Text style={styles.itemTitle}>
+                {t('حماية الشاشة من الالتقاط (Screen Shield)', 'Screen Capture Protection')}
+              </Text>
               <Text style={styles.itemSub}>
                 {t(
                   'منع لقطات الشاشة لحماية خصوصية بيانات المصابين ومواقع البلاغات',
-                  'Prevent screenshots to protect casualty privacy'
+                  'Prevent screenshots to protect casualty privacy',
                 )}
               </Text>
             </View>
@@ -107,13 +115,21 @@ export default function ResponderSecuritySettingsScreen() {
 
         {/* Active Sessions */}
         <View style={styles.card}>
-          <Text style={styles.sectionHeader}>{t('الجلسات النشطة والأجهزة المصرح بها', 'Active Device Sessions')}</Text>
+          <Text style={styles.sectionHeader}>
+            {t('الجلسات النشطة والأجهزة المصرح بها', 'Active Device Sessions')}
+          </Text>
 
           <View style={styles.sessionItem}>
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Text style={styles.deviceTitle}>Samsung Galaxy XCover 6 Pro (ميداني)</Text>
-                <StatusBadge status="ACTIVE" labelAr="الجهاز الحالي" labelEn="Current" variant="success" />
+                <StatusBadge
+                  value="ACTIVE"
+                  labelAr="الجهاز الحالي"
+                  labelEn="Current"
+                  type="custom"
+                  customColor="#0F766E"
+                />
               </View>
               <Text style={styles.sessionSub}>Amman, Jordan • IP: 212.35.**.** • قبل دقيقة</Text>
             </View>
@@ -121,8 +137,8 @@ export default function ResponderSecuritySettingsScreen() {
 
           <View style={{ marginTop: 16 }}>
             <SecondaryButton
-              labelAr="إنهاء الجلسات على كافة الأجهزة الأخرى"
-              labelEn="Revoke All Other Sessions"
+              titleAr="إنهاء الجلسات على كافة الأجهزة الأخرى"
+              titleEn="Revoke All Other Sessions"
               onPress={() => setShowRevokeModal(true)}
             />
           </View>
@@ -131,7 +147,10 @@ export default function ResponderSecuritySettingsScreen() {
         {/* Data Retention & Purge Compliance Box */}
         <View style={styles.complianceCard}>
           <Text style={styles.complianceTitle}>
-            {t('🔒 سياسة إتلاف وحذف البيانات (قانون حماية البيانات الأردني)', '🔒 Data Purge Policy (Jordan PDPL)')}
+            {t(
+              '🔒 سياسة إتلاف وحذف البيانات (قانون حماية البيانات الأردني)',
+              '🔒 Data Purge Policy (Jordan PDPL)',
+            )}
           </Text>
           <Text style={styles.complianceBody}>
             {t(
@@ -140,7 +159,7 @@ export default function ResponderSecuritySettingsScreen() {
                 '3. في حال فقدان الجهاز، يمكن للمشرف السريري تعليق الحساب عن بعد وحذف الجلسات فوراً.',
               '1. Tokens are encrypted inside Hardware Secure Enclave.\n' +
                 '2. Location telemetry is automatically purged after 24 hours.\n' +
-                '3. Supervisors can remotely suspend accounts and revoke tokens instantly.'
+                '3. Supervisors can remotely suspend accounts and revoke tokens instantly.',
             )}
           </Text>
         </View>
@@ -153,13 +172,13 @@ export default function ResponderSecuritySettingsScreen() {
         titleEn="Confirm Session Revocation"
         messageAr="هل أنت متأكد من إنهاء كافة الجلسات النشطة؟ سيتطلب ذلك تسجيل الدخول مجدداً."
         messageEn="Are you sure you want to revoke all active sessions? You will need to log in again."
-        confirmLabelAr="إنهاء الجلسات"
-        confirmLabelEn="Revoke Sessions"
-        cancelLabelAr="إلغاء"
-        cancelLabelEn="Cancel"
+        confirmTitleAr="إنهاء الجلسات"
+        confirmTitleEn="Revoke Sessions"
+        cancelTitleAr="إلغاء"
+        cancelTitleEn="Cancel"
         onConfirm={handleRevokeAllSessions}
         onCancel={() => setShowRevokeModal(false)}
-        variant="danger"
+        isDestructive
       />
     </SafeAreaView>
   );

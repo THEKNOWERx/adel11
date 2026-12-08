@@ -2,13 +2,14 @@
 
 import time
 import uuid
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
 from app.api.v1 import api_v1_router
@@ -32,7 +33,7 @@ class SystemHealthData(BaseModel):
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Application lifespan context manager for startup and shutdown hooks."""
     setup_logging()
     yield
@@ -62,7 +63,9 @@ MAX_BODY_BYTES = 10 * 1024 * 1024
 
 
 @app.middleware("http")
-async def correlation_and_security_headers_middleware(request: Request, call_next):
+async def correlation_and_security_headers_middleware(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
     """Defensive HTTP security middleware:
     - Enforces correlation IDs and request tracking timestamps.
     - Rejects abnormally large payloads (>10MB) to mitigate DoS / memory exhaustion.
@@ -87,7 +90,10 @@ async def correlation_and_security_headers_middleware(request: Request, call_nex
                         "error": {
                             "code": "PAYLOAD_TOO_LARGE",
                             "message": f"Request body exceeds maximum permitted limit of {MAX_BODY_BYTES // (1024 * 1024)}MB.",
-                            "details": {"max_bytes": MAX_BODY_BYTES, "received_bytes": int(content_length)},
+                            "details": {
+                                "max_bytes": MAX_BODY_BYTES,
+                                "received_bytes": int(content_length),
+                            },
                         },
                         "timestamp": now_utc.isoformat(),
                         "correlationId": correlation_id,
@@ -100,7 +106,9 @@ async def correlation_and_security_headers_middleware(request: Request, call_nex
     client_ip = request.client.host if request.client else "127.0.0.1"
     if request.url.path.startswith("/api/"):
         try:
-            rate_limiter.check_endpoint_rate_limit(f"ip_global:{client_ip}", max_requests=300, window_seconds=60)
+            rate_limiter.check_endpoint_rate_limit(
+                f"ip_global:{client_ip}", max_requests=300, window_seconds=60
+            )
         except RateLimitException as exc:
             return JSONResponse(
                 status_code=429,

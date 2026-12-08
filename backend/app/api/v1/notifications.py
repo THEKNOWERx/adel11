@@ -4,6 +4,7 @@ import json
 import logging
 import uuid
 from datetime import UTC, datetime
+from typing import Any
 
 from fastapi import (
     APIRouter,
@@ -56,7 +57,7 @@ async def register_device_token(
     current_user: AuthenticatedUser = Depends(get_current_user_claims),
     db: AsyncSession = Depends(get_db_session),
     x_correlation_id: str | None = Header(None, alias="X-Correlation-ID"),
-) -> dict:
+) -> dict[str, Any]:
     """Registers FCM push token for mobile/web device."""
     correlation_id = x_correlation_id or f"dev-{uuid.uuid4().hex[:8]}"
     token_entry = await NotificationService.register_device_token(
@@ -66,7 +67,10 @@ async def register_device_token(
         platform=request.device_platform,
     )
     return create_success_response(
-        data={"device_token_id": str(token_entry.id), "registered_at": token_entry.last_registered_at.isoformat()},
+        data={
+            "device_token_id": str(token_entry.id),
+            "registered_at": token_entry.last_registered_at.isoformat(),
+        },
         correlation_id=correlation_id,
     )
 
@@ -81,7 +85,7 @@ async def unregister_device_token(
     current_user: AuthenticatedUser = Depends(get_current_user_claims),
     db: AsyncSession = Depends(get_db_session),
     x_correlation_id: str | None = Header(None, alias="X-Correlation-ID"),
-) -> dict:
+) -> dict[str, Any]:
     """Deactivates push token to prevent notification delivery to logged-out devices."""
     correlation_id = x_correlation_id or f"undev-{uuid.uuid4().hex[:8]}"
     success = await NotificationService.unregister_device_token(db=db, device_token=device_token)
@@ -100,7 +104,7 @@ async def list_notifications(
     current_user: AuthenticatedUser = Depends(get_current_user_claims),
     db: AsyncSession = Depends(get_db_session),
     x_correlation_id: str | None = Header(None, alias="X-Correlation-ID"),
-) -> dict:
+) -> dict[str, Any]:
     """Returns in-app notifications ordered by timestamp descending."""
     correlation_id = x_correlation_id or f"notif-{uuid.uuid4().hex[:8]}"
     notifications = await NotificationService.get_user_notifications(
@@ -122,7 +126,7 @@ async def get_unread_count(
     current_user: AuthenticatedUser = Depends(get_current_user_claims),
     db: AsyncSession = Depends(get_db_session),
     x_correlation_id: str | None = Header(None, alias="X-Correlation-ID"),
-) -> dict:
+) -> dict[str, Any]:
     """Returns integer count of unread in-app alerts."""
     correlation_id = x_correlation_id or f"unr-{uuid.uuid4().hex[:8]}"
     count = await NotificationService.get_unread_count(db=db, user_id=current_user.user_id)
@@ -139,7 +143,7 @@ async def mark_notification_read(
     current_user: AuthenticatedUser = Depends(get_current_user_claims),
     db: AsyncSession = Depends(get_db_session),
     x_correlation_id: str | None = Header(None, alias="X-Correlation-ID"),
-) -> dict:
+) -> dict[str, Any]:
     """Marks an alert read and transitions delivery status to OPENED."""
     correlation_id = x_correlation_id or f"read-{uuid.uuid4().hex[:8]}"
     notification = await NotificationService.mark_as_read(
@@ -162,7 +166,7 @@ async def mark_all_read(
     current_user: AuthenticatedUser = Depends(get_current_user_claims),
     db: AsyncSession = Depends(get_db_session),
     x_correlation_id: str | None = Header(None, alias="X-Correlation-ID"),
-) -> dict:
+) -> dict[str, Any]:
     """Marks all user alerts read in a single atomic transaction."""
     correlation_id = x_correlation_id or f"readall-{uuid.uuid4().hex[:8]}"
     count = await NotificationService.mark_all_as_read(db=db, user_id=current_user.user_id)
@@ -180,7 +184,7 @@ async def submit_delivery_receipt(
     current_user: AuthenticatedUser = Depends(get_current_user_claims),
     db: AsyncSession = Depends(get_db_session),
     x_correlation_id: str | None = Header(None, alias="X-Correlation-ID"),
-) -> dict:
+) -> dict[str, Any]:
     """Updates delivery lifecycle state to DELIVERED or OPENED with client timestamp."""
     correlation_id = x_correlation_id or f"rcpt-{uuid.uuid4().hex[:8]}"
     notification = await NotificationService.handle_delivery_receipt(db=db, receipt=receipt)
@@ -188,7 +192,9 @@ async def submit_delivery_receipt(
         data={
             "notification_id": str(notification.id),
             "delivery_status": notification.delivery_status,
-            "delivered_at": notification.delivered_at.isoformat() if notification.delivered_at else None,
+            "delivered_at": notification.delivered_at.isoformat()
+            if notification.delivered_at
+            else None,
         },
         correlation_id=correlation_id,
     )
@@ -204,10 +210,12 @@ async def get_notification_preferences(
     current_user: AuthenticatedUser = Depends(get_current_user_claims),
     db: AsyncSession = Depends(get_db_session),
     x_correlation_id: str | None = Header(None, alias="X-Correlation-ID"),
-) -> dict:
+) -> dict[str, Any]:
     """Returns current notification channel and sound preferences."""
     correlation_id = x_correlation_id or f"pref-{uuid.uuid4().hex[:8]}"
-    prefs = await NotificationService.get_or_create_user_preferences(db=db, user_id=current_user.user_id)
+    prefs = await NotificationService.get_or_create_user_preferences(
+        db=db, user_id=current_user.user_id
+    )
     return create_success_response(
         data=NotificationPreferenceResponse.model_validate(prefs).model_dump(mode="json"),
         correlation_id=correlation_id,
@@ -224,7 +232,7 @@ async def update_notification_preferences(
     current_user: AuthenticatedUser = Depends(get_current_user_claims),
     db: AsyncSession = Depends(get_db_session),
     x_correlation_id: str | None = Header(None, alias="X-Correlation-ID"),
-) -> dict:
+) -> dict[str, Any]:
     """Updates preferences while enforcing mandatory critical alerts enabled."""
     correlation_id = x_correlation_id or f"upref-{uuid.uuid4().hex[:8]}"
     prefs = await NotificationService.update_user_preferences(
@@ -255,7 +263,7 @@ async def dispatch_notification(
     ),
     db: AsyncSession = Depends(get_db_session),
     x_correlation_id: str | None = Header(None, alias="X-Correlation-ID"),
-) -> dict:
+) -> dict[str, Any]:
     """Dispatches sanitized notification across WebSockets and push channels."""
     correlation_id = x_correlation_id or f"disp-{uuid.uuid4().hex[:8]}"
     notification = await NotificationService.send_notification(db=db, request=request)
@@ -277,7 +285,9 @@ async def websocket_realtime_endpoint(
     """Secured real-time WebSocket connection for in-app events and multi-tenant channel subscriptions."""
     # 1. Authenticate WebSocket handshake via JWT
     if not token:
-        await websocket.close(code=status.WS_1008_POLICY_VIOLATION, reason="Missing authentication token")
+        await websocket.close(
+            code=status.WS_1008_POLICY_VIOLATION, reason="Missing authentication token"
+        )
         return
 
     try:
@@ -290,7 +300,9 @@ async def websocket_realtime_endpoint(
         )
     except Exception as e:
         logger.warning(f"WebSocket handshake failed authentication: {e}")
-        await websocket.close(code=status.WS_1008_POLICY_VIOLATION, reason="Invalid or expired token")
+        await websocket.close(
+            code=status.WS_1008_POLICY_VIOLATION, reason="Invalid or expired token"
+        )
         return
 
     await websocket.accept()
@@ -345,12 +357,14 @@ async def websocket_realtime_endpoint(
 
     try:
         # Welcome message
-        await client.send_event({
-            "type": "CONNECTION_ESTABLISHED",
-            "connection_id": client.connection_id,
-            "user_id": str(user.user_id),
-            "timestamp": datetime.now(UTC).isoformat(),
-        })
+        await client.send_event(
+            {
+                "type": "CONNECTION_ESTABLISHED",
+                "connection_id": client.connection_id,
+                "user_id": str(user.user_id),
+                "timestamp": datetime.now(UTC).isoformat(),
+            }
+        )
 
         # 3. Connection Event Loop
         while True:
@@ -365,7 +379,9 @@ async def websocket_realtime_endpoint(
 
             # Heartbeat Ping/Pong
             if action == "PING":
-                await client.send_event({"type": "PONG", "timestamp": datetime.now(UTC).isoformat()})
+                await client.send_event(
+                    {"type": "PONG", "timestamp": datetime.now(UTC).isoformat()}
+                )
 
             # Channel Subscription
             elif action == "SUBSCRIBE":
@@ -378,12 +394,16 @@ async def websocket_realtime_endpoint(
                         org_membership_checker=check_org_membership,
                     )
                 except ForbiddenException as fe:
-                    logger.warning(f"Unauthorized channel subscription attempt by user {user.user_id}: {fe}")
-                    await client.send_event({
-                        "type": "SUBSCRIPTION_REJECTED",
-                        "channel": channel,
-                        "error": str(fe),
-                    })
+                    logger.warning(
+                        f"Unauthorized channel subscription attempt by user {user.user_id}: {fe}"
+                    )
+                    await client.send_event(
+                        {
+                            "type": "SUBSCRIPTION_REJECTED",
+                            "channel": channel,
+                            "error": str(fe),
+                        }
+                    )
 
             # Delivery Receipt via WebSocket
             elif action == "RECEIPT":
@@ -396,8 +416,12 @@ async def websocket_realtime_endpoint(
                             receipt_type=receipt_type,
                             client_timestamp=datetime.now(UTC),
                         )
-                        await NotificationService.handle_delivery_receipt(db=db, receipt=receipt_req)
-                        await client.send_event({"type": "RECEIPT_ACK", "notification_id": notif_id_str})
+                        await NotificationService.handle_delivery_receipt(
+                            db=db, receipt=receipt_req
+                        )
+                        await client.send_event(
+                            {"type": "RECEIPT_ACK", "notification_id": notif_id_str}
+                        )
                     except Exception as err:
                         logger.warning(f"Failed to process delivery receipt: {err}")
 
@@ -406,7 +430,9 @@ async def websocket_realtime_endpoint(
                 last_event_id = msg.get("last_event_id")
                 if last_event_id:
                     replayed = await realtime_hub.replay_missed_events(client, last_event_id)
-                    await client.send_event({"type": "RECONNECT_COMPLETE", "replayed_count": replayed})
+                    await client.send_event(
+                        {"type": "RECONNECT_COMPLETE", "replayed_count": replayed}
+                    )
 
             else:
                 await client.send_event({"type": "UNKNOWN_ACTION", "action": action})

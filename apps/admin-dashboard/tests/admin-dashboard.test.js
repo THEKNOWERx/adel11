@@ -39,8 +39,9 @@ describe('Admin Dashboard Module 1 & 2: Overview KPIs & Geographic Distribution'
 
     // Mathematical consistency check
     assert.ok(
-      metrics.pendingReview + metrics.assignedIncidents + metrics.completedIncidents <= metrics.totalIncidents,
-      'Sum of broken down statuses must not exceed total incidents'
+      metrics.pendingReview + metrics.assignedIncidents + metrics.completedIncidents <=
+        metrics.totalIncidents,
+      'Sum of broken down statuses must not exceed total incidents',
     );
 
     // Operational benchmarks
@@ -56,12 +57,18 @@ describe('Admin Dashboard Module 1 & 2: Overview KPIs & Geographic Distribution'
     assert.ok(governorates.length >= 3, 'Must cover multiple Jordanian governorates');
 
     // Confirm core Jordanian administrative centers are present
-    const hasAmman = governorates.some((g) => g.includes('عمان') || g.includes('Amman') || g.includes('العاصمة'));
+    const hasAmman = governorates.some(
+      (g) => g.includes('عمان') || g.includes('Amman') || g.includes('العاصمة'),
+    );
     assert.ok(hasAmman, 'Amman governorate must be tracked');
 
     // Verify sum of governorate counts equals total incidents
     const sumGov = Object.values(metrics.byGovernorate).reduce((a, b) => a + b, 0);
-    assert.strictEqual(sumGov, metrics.totalIncidents, 'Governorate sum must equal total incidents');
+    assert.strictEqual(
+      sumGov,
+      metrics.totalIncidents,
+      'Governorate sum must equal total incidents',
+    );
   });
 });
 
@@ -74,7 +81,7 @@ describe('Admin Dashboard Module 3 & 4: Incident Management & State Lifecycle', 
     cardiacIncidents.forEach((inc) => {
       assert.ok(
         inc.categoryEn.toLowerCase().includes('cardiac') || inc.categoryAr.includes('قلبية'),
-        'Every returned item must match cardiac category'
+        'Every returned item must match cardiac category',
       );
     });
 
@@ -90,12 +97,13 @@ describe('Admin Dashboard Module 3 & 4: Incident Management & State Lifecycle', 
     assert.ok(targetIncident, 'Target incident must exist');
 
     const responders = await adminApiClient.getResponders();
-    const verifiedResponder = responders.find((r) => r.isVerified && r.dutyStatus === 'on_duty') || responders[0];
+    const verifiedResponder =
+      responders.find((r) => r.isVerified && r.dutyStatus === 'on_duty') || responders[0];
 
     const success = await adminApiClient.assignIncident(
       targetIncident.id,
       verifiedResponder.id,
-      verifiedResponder.fullName
+      verifiedResponder.fullName,
     );
 
     assert.strictEqual(success, true, 'Assignment must succeed');
@@ -109,7 +117,9 @@ describe('Admin Dashboard Module 3 & 4: Incident Management & State Lifecycle', 
 
     // Verify audit log captured
     const auditLogs = await adminApiClient.getAuditLogs();
-    const log = auditLogs.find((l) => l.action === 'INCIDENT_ASSIGNED' && l.resourceId === targetIncident.id);
+    const log = auditLogs.find(
+      (l) => l.action === 'INCIDENT_ASSIGNED' && l.resourceId === targetIncident.id,
+    );
     assert.ok(log, 'Audit log must record incident assignment');
     assert.ok(log.details.includes(verifiedResponder.fullName));
   });
@@ -121,7 +131,7 @@ describe('Admin Dashboard Module 3 & 4: Incident Management & State Lifecycle', 
     const updated = await adminApiClient.updateIncidentStatus(
       target.id,
       'en_route',
-      'الوحدة الإسعافية تحركت باتجاه موقع الحادث'
+      'الوحدة الإسعافية تحركت باتجاه موقع الحادث',
     );
 
     assert.strictEqual(updated, true);
@@ -163,8 +173,14 @@ describe('Admin Dashboard Module 5 & 6: GIS Telemetry & Responder Location Fresh
     // Latitude: ~29.18° N to 33.38° N
     // Longitude: ~34.95° E to 39.31° E
     facilities.forEach((f) => {
-      assert.ok(f.latitude >= 29.18 && f.latitude <= 33.38, `Latitude ${f.latitude} out of Jordan bounds`);
-      assert.ok(f.longitude >= 34.95 && f.longitude <= 39.31, `Longitude ${f.longitude} out of Jordan bounds`);
+      assert.ok(
+        f.latitude >= 29.18 && f.latitude <= 33.38,
+        `Latitude ${f.latitude} out of Jordan bounds`,
+      );
+      assert.ok(
+        f.longitude >= 34.95 && f.longitude <= 39.31,
+        `Longitude ${f.longitude} out of Jordan bounds`,
+      );
     });
   });
 
@@ -220,12 +236,14 @@ describe('Admin Dashboard Module 9: Clinical Governance & Medical Review', () =>
       // Review status validation
       assert.ok(
         ['approved', 'pending', 'expired', 'rejected'].includes(art.reviewStatus),
-        `Invalid review status: ${art.reviewStatus}`
+        `Invalid review status: ${art.reviewStatus}`,
       );
     });
 
     // Check that expired guidelines are flagged
-    const hasExpiredOrNeedsReview = articles.some((a) => a.reviewStatus === 'expired' || a.reviewStatus === 'pending');
+    const hasExpiredOrNeedsReview = articles.some(
+      (a) => a.reviewStatus === 'expired' || a.reviewStatus === 'pending',
+    );
     assert.ok(hasExpiredOrNeedsReview, 'System must flag protocols requiring review/renewal');
   });
 
@@ -236,7 +254,7 @@ describe('Admin Dashboard Module 9: Clinical Governance & Medical Review', () =>
     const approved = await adminApiClient.reviewArticle(
       target.id,
       'approved',
-      'تمت المراجعة والاعتماد وفق بروتوكول الإنعاش الأردني'
+      'تمت المراجعة والاعتماد وفق بروتوكول الإنعاش الأردني',
     );
 
     assert.strictEqual(approved, true);
@@ -246,7 +264,9 @@ describe('Admin Dashboard Module 9: Clinical Governance & Medical Review', () =>
     assert.strictEqual(updated?.reviewStatus, 'approved');
 
     const logs = await adminApiClient.getAuditLogs();
-    const reviewLog = logs.find((l) => l.action === 'ARTICLE_APPROVED' && l.resourceId === target.id);
+    const reviewLog = logs.find(
+      (l) => l.action === 'ARTICLE_APPROVED' && l.resourceId === target.id,
+    );
     assert.ok(reviewLog, 'Clinical sign-off must be audited');
   });
 });
@@ -256,13 +276,19 @@ describe('Admin Dashboard Module 10: Role-Based Access Control (RBAC) Governance
     const canAccess = (role, path) => {
       if (role === 'system_admin') return true;
       if (role === 'dispatcher') {
-        return ['/overview', '/incidents', '/map', '/responders', '/facilities'].some((p) => path.startsWith(p));
+        return ['/overview', '/incidents', '/map', '/responders', '/facilities'].some((p) =>
+          path.startsWith(p),
+        );
       }
       if (role === 'medical_supervisor') {
-        return ['/overview', '/incidents', '/medical-content', '/reports', '/audit-logs'].some((p) => path.startsWith(p));
+        return ['/overview', '/incidents', '/medical-content', '/reports', '/audit-logs'].some(
+          (p) => path.startsWith(p),
+        );
       }
       if (role === 'org_admin') {
-        return ['/overview', '/incidents', '/responders', '/organizations', '/reports'].some((p) => path.startsWith(p));
+        return ['/overview', '/incidents', '/responders', '/organizations', '/reports'].some((p) =>
+          path.startsWith(p),
+        );
       }
       return false;
     };
@@ -311,8 +337,11 @@ describe('Admin Dashboard Module 12 & 13: Audit Trail & Cybersecurity Threat Def
     // Verify presence of core threat types
     const threatTypes = events.map((e) => e.eventType);
     assert.ok(
-      threatTypes.some((t) => t.includes('CROSS_TENANT') || t.includes('BRUTE_FORCE') || t.includes('GPS_SPOOFING')),
-      'Must monitor perimeter, tenant isolation, and GPS spoofing threats'
+      threatTypes.some(
+        (t) =>
+          t.includes('CROSS_TENANT') || t.includes('BRUTE_FORCE') || t.includes('GPS_SPOOFING'),
+      ),
+      'Must monitor perimeter, tenant isolation, and GPS spoofing threats',
     );
   });
 });

@@ -43,12 +43,11 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
   const backgroundColor = disabled
     ? tokens.colors.neutral[300]
     : variant === 'teal'
-    ? tokens.colors.action.primary
-    : tokens.colors.brand.primary;
+      ? tokens.colors.action.primary
+      : tokens.colors.brand.primary;
 
-  const pressedBackgroundColor = variant === 'teal'
-    ? tokens.colors.action.dark
-    : tokens.colors.brand.primaryLight;
+  const pressedBackgroundColor =
+    variant === 'teal' ? tokens.colors.action.dark : tokens.colors.brand.primaryLight;
 
   return (
     <Pressable
@@ -71,17 +70,16 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
       ]}
     >
       {isLoading ? (
-        <ActivityIndicator
-          size="small"
-          color={tokens.colors.brand.contrastText}
-        />
+        <ActivityIndicator size="small" color={tokens.colors.brand.contrastText} />
       ) : (
         <Text
           style={[
             styles.text,
             {
               color: disabled ? tokens.colors.neutral[500] : tokens.colors.brand.contrastText,
-              fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+              fontFamily: isRTL
+                ? tokens.typography.fontFamily.arabic
+                : tokens.typography.fontFamily.latin,
               fontSize: tokens.typography.fontSize.callout,
               fontWeight: tokens.typography.fontWeight.semiBold,
               textAlign: 'center',

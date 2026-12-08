@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import UTC, datetime
+from typing import Any
 
 from fastapi import APIRouter, Depends, Request, status
 from pydantic import BaseModel, Field
@@ -25,22 +26,30 @@ class AssignRolePayload(BaseModel):
 
 
 class SecuritySettingsPayload(BaseModel):
-    mfa_enforced: bool = Field(default=True, description="Enforce multi-factor authentication across responders and staff")
-    session_timeout_minutes: int = Field(default=15, ge=5, le=1440, description="Inactivity session timeout")
-    emergency_simulation_mode: bool = Field(default=True, description="Platform controlled dispatch simulation state")
-    audit_retention_days: int = Field(default=365, ge=90, description="Statutory audit log retention period")
+    mfa_enforced: bool = Field(
+        default=True, description="Enforce multi-factor authentication across responders and staff"
+    )
+    session_timeout_minutes: int = Field(
+        default=15, ge=5, le=1440, description="Inactivity session timeout"
+    )
+    emergency_simulation_mode: bool = Field(
+        default=True, description="Platform controlled dispatch simulation state"
+    )
+    audit_retention_days: int = Field(
+        default=365, ge=90, description="Statutory audit log retention period"
+    )
 
 
 @router.get(
     "/audit-logs",
-    response_model=ApiResponseEnvelope[dict],
+    response_model=ApiResponseEnvelope[dict[str, Any]],
     summary="Access system audit trail (Restricted to system_admin)",
     status_code=status.HTTP_200_OK,
 )
 async def get_audit_logs(
     request: Request,
     current_user: AuthenticatedUser = Depends(require_role(SystemRole.SYSTEM_ADMIN)),
-) -> ApiResponseEnvelope[dict]:
+) -> ApiResponseEnvelope[dict[str, Any]]:
     """Protected admin endpoint: Citizen or responder callers MUST receive 403 Forbidden."""
     correlation_id = getattr(request.state, "correlation_id", "adm-audit")
     return ApiResponseEnvelope(
@@ -56,7 +65,7 @@ async def get_audit_logs(
 
 @router.post(
     "/roles/assign",
-    response_model=ApiResponseEnvelope[dict],
+    response_model=ApiResponseEnvelope[dict[str, Any]],
     summary="Assign user role (Restricted to system_admin to prevent role escalation)",
     status_code=status.HTTP_200_OK,
 )
@@ -65,7 +74,7 @@ async def assign_role(
     request: Request,
     current_user: AuthenticatedUser = Depends(require_role(SystemRole.SYSTEM_ADMIN)),
     db: AsyncSession = Depends(get_db_session),
-) -> ApiResponseEnvelope[dict]:
+) -> ApiResponseEnvelope[dict[str, Any]]:
     """Assigns an RBAC role to a user. Strictly guarded by system_admin dependency."""
     correlation_id = getattr(request.state, "correlation_id", "adm-role")
 
@@ -73,13 +82,17 @@ async def assign_role(
     role_stmt = select(Role).where(Role.name == payload.role_name)
     role = (await db.execute(role_stmt)).scalar_one_or_none()
     if not role:
-        raise NotFoundException(f"Role '{payload.role_name}' does not exist.", code=AppErrorCode.NOT_FOUND)
+        raise NotFoundException(
+            f"Role '{payload.role_name}' does not exist.", code=AppErrorCode.NOT_FOUND
+        )
 
     # Find user
     user_stmt = select(User).where(User.id == payload.user_id)
     user = (await db.execute(user_stmt)).scalar_one_or_none()
     if not user:
-        raise NotFoundException(f"User '{payload.user_id}' does not exist.", code=AppErrorCode.NOT_FOUND)
+        raise NotFoundException(
+            f"User '{payload.user_id}' does not exist.", code=AppErrorCode.NOT_FOUND
+        )
 
     # Assign role
     user_role = UserRole(user_id=user.id, role_id=role.id)
@@ -99,7 +112,7 @@ async def assign_role(
 
 @router.get(
     "/settings/security",
-    response_model=ApiResponseEnvelope[dict],
+    response_model=ApiResponseEnvelope[dict[str, Any]],
     summary="Retrieve platform security settings (Restricted to system_admin)",
     status_code=status.HTTP_200_OK,
 )
@@ -107,18 +120,22 @@ async def get_security_settings(
     request: Request,
     current_user: AuthenticatedUser = Depends(require_role(SystemRole.SYSTEM_ADMIN)),
     db: AsyncSession = Depends(get_db_session),
-) -> ApiResponseEnvelope[dict]:
+) -> ApiResponseEnvelope[dict[str, Any]]:
     """Protected endpoint: Only system_admin can view platform security settings."""
     correlation_id = getattr(request.state, "correlation_id", "adm-sec-get")
     stmt = select(SystemSetting).where(SystemSetting.key == "security_configuration")
     setting = (await db.execute(stmt)).scalar_one_or_none()
 
-    data = setting.value if setting else {
-        "mfa_enforced": True,
-        "session_timeout_minutes": 15,
-        "emergency_simulation_mode": True,
-        "audit_retention_days": 365,
-    }
+    data = (
+        setting.value
+        if setting
+        else {
+            "mfa_enforced": True,
+            "session_timeout_minutes": 15,
+            "emergency_simulation_mode": True,
+            "audit_retention_days": 365,
+        }
+    )
     return ApiResponseEnvelope(
         success=True,
         data=data,
@@ -128,7 +145,7 @@ async def get_security_settings(
 
 @router.put(
     "/settings/security",
-    response_model=ApiResponseEnvelope[dict],
+    response_model=ApiResponseEnvelope[dict[str, Any]],
     summary="Update platform security settings (Restricted to system_admin; strictly audited)",
     status_code=status.HTTP_200_OK,
 )
@@ -137,7 +154,7 @@ async def update_security_settings(
     request: Request,
     current_user: AuthenticatedUser = Depends(require_role(SystemRole.SYSTEM_ADMIN)),
     db: AsyncSession = Depends(get_db_session),
-) -> ApiResponseEnvelope[dict]:
+) -> ApiResponseEnvelope[dict[str, Any]]:
     """Updates platform security settings. Medical reviewers and other roles receive 403 Forbidden.
     Every update performed by a super administrator creates an immutable AuditLog entry.
     """

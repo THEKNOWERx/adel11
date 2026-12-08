@@ -11,14 +11,7 @@ interface ModalProps {
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl';
 }
 
-export function Modal({
-  isOpen,
-  onClose,
-  title,
-  children,
-  footer,
-  maxWidth = 'md',
-}: ModalProps) {
+export function Modal({ isOpen, onClose, title, children, footer, maxWidth = 'md' }: ModalProps) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();

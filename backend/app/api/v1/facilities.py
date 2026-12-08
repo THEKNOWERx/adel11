@@ -55,7 +55,9 @@ async def get_nearby_facilities(
     request: Request,
     lat: float = Query(..., ge=29.18, le=33.38, description="WGS84 Latitude within Jordan"),
     lng: float = Query(..., ge=34.95, le=39.30, description="WGS84 Longitude within Jordan"),
-    radius_km: float = Query(default=15.0, ge=0.5, le=100.0, description="Search radius in kilometers"),
+    radius_km: float = Query(
+        default=15.0, ge=0.5, le=100.0, description="Search radius in kilometers"
+    ),
     type: str | None = Query(default=None, description="Facility category filter"),
     emergency_only: bool = Query(default=False, description="Filter only facilities with 24/7 ER"),
     limit: int = Query(default=20, ge=1, le=50, description="Maximum returned results"),
@@ -88,7 +90,9 @@ async def get_nearby_facilities(
 )
 async def search_facilities(
     request: Request,
-    q: str = Query(..., min_length=2, max_length=100, description="Search term in Arabic or English"),
+    q: str = Query(
+        ..., min_length=2, max_length=100, description="Search term in Arabic or English"
+    ),
     governorate: str | None = Query(default=None, description="Administrative governorate filter"),
     type: str | None = Query(default=None, description="Facility type code"),
     limit: int = Query(default=30, ge=1, le=50),

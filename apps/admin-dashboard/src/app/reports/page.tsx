@@ -27,25 +27,21 @@ const JORDAN_GOVERNORATES = [
 ];
 
 export default function ReportsPage() {
-  const { t, isRTL } = useLanguage();
+  const { t } = useLanguage();
   const { user } = useAuth();
 
   // Filters State
   const [preset, setPreset] = useState<string>('30d');
   const [governorate, setGovernorate] = useState<string>('ALL');
   const [organizationId, setOrganizationId] = useState<string>(
-    user?.role === 'org_admin' ? user.organizationId : ''
+    user?.role === 'org_admin' ? user.organizationId : '',
   );
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [exportNotice, setExportNotice] = useState<string>('');
   const [showDefinitionsModal, setShowDefinitionsModal] = useState<boolean>(false);
 
   // Fetch Report Data
-  const {
-    data: report,
-    isLoading,
-    refetch,
-  } = useQuery<OperationalReportData>({
+  const { data: report, isLoading } = useQuery<OperationalReportData>({
     queryKey: ['operational-report', preset, governorate, organizationId],
     queryFn: () =>
       adminApiClient.getOperationalReport({
@@ -78,12 +74,14 @@ export default function ReportsPage() {
       setExportNotice(
         t(
           `تم تصدير التقرير العملياتي بنجاح بصيغة ${format.toUpperCase()} وتم توثيق العملية في سجل التدقيق الأمني`,
-          `Operational report successfully exported as ${format.toUpperCase()} and audited in immutable ledger`
-        )
+          `Operational report successfully exported as ${format.toUpperCase()} and audited in immutable ledger`,
+        ),
       );
       setTimeout(() => setExportNotice(''), 6000);
     } catch {
-      setExportNotice(t('فشل تصدير التقرير، يرجى المحاولة لاحقاً', 'Export failed, please try again'));
+      setExportNotice(
+        t('فشل تصدير التقرير، يرجى المحاولة لاحقاً', 'Export failed, please try again'),
+      );
     } finally {
       setIsExporting(false);
     }
@@ -95,12 +93,15 @@ export default function ReportsPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
-            {t('التقارير العملياتية وتحليلات الأداء المعتمدة', 'MED-RESCUE Operational Reporting & Analytics')}
+            {t(
+              'التقارير العملياتية وتحليلات الأداء المعتمدة',
+              'MED-RESCUE Operational Reporting & Analytics',
+            )}
           </h1>
           <p className="text-sm text-slate-500 mt-1">
             {t(
               'المؤشرات الإحصائية المعتمدة، مقاييس حجم البلاغات، الجاهزية الجغرافية، والامتثال للبروتوكولات الوطنية',
-              'Validated operational metrics, demand volume, GIS distribution, and statutory national compliance'
+              'Validated operational metrics, demand volume, GIS distribution, and statutory national compliance',
             )}
           </p>
         </div>
@@ -121,7 +122,10 @@ export default function ReportsPage() {
             onClick={() => handleExport('csv')}
             disabled={isExporting || isLoading}
           >
-            📥 {isExporting ? t('جاري التصدير...', 'Exporting...') : t('تصدير التقرير الرسمي (CSV)', 'Export CSV')}
+            📥{' '}
+            {isExporting
+              ? t('جاري التصدير...', 'Exporting...')
+              : t('تصدير التقرير الرسمي (CSV)', 'Export CSV')}
           </Button>
         </div>
       </div>
@@ -129,7 +133,9 @@ export default function ReportsPage() {
       {exportNotice && (
         <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800 text-sm font-medium flex items-center justify-between">
           <span>✅ {exportNotice}</span>
-          <button onClick={() => setExportNotice('')} className="text-emerald-700 font-bold">×</button>
+          <button onClick={() => setExportNotice('')} className="text-emerald-700 font-bold">
+            ×
+          </button>
         </div>
       )}
 
@@ -139,12 +145,15 @@ export default function ReportsPage() {
           <span className="text-2xl">🛡️</span>
           <div>
             <div className="font-bold text-white text-sm">
-              {t('حماية البيانات الشخصية وحجب المعرفات الفردية (Privacy-Preserving Aggregation)', 'PDPL Statutory Privacy Guarantee')}
+              {t(
+                'حماية البيانات الشخصية وحجب المعرفات الفردية (Privacy-Preserving Aggregation)',
+                'PDPL Statutory Privacy Guarantee',
+              )}
             </div>
             <p className="text-slate-400 mt-0.5">
               {t(
                 'وفقاً لقانون حماية البيانات الشخصية الأردني لسنة 2023، تعرض التقارير مؤشرات مجمعة إحصائياً وتخلو تماماً من أرقام الهواتف أو الأسماء أو السجلات السريرية الفردية.',
-                'Compliant with Jordan PDPL 2023: all metrics are strictly aggregated without citizen names, phone numbers, or individual patient health information.'
+                'Compliant with Jordan PDPL 2023: all metrics are strictly aggregated without citizen names, phone numbers, or individual patient health information.',
               )}
             </p>
           </div>
@@ -187,7 +196,9 @@ export default function ReportsPage() {
               onChange={(e) => setGovernorate(e.target.value)}
               className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-[#006699]"
             >
-              <option value="ALL">{t('كافة محافظات المملكة (All 12 Governorates)', 'All 12 Governorates')}</option>
+              <option value="ALL">
+                {t('كافة محافظات المملكة (All 12 Governorates)', 'All 12 Governorates')}
+              </option>
               {JORDAN_GOVERNORATES.filter((g) => g !== 'ALL').map((gov) => (
                 <option key={gov} value={gov}>
                   {gov}
@@ -207,11 +218,19 @@ export default function ReportsPage() {
               className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-[#006699] disabled:bg-slate-100"
             >
               {user?.role !== 'org_admin' && (
-                <option value="">{t('كافة المنظمات والقطاعات (National All)', 'All Organizations')}</option>
+                <option value="">
+                  {t('كافة المنظمات والقطاعات (National All)', 'All Organizations')}
+                </option>
               )}
-              <option value="org-moh-01">{t('وزارة الصحة الأردنية (MOH)', 'Ministry of Health (MOH)')}</option>
-              <option value="org-rms-02">{t('الخدمات الطبية الملكية (RMS)', 'Royal Medical Services (RMS)')}</option>
-              <option value="org-jrc-03">{t('الهلال الأحمر الأردني (JRC)', 'Jordan Red Crescent (JRC)')}</option>
+              <option value="org-moh-01">
+                {t('وزارة الصحة الأردنية (MOH)', 'Ministry of Health (MOH)')}
+              </option>
+              <option value="org-rms-02">
+                {t('الخدمات الطبية الملكية (RMS)', 'Royal Medical Services (RMS)')}
+              </option>
+              <option value="org-jrc-03">
+                {t('الهلال الأحمر الأردني (JRC)', 'Jordan Red Crescent (JRC)')}
+              </option>
             </select>
             {user?.role === 'org_admin' && (
               <span className="text-[10px] text-amber-600 mt-1 block">
@@ -229,7 +248,7 @@ export default function ReportsPage() {
             {t('المؤشر 1: حجم البلاغات الإجمالي', 'Metric 1: Total Incident Volume')}
           </div>
           <div className="text-3xl font-extrabold text-slate-900 mt-2">
-            {isLoading ? '...' : report?.incident_volume.total_incidents ?? 0}
+            {isLoading ? '...' : (report?.incident_volume.total_incidents ?? 0)}
           </div>
           <p className="text-xs text-slate-500 mt-1">
             {t('خلال الفترة المحددة بالفلتر', 'Recorded in selected window')}
@@ -244,7 +263,8 @@ export default function ReportsPage() {
             {isLoading ? '...' : report?.incident_volume.peak_volume_period.peak_hour || 'N/A'}
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            {report?.incident_volume.peak_volume_period.volume_at_peak} {t('بلاغات خلال الذروة', 'calls at peak')}
+            {report?.incident_volume.peak_volume_period.volume_at_peak}{' '}
+            {t('بلاغات خلال الذروة', 'calls at peak')}
           </p>
         </Card>
 
@@ -276,7 +296,12 @@ export default function ReportsPage() {
       {/* METRIC 2 & 3: Incident Categories & Geographic Distribution */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Metric 2: Medical Categories & Severity */}
-        <Card title={t('المؤشر 2: تصنيفات الطوارئ الطبية والخطورة (ESI)', 'Metric 2: Medical Categories & ESI Triage')}>
+        <Card
+          title={t(
+            'المؤشر 2: تصنيفات الطوارئ الطبية والخطورة (ESI)',
+            'Metric 2: Medical Categories & ESI Triage',
+          )}
+        >
           <div className="space-y-3 pt-2">
             {report?.incident_categories.category_counts &&
               Object.entries(report.incident_categories.category_counts).map(([cat, count]) => {
@@ -313,7 +338,12 @@ export default function ReportsPage() {
         </Card>
 
         {/* Metric 3: Geographic Distribution */}
-        <Card title={t('المؤشر 3: التوزيع الجغرافي حسب المحافظات الأردنية', 'Metric 3: Geographic Distribution by Governorate')}>
+        <Card
+          title={t(
+            'المؤشر 3: التوزيع الجغرافي حسب المحافظات الأردنية',
+            'Metric 3: Geographic Distribution by Governorate',
+          )}
+        >
           <div className="space-y-2.5 pt-2 max-h-[340px] overflow-y-auto">
             {report?.geographic_distribution.governorate_counts &&
               Object.entries(report.geographic_distribution.governorate_counts)
@@ -321,7 +351,10 @@ export default function ReportsPage() {
                 .map(([gov, count]) => {
                   const pct = report.geographic_distribution.governorate_percentages[gov] || 0;
                   return (
-                    <div key={gov} className="p-2.5 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between text-xs">
+                    <div
+                      key={gov}
+                      className="p-2.5 bg-slate-50 rounded-lg border border-slate-100 flex items-center justify-between text-xs"
+                    >
                       <span className="font-bold text-slate-800">{gov}</span>
                       <div className="flex items-center gap-3">
                         <span className="font-mono font-semibold text-slate-600">
@@ -338,10 +371,16 @@ export default function ReportsPage() {
             <div className="mt-3 p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs flex items-center justify-between">
               <div>
                 <span className="font-bold text-emerald-900 block">
-                  {t('نسبة الالتزام بالحدود الجغرافية للأردن (Geofence):', 'Jordan Boundary Geofence Compliance:')}
+                  {t(
+                    'نسبة الالتزام بالحدود الجغرافية للأردن (Geofence):',
+                    'Jordan Boundary Geofence Compliance:',
+                  )}
                 </span>
                 <span className="text-emerald-700">
-                  {t('كافة البلاغات تقع ضمن النطاق الإقليمي 29.18°N–33.38°N', 'All coordinates bounded strictly in Jordan limits')}
+                  {t(
+                    'كافة البلاغات تقع ضمن النطاق الإقليمي 29.18°N–33.38°N',
+                    'All coordinates bounded strictly in Jordan limits',
+                  )}
                 </span>
               </div>
               <span className="text-base font-extrabold text-emerald-700">
@@ -355,23 +394,33 @@ export default function ReportsPage() {
       {/* METRIC 4 & 5: Status Distribution & Assignment Statistics */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Metric 4: Lifecycle Status */}
-        <Card title={t('المؤشر 4: توزيع الحالات عبر دورة حياة البلاغ (12-State Lifecycle)', 'Metric 4: Incident Status Distribution')}>
+        <Card
+          title={t(
+            'المؤشر 4: توزيع الحالات عبر دورة حياة البلاغ (12-State Lifecycle)',
+            'Metric 4: Incident Status Distribution',
+          )}
+        >
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 text-xs">
             {report?.incident_status_distribution.status_counts &&
-              Object.entries(report.incident_status_distribution.status_counts).map(([st, count]) => (
-                <div key={st} className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-                  <div className="font-mono font-bold text-slate-600 truncate">{st}</div>
-                  <div className="text-xl font-extrabold text-slate-900 mt-1">{count}</div>
-                  <div className="text-slate-400 mt-0.5">
-                    {report.incident_status_distribution.status_percentages[st]}%
+              Object.entries(report.incident_status_distribution.status_counts).map(
+                ([st, count]) => (
+                  <div key={st} className="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                    <div className="font-mono font-bold text-slate-600 truncate">{st}</div>
+                    <div className="text-xl font-extrabold text-slate-900 mt-1">{count}</div>
+                    <div className="text-slate-400 mt-0.5">
+                      {report.incident_status_distribution.status_percentages[st]}%
+                    </div>
                   </div>
-                </div>
-              ))}
+                ),
+              )}
           </div>
 
           <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs flex items-center justify-between">
             <span className="font-bold text-blue-900">
-              {t('معدل التقدم وتجاوز الفرز الأولي (Triage Progression):', 'Triage Progression Rate (> SUBMITTED):')}
+              {t(
+                'معدل التقدم وتجاوز الفرز الأولي (Triage Progression):',
+                'Triage Progression Rate (> SUBMITTED):',
+              )}
             </span>
             <span className="text-base font-extrabold text-blue-700">
               {report?.incident_status_distribution.triage_progression_rate ?? 0}%
@@ -380,17 +429,26 @@ export default function ReportsPage() {
         </Card>
 
         {/* Metric 5: Assignment Statistics */}
-        <Card title={t('المؤشر 5: إحصاءات التعيين والتوجيه الميداني', 'Metric 5: Assignment & Dispatch Statistics')}>
+        <Card
+          title={t(
+            'المؤشر 5: إحصاءات التعيين والتوجيه الميداني',
+            'Metric 5: Assignment & Dispatch Statistics',
+          )}
+        >
           <div className="space-y-3 pt-2 text-xs">
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-                <span className="text-slate-500 block">{t('إجمالي عروض التوجيه المرسلة:', 'Offers Dispatched:')}</span>
+                <span className="text-slate-500 block">
+                  {t('إجمالي عروض التوجيه المرسلة:', 'Offers Dispatched:')}
+                </span>
                 <span className="text-2xl font-bold text-slate-900 mt-1 block">
                   {report?.assignment_statistics.total_assignments_offered ?? 0}
                 </span>
               </div>
               <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-                <span className="text-slate-500 block">{t('العروض المقبولة من الفرق:', 'Accepted Offers:')}</span>
+                <span className="text-slate-500 block">
+                  {t('العروض المقبولة من الفرق:', 'Accepted Offers:')}
+                </span>
                 <span className="text-2xl font-bold text-emerald-600 mt-1 block">
                   {report?.assignment_statistics.accepted_assignments ?? 0}
                 </span>
@@ -399,7 +457,9 @@ export default function ReportsPage() {
 
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
               <div className="flex justify-between">
-                <span className="text-slate-600">{t('متوسط الزمن حتى أول عرض توجيه:', 'Avg. Time to First Offer:')}</span>
+                <span className="text-slate-600">
+                  {t('متوسط الزمن حتى أول عرض توجيه:', 'Avg. Time to First Offer:')}
+                </span>
                 <span className="font-mono font-bold text-slate-900">
                   {report?.assignment_statistics.average_time_to_first_offer_seconds
                     ? `${report.assignment_statistics.average_time_to_first_offer_seconds} ${t('ثانية', 'sec')}`
@@ -407,7 +467,9 @@ export default function ReportsPage() {
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">{t('متوسط الزمن حتى قبول المستجيب:', 'Avg. Time to Crew Acceptance:')}</span>
+                <span className="text-slate-600">
+                  {t('متوسط الزمن حتى قبول المستجيب:', 'Avg. Time to Crew Acceptance:')}
+                </span>
                 <span className="font-mono font-bold text-slate-900">
                   {report?.assignment_statistics.average_time_to_acceptance_seconds
                     ? `${report.assignment_statistics.average_time_to_acceptance_seconds} ${t('ثانية', 'sec')}`
@@ -415,9 +477,12 @@ export default function ReportsPage() {
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-600">{t('البلاغات النشطة غير المعينة:', 'Unassigned Active Calls:')}</span>
+                <span className="text-slate-600">
+                  {t('البلاغات النشطة غير المعينة:', 'Unassigned Active Calls:')}
+                </span>
                 <span className="font-mono font-bold text-amber-600">
-                  {report?.assignment_statistics.unassigned_incidents_count ?? 0} ({report?.assignment_statistics.unassigned_rate ?? 0}%)
+                  {report?.assignment_statistics.unassigned_incidents_count ?? 0} (
+                  {report?.assignment_statistics.unassigned_rate ?? 0}%)
                 </span>
               </div>
             </div>
@@ -426,40 +491,56 @@ export default function ReportsPage() {
       </div>
 
       {/* METRIC 6: Completion Rates & MANDATORY BASELINE NOTICE */}
-      <Card title={t('المؤشر 6: معدلات الإنجاز والإغلاق وأزمنة المعالجة (معيار الحوكمة)', 'Metric 6: Completion Rates & Baseline Governance')}>
+      <Card
+        title={t(
+          'المؤشر 6: معدلات الإنجاز والإغلاق وأزمنة المعالجة (معيار الحوكمة)',
+          'Metric 6: Completion Rates & Baseline Governance',
+        )}
+      >
         <div className="space-y-4 pt-2">
           {/* Mandatory Baseline Notice Box */}
           <div className="p-4 bg-amber-500/10 border-2 border-amber-500/40 rounded-xl text-amber-900 text-xs leading-relaxed">
             <div className="font-bold text-amber-800 flex items-center gap-2 text-sm mb-1">
               <span>⚠️</span>
-              <span>{t('تنبيه الحوكمة السريرية: لا يُعتد بأي تحسن في زمن الاستجابة دون خط أساس معتمد', 'Clinical Governance Notice: No Response Time Gains Claimed Without Validated Baseline')}</span>
+              <span>
+                {t(
+                  'تنبيه الحوكمة السريرية: لا يُعتد بأي تحسن في زمن الاستجابة دون خط أساس معتمد',
+                  'Clinical Governance Notice: No Response Time Gains Claimed Without Validated Baseline',
+                )}
+              </span>
             </div>
             <p>
               {report?.completion_rates.baseline_disclaimer ||
                 t(
                   'تُحسب مدد المعالجة الموضحة أدناه حسابياً بناءً على الفروق الزمنية بين لحظة استلام البلاغ ولحظة إغلاقه رسمياً. يُحظر نظامياً الإدعاء بتحقيق نسب تحسن في أزمنة الاستجابة دون مقارنة معيارية بخط أساس تاريخي مُعتمد رسمياً قبل إطلاق النظام.',
-                  'Resolution durations reflect pure arithmetic deltas between report creation and official closure timestamps. Clinical and operational standards strictly forbid claiming response time improvements without an officially validated historical pre-implementation baseline.'
+                  'Resolution durations reflect pure arithmetic deltas between report creation and official closure timestamps. Clinical and operational standards strictly forbid claiming response time improvements without an officially validated historical pre-implementation baseline.',
                 )}
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 text-xs">
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-              <span className="text-slate-500 block">{t('معدل الإنجاز والإغلاق الناجح:', 'Resolution Rate:')}</span>
+              <span className="text-slate-500 block">
+                {t('معدل الإنجاز والإغلاق الناجح:', 'Resolution Rate:')}
+              </span>
               <span className="text-2xl font-extrabold text-emerald-600 mt-1 block">
                 {report?.completion_rates.completion_rate ?? 0}%
               </span>
             </div>
 
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-              <span className="text-slate-500 block">{t('معدل الإلغاء:', 'Cancellation Rate:')}</span>
+              <span className="text-slate-500 block">
+                {t('معدل الإلغاء:', 'Cancellation Rate:')}
+              </span>
               <span className="text-2xl font-extrabold text-amber-600 mt-1 block">
                 {report?.completion_rates.cancellation_rate ?? 0}%
               </span>
             </div>
 
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-              <span className="text-slate-500 block">{t('متوسط مدة الإغلاق (Mean):', 'Mean Duration to Close:')}</span>
+              <span className="text-slate-500 block">
+                {t('متوسط مدة الإغلاق (Mean):', 'Mean Duration to Close:')}
+              </span>
               <span className="text-2xl font-extrabold text-slate-800 mt-1 block">
                 {report?.completion_rates.mean_resolution_duration_minutes
                   ? `${report.completion_rates.mean_resolution_duration_minutes} ${t('دقيقة', 'mins')}`
@@ -468,7 +549,9 @@ export default function ReportsPage() {
             </div>
 
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-              <span className="text-slate-500 block">{t('الوسيط الزمني (Median):', 'Median Duration to Close:')}</span>
+              <span className="text-slate-500 block">
+                {t('الوسيط الزمني (Median):', 'Median Duration to Close:')}
+              </span>
               <span className="text-2xl font-extrabold text-slate-800 mt-1 block">
                 {report?.completion_rates.median_resolution_duration_minutes
                   ? `${report.completion_rates.median_resolution_duration_minutes} ${t('دقيقة', 'mins')}`
@@ -482,23 +565,34 @@ export default function ReportsPage() {
       {/* METRIC 7 & 8: Data Freshness & System Delivery Failures */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Metric 7: Data Freshness & PDPL SLA */}
-        <Card title={t('المؤشر 7: حداثة إشارات التتبع الجغرافي وقانون حماية البيانات', 'Metric 7: Telemetry Freshness & PDPL Retention')}>
+        <Card
+          title={t(
+            'المؤشر 7: حداثة إشارات التتبع الجغرافي وقانون حماية البيانات',
+            'Metric 7: Telemetry Freshness & PDPL Retention',
+          )}
+        >
           <div className="space-y-3 pt-2 text-xs">
             <div className="grid grid-cols-3 gap-3 text-center">
               <div className="p-3 bg-emerald-50 rounded-lg border border-emerald-200">
-                <span className="text-emerald-700 block font-semibold">{t('إشارات حية (≤15s):', 'LIVE (≤15s):')}</span>
+                <span className="text-emerald-700 block font-semibold">
+                  {t('إشارات حية (≤15s):', 'LIVE (≤15s):')}
+                </span>
                 <span className="text-xl font-bold text-emerald-900 mt-1 block">
                   {report?.data_freshness.live_signals_count ?? 0}
                 </span>
               </div>
               <div className="p-3 bg-amber-50 rounded-lg border border-amber-200">
-                <span className="text-amber-700 block font-semibold">{t('إشارات متأخرة (STALE):', 'STALE (15-300s):')}</span>
+                <span className="text-amber-700 block font-semibold">
+                  {t('إشارات متأخرة (STALE):', 'STALE (15-300s):')}
+                </span>
                 <span className="text-xl font-bold text-amber-900 mt-1 block">
                   {report?.data_freshness.stale_signals_count ?? 0}
                 </span>
               </div>
               <div className="p-3 bg-slate-100 rounded-lg border border-slate-200">
-                <span className="text-slate-600 block font-semibold">{t('خارج النوبة (OFFLINE):', 'OFFLINE (>300s):')}</span>
+                <span className="text-slate-600 block font-semibold">
+                  {t('خارج النوبة (OFFLINE):', 'OFFLINE (>300s):')}
+                </span>
                 <span className="text-xl font-bold text-slate-700 mt-1 block">
                   {report?.data_freshness.offline_signals_count ?? 0}
                 </span>
@@ -507,24 +601,44 @@ export default function ReportsPage() {
 
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1.5">
               <div className="flex justify-between">
-                <span>{t('نسبة الامتثال لدقة GPS (≤ 100 متر):', 'GPS Accuracy SLA (≤ 100m):')}</span>
-                <span className="font-bold text-emerald-700">{report?.data_freshness.gps_precision_sla_compliance_rate ?? 100}%</span>
+                <span>
+                  {t('نسبة الامتثال لدقة GPS (≤ 100 متر):', 'GPS Accuracy SLA (≤ 100m):')}
+                </span>
+                <span className="font-bold text-emerald-700">
+                  {report?.data_freshness.gps_precision_sla_compliance_rate ?? 100}%
+                </span>
               </div>
               <div className="flex justify-between">
-                <span>{t('الامتثال لحذف التتبع بعد 24 ساعة (PDPL):', 'Statutory 24h Purge Compliance:')}</span>
-                <span className="font-bold text-emerald-700">{report?.data_freshness.pdpl_retention_purge_compliance_rate ?? 100}%</span>
+                <span>
+                  {t('الامتثال لحذف التتبع بعد 24 ساعة (PDPL):', 'Statutory 24h Purge Compliance:')}
+                </span>
+                <span className="font-bold text-emerald-700">
+                  {report?.data_freshness.pdpl_retention_purge_compliance_rate ?? 100}%
+                </span>
               </div>
             </div>
           </div>
         </Card>
 
         {/* Metric 8: System Delivery Failures */}
-        <Card title={t('المؤشر 8: إخفاقات التسليم البرمجي والإنذارات التقنية', 'Metric 8: System Delivery Failures')}>
+        <Card
+          title={t(
+            'المؤشر 8: إخفاقات التسليم البرمجي والإنذارات التقنية',
+            'Metric 8: System Delivery Failures',
+          )}
+        >
           <div className="space-y-3 pt-2 text-xs">
             <div className="flex items-center justify-between p-3 bg-red-50 border border-red-200 rounded-lg">
               <div>
-                <span className="font-bold text-red-900 block">{t('إجمالي الإخفاقات التقنية المسجلة:', 'Total System Delivery Failures:')}</span>
-                <span className="text-red-700">{t('إخفاقات الإرسال، رفض الإحداثيات، وتجاوز الحدود', 'Rejections, timeouts, and rate limits')}</span>
+                <span className="font-bold text-red-900 block">
+                  {t('إجمالي الإخفاقات التقنية المسجلة:', 'Total System Delivery Failures:')}
+                </span>
+                <span className="text-red-700">
+                  {t(
+                    'إخفاقات الإرسال، رفض الإحداثيات، وتجاوز الحدود',
+                    'Rejections, timeouts, and rate limits',
+                  )}
+                </span>
               </div>
               <span className="text-2xl font-extrabold text-red-700">
                 {report?.system_delivery_failures.total_delivery_failures ?? 0}
@@ -534,18 +648,27 @@ export default function ReportsPage() {
             <div className="grid grid-cols-2 gap-2 text-slate-700">
               <div className="p-2.5 bg-slate-50 rounded border border-slate-100 flex justify-between">
                 <span>{t('إحداثيات مرفوضة خارج الأردن:', 'Out of Bounds Rejections:')}</span>
-                <span className="font-mono font-bold">{report?.system_delivery_failures.out_of_bounds_geocoord_rejections ?? 0}</span>
+                <span className="font-mono font-bold">
+                  {report?.system_delivery_failures.out_of_bounds_geocoord_rejections ?? 0}
+                </span>
               </div>
               <div className="p-2.5 bg-slate-50 rounded border border-slate-100 flex justify-between">
                 <span>{t('محاولات اختراق رمز OTP:', 'Auth / Rate Limit Throttles:')}</span>
-                <span className="font-mono font-bold">{report?.system_delivery_failures.auth_rate_limit_events ?? 0}</span>
+                <span className="font-mono font-bold">
+                  {report?.system_delivery_failures.auth_rate_limit_events ?? 0}
+                </span>
               </div>
             </div>
 
             <div className="text-[11px] text-slate-500 italic">
               {t('معدل الفشل التقني الإجمالي: ', 'Overall Technical Failure Rate: ')}
-              <span className="font-bold font-mono text-slate-700">{report?.system_delivery_failures.failure_rate_percentage ?? 0}%</span>
-              {t(' من إجمالي المعاملات (المعيار المقبول: < 0.1%)', ' of transactions (SLA standard: < 0.1%)')}
+              <span className="font-bold font-mono text-slate-700">
+                {report?.system_delivery_failures.failure_rate_percentage ?? 0}%
+              </span>
+              {t(
+                ' من إجمالي المعاملات (المعيار المقبول: < 0.1%)',
+                ' of transactions (SLA standard: < 0.1%)',
+              )}
             </div>
           </div>
         </Card>
@@ -555,38 +678,52 @@ export default function ReportsPage() {
       <Modal
         isOpen={showDefinitionsModal}
         onClose={() => setShowDefinitionsModal(false)}
-        title={t('الدليل المرجعي لتعريفات المؤشرات وقواعد خط الأساس', 'MED-RESCUE Canonical Metric Definitions & Baseline Rules')}
+        title={t(
+          'الدليل المرجعي لتعريفات المؤشرات وقواعد خط الأساس',
+          'MED-RESCUE Canonical Metric Definitions & Baseline Rules',
+        )}
       >
         <div className="space-y-4 max-h-[70vh] overflow-y-auto pr-2 text-xs">
           <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-blue-900 leading-relaxed">
             {t(
               'يوثق هذا الدليل التعريفات الرياضية المعتمدة لكافة المؤشرات الـ 8 لمنع أي تحريف في التفسير العملياتي، ويشترط اعتماد خط أساس مسبق قبل إعلان أي تحسن في زمن الاستجابة.',
-              'This reference codifies formal mathematical formulas for all 8 operational metrics and specifies pre-intervention baseline prerequisites for response duration comparisons.'
+              'This reference codifies formal mathematical formulas for all 8 operational metrics and specifies pre-intervention baseline prerequisites for response duration comparisons.',
             )}
           </div>
 
           {report?.metric_definitions &&
             Object.entries(report.metric_definitions).map(([key, def]) => (
-              <div key={key} className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5">
+              <div
+                key={key}
+                className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5"
+              >
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-slate-900 text-sm">
                     {t(def.title_ar, def.title_en)}
                   </span>
-                  <span className="font-mono text-slate-400 text-[10px] uppercase">
-                    {def.unit}
-                  </span>
+                  <span className="font-mono text-slate-400 text-[10px] uppercase">{def.unit}</span>
                 </div>
                 <div>
-                  <span className="font-semibold text-slate-700">{t('المعادلة الرياضية:', 'Formula:')}</span>{' '}
-                  <code className="bg-slate-200 px-1 py-0.5 rounded text-[11px] text-slate-800">{def.formula}</code>
+                  <span className="font-semibold text-slate-700">
+                    {t('المعادلة الرياضية:', 'Formula:')}
+                  </span>{' '}
+                  <code className="bg-slate-200 px-1 py-0.5 rounded text-[11px] text-slate-800">
+                    {def.formula}
+                  </code>
                 </div>
                 <div>
-                  <span className="font-semibold text-slate-700">{t('مصدر البيانات:', 'Data Source:')}</span>{' '}
+                  <span className="font-semibold text-slate-700">
+                    {t('مصدر البيانات:', 'Data Source:')}
+                  </span>{' '}
                   <span className="text-slate-600 font-mono text-[11px]">{def.data_source}</span>
                 </div>
                 <div>
-                  <span className="font-semibold text-slate-700">{t('الأهمية السريرية والتشغيلية:', 'Significance:')}</span>{' '}
-                  <span className="text-slate-600">{def.clinical_and_operational_significance}</span>
+                  <span className="font-semibold text-slate-700">
+                    {t('الأهمية السريرية والتشغيلية:', 'Significance:')}
+                  </span>{' '}
+                  <span className="text-slate-600">
+                    {def.clinical_and_operational_significance}
+                  </span>
                 </div>
                 <div className="p-2 bg-amber-50 rounded border border-amber-200 text-amber-900">
                   <span className="font-bold">{t('شرط خط الأساس:', 'Baseline Requirement:')}</span>{' '}

@@ -4,7 +4,10 @@
  * High-urgency ESI classification and zero private medical record exposure.
  */
 
-import type { EmergencyIncident, IncidentNote } from '../../../../packages/shared-types/src/index.ts';
+import type {
+  EmergencyIncident,
+  IncidentNote,
+} from '../../../../packages/shared-types/src/index.ts';
 
 export const SAMPLE_ASSIGNED_INCIDENTS: EmergencyIncident[] = [
   {
@@ -16,7 +19,8 @@ export const SAMPLE_ASSIGNED_INCIDENTS: EmergencyIncident[] = [
     latitude: 31.9566,
     longitude: 35.9122, // 3rd Circle, Jabal Amman
     status: 'ASSIGNED',
-    description: 'اشتباه توقف قلب وتنفس - شخص فاقد للوعي في مبنى تجاري، جاري إجراء الإنعاش القلبي الرئوي من قبل المارة',
+    description:
+      'اشتباه توقف قلب وتنفس - شخص فاقد للوعي في مبنى تجاري، جاري إجراء الإنعاش القلبي الرئوي من قبل المارة',
     assignedResponderId: 'current-responder',
     reportedAt: new Date(Date.now() - 3 * 60 * 1000).toISOString(), // 3 mins ago
   },
@@ -42,7 +46,8 @@ export const SAMPLE_ASSIGNED_INCIDENTS: EmergencyIncident[] = [
     latitude: 31.9632,
     longitude: 35.9014, // 7th Circle / Zahran
     status: 'COMPLETED',
-    description: 'نزيف حاد ناتج عن حادث دهس مروري - تم تطبيق عاصبة شريانية والتحويل إلى مستشفى الأردن',
+    description:
+      'نزيف حاد ناتج عن حادث دهس مروري - تم تطبيق عاصبة شريانية والتحويل إلى مستشفى الأردن',
     assignedResponderId: 'current-responder',
     reportedAt: new Date(Date.now() - 120 * 60 * 1000).toISOString(),
   },
@@ -57,7 +62,8 @@ export const SAMPLE_INCIDENT_NOTES: Record<string, IncidentNote[]> = {
       authorName: 'غرفة القيادة والسيطرة 911',
       authorRole: 'dispatcher',
       noteType: 'DISPATCHER_LOG',
-      content: 'تم توجيه أقرب وحدة مسعف ميداني دراجة نارية - الإشغال المروري كثيف في منطقة الدوار الثالث',
+      content:
+        'تم توجيه أقرب وحدة مسعف ميداني دراجة نارية - الإشغال المروري كثيف في منطقة الدوار الثالث',
       createdAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
     },
     {

@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-  StyleSheet,
-  Linking,
-  ViewStyle,
-  StyleProp,
-} from 'react-native';
+import { View, Text, Pressable, StyleSheet, Linking, ViewStyle, StyleProp } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
 
 export interface MedicalFacilityCardProps {
@@ -61,19 +53,16 @@ export const MedicalFacilityCard: React.FC<MedicalFacilityCardProps> = ({
       accessibilityLabel={`${t(nameAr, nameEn)}, ${distanceKm} ${t('كيلومتر', 'km')}`}
     >
       {/* Top Header: Name and Distance */}
-      <View
-        style={[
-          styles.headerRow,
-          { flexDirection: isRTL ? 'row-reverse' : 'row' },
-        ]}
-      >
+      <View style={[styles.headerRow, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
         <View style={styles.titleContainer}>
           <Text
             style={[
               styles.facilityName,
               {
                 color: tokens.colors.text.primary,
-                fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+                fontFamily: isRTL
+                  ? tokens.typography.fontFamily.arabic
+                  : tokens.typography.fontFamily.latin,
                 fontSize: tokens.typography.fontSize.callout,
                 textAlign: isRTL ? 'right' : 'left',
               },
@@ -86,7 +75,9 @@ export const MedicalFacilityCard: React.FC<MedicalFacilityCardProps> = ({
               styles.facilityType,
               {
                 color: tokens.colors.text.tertiary,
-                fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+                fontFamily: isRTL
+                  ? tokens.typography.fontFamily.arabic
+                  : tokens.typography.fontFamily.latin,
                 fontSize: tokens.typography.fontSize.caption1,
                 textAlign: isRTL ? 'right' : 'left',
               },
@@ -109,12 +100,7 @@ export const MedicalFacilityCard: React.FC<MedicalFacilityCardProps> = ({
       </View>
 
       {/* Badges Row */}
-      <View
-        style={[
-          styles.badgesRow,
-          { flexDirection: isRTL ? 'row-reverse' : 'row' },
-        ]}
-      >
+      <View style={[styles.badgesRow, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
         {is24_7 && (
           <View
             style={[
@@ -149,7 +135,9 @@ export const MedicalFacilityCard: React.FC<MedicalFacilityCardProps> = ({
             styles.addressText,
             {
               color: tokens.colors.text.secondary,
-              fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+              fontFamily: isRTL
+                ? tokens.typography.fontFamily.arabic
+                : tokens.typography.fontFamily.latin,
               textAlign: isRTL ? 'right' : 'left',
             },
           ]}
@@ -159,12 +147,7 @@ export const MedicalFacilityCard: React.FC<MedicalFacilityCardProps> = ({
       )}
 
       {/* Actions Row */}
-      <View
-        style={[
-          styles.actionsRow,
-          { flexDirection: isRTL ? 'row-reverse' : 'row' },
-        ]}
-      >
+      <View style={[styles.actionsRow, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
         <Pressable
           accessible={true}
           accessibilityRole="button"
@@ -176,9 +159,7 @@ export const MedicalFacilityCard: React.FC<MedicalFacilityCardProps> = ({
             { backgroundColor: tokens.colors.brand.primary, borderRadius: tokens.radii.md },
           ]}
         >
-          <Text style={styles.actionButtonText}>
-            {t('الملاحة بالخريطة 🗺️', 'Navigate 🗺️')}
-          </Text>
+          <Text style={styles.actionButtonText}>{t('الملاحة بالخريطة 🗺️', 'Navigate 🗺️')}</Text>
         </Pressable>
 
         {phone && (

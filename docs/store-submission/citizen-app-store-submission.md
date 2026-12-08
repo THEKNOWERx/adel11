@@ -1,4 +1,5 @@
 # App Store & Google Play Submission Specification: MED-RESCUE Citizen
+
 **Document ID**: `STORE-CITIZEN-SPEC-001`  
 **Application Name**: MED-RESCUE Citizen (المسعف الأردني - دليل الطوارئ والإسعاف)  
 **Package / Bundle ID**: `jo.medrescue.citizen`  
@@ -11,18 +12,18 @@
 
 ## 1. Application Metadata Summary
 
-| Parameter | Apple App Store | Google Play Store |
-| :--- | :--- | :--- |
-| **App Title (English)** | MED-RESCUE: Jordan Emergency | MED-RESCUE: Jordan Emergency Info & First Aid |
-| **App Title (Arabic)** | المسعف الأردني: طوارئ وإسعاف | المسعف الأردني: دليل الطوارئ والإسعافات الأولية |
-| **Subtitle (English - 30 chars)** | Jordan ER & First-Aid Guide | Emergency Facilities & First Aid |
-| **Subtitle (Arabic - 30 chars)** | دليل طوارئ الأردن والإسعاف | طوارئ المستشفيات والإسعاف الأولي |
-| **Bundle ID / Package** | `jo.medrescue.citizen` | `jo.medrescue.citizen` |
-| **Primary Category** | Medical | Medical / Health & Fitness |
-| **Secondary Category** | Navigation | Navigation |
-| **Content Rating** | 12+ (Medical/Information) | Everyone (IARC Certificate) |
-| **Default Language** | Arabic (ar) | Arabic (ar) |
-| **Secondary Language**| English (en-US) | English (en-US) |
+| Parameter                         | Apple App Store              | Google Play Store                               |
+| :-------------------------------- | :--------------------------- | :---------------------------------------------- |
+| **App Title (English)**           | MED-RESCUE: Jordan Emergency | MED-RESCUE: Jordan Emergency Info & First Aid   |
+| **App Title (Arabic)**            | المسعف الأردني: طوارئ وإسعاف | المسعف الأردني: دليل الطوارئ والإسعافات الأولية |
+| **Subtitle (English - 30 chars)** | Jordan ER & First-Aid Guide  | Emergency Facilities & First Aid                |
+| **Subtitle (Arabic - 30 chars)**  | دليل طوارئ الأردن والإسعاف   | طوارئ المستشفيات والإسعاف الأولي                |
+| **Bundle ID / Package**           | `jo.medrescue.citizen`       | `jo.medrescue.citizen`                          |
+| **Primary Category**              | Medical                      | Medical / Health & Fitness                      |
+| **Secondary Category**            | Navigation                   | Navigation                                      |
+| **Content Rating**                | 12+ (Medical/Information)    | Everyone (IARC Certificate)                     |
+| **Default Language**              | Arabic (ar)                  | Arabic (ar)                                     |
+| **Secondary Language**            | English (en-US)              | English (en-US)                                 |
 
 ---
 
@@ -31,9 +32,11 @@
 ### 2.1 Arabic Store Copy (Primary)
 
 #### Short Description (Google Play - Max 80 Characters):
+
 > الدليل الوطني المعتمد لأقسام الطوارئ والصيدليات المناوبة والإسعافات في الأردن.
 
 #### Full Description (Max 4,000 Characters):
+
 ```text
 تطبيق المسعف الأردني (MED-RESCUE Citizen) هو المنصة الوطنية المعتمدة للمواطنين والمقيمين في المملكة الأردنية الهاشمية للوصول السريع إلى أقسام الطوارئ والمراكز الصحية الشاملة والصيدليات المناوبة، مع دليل متكامل للإسعافات الأولية المعتمدة رسمياً.
 
@@ -72,9 +75,11 @@
 ### 2.2 English Store Copy (Secondary)
 
 #### Short Description (Max 80 Characters):
+
 > Jordan's verified emergency hospital directory, 24/7 pharmacies & first-aid guide.
 
 #### Full Description (Max 4,000 Characters):
+
 ```text
 MED-RESCUE Citizen is the authorized emergency guidance and healthcare navigation app in the Hashemite Kingdom of Jordan, providing citizens and residents with verified access to emergency departments, on-call pharmacies, and Ministry of Health-certified first-aid instructions.
 
@@ -112,41 +117,43 @@ Developed under regulatory alignment with the Ministry of Health Jordan and the 
 
 ## 3. Keywords & Search Optimization (ASO)
 
-* **English Keywords (Max 100 Chars)**:  
+- **English Keywords (Max 100 Chars)**:  
   `jordan emergency,911 jordan,amman hospital,first aid jordan,on call pharmacy,moh jordan,med rescue`
-* **Arabic Keywords (الكلمات الدلالية)**:  
+- **Arabic Keywords (الكلمات الدلالية)**:  
   `طوارئ الأردن,دفاع مدني 911,إسعافات أولية,صيدلية مناوبة عمان,مستشفيات الأردن,طوارئ أطفال,وزارة الصحة`
 
 ---
 
 ## 4. Privacy Policy, Support & Contact Information
 
-* **Privacy Policy URL**: `https://medrescue.jo/legal/privacy-policy`  
-  *(Jordan PDPL No. 24 of 2023 compliant, hosted on sovereign infrastructure)*
-* **Terms of Service URL**: `https://medrescue.jo/legal/terms-of-service`
-* **Medical Disclaimer URL**: `https://medrescue.jo/legal/medical-safety`
-* **Data Deletion URL**: `https://medrescue.jo/account/delete`
-* **Support Email**: `support@medrescue.jo`
-* **Support Telephone**: `+962 6 500 7000` (Direct Jordan local landline, Sunday-Thursday 08:00 - 16:00 GMT+3)
-* **Support URL / Portal**: `https://medrescue.jo/support`
+- **Privacy Policy URL**: `https://medrescue.jo/legal/privacy-policy`  
+  _(Jordan PDPL No. 24 of 2023 compliant, hosted on sovereign infrastructure)_
+- **Terms of Service URL**: `https://medrescue.jo/legal/terms-of-service`
+- **Medical Disclaimer URL**: `https://medrescue.jo/legal/medical-safety`
+- **Data Deletion URL**: `https://medrescue.jo/account/delete`
+- **Support Email**: `support@medrescue.jo`
+- **Support Telephone**: `+962 6 500 7000` (Direct Jordan local landline, Sunday-Thursday 08:00 - 16:00 GMT+3)
+- **Support URL / Portal**: `https://medrescue.jo/support`
 
 ---
 
 ## 5. Review of Permissions & Platform Disclosures
 
 ### 5.1 Android Manifest Permissions (`jo.medrescue.citizen`)
-* `ACCESS_FINE_LOCATION` & `ACCESS_COARSE_LOCATION`:
-  * *Purpose*: Display nearest facilities relative to user's real-time position.
-  * *Google Play Disclosure*: Prominent in-app modal displayed prior to runtime permission request.
-  * *Background Location*: **Not requested** (Citizen app has zero background location usage).
-* `POST_NOTIFICATIONS` (Android 13+):
-  * *Purpose*: Critical public health alerts or updates to on-call facility listings.
+
+- `ACCESS_FINE_LOCATION` & `ACCESS_COARSE_LOCATION`:
+  - _Purpose_: Display nearest facilities relative to user's real-time position.
+  - _Google Play Disclosure_: Prominent in-app modal displayed prior to runtime permission request.
+  - _Background Location_: **Not requested** (Citizen app has zero background location usage).
+- `POST_NOTIFICATIONS` (Android 13+):
+  - _Purpose_: Critical public health alerts or updates to on-call facility listings.
 
 ### 5.2 iOS Info.plist Declarations
-* `NSLocationWhenInUseUsageDescription`:
-  * *"MED-RESCUE uses your location while the app is active to show the closest emergency hospitals, specialized trauma centers, and on-call pharmacies in Jordan."*
-* `NSFaceIDUsageDescription`:
-  * *"Authenticate securely to view your emergency contacts and personal privacy settings."*
+
+- `NSLocationWhenInUseUsageDescription`:
+  - _"MED-RESCUE uses your location while the app is active to show the closest emergency hospitals, specialized trauma centers, and on-call pharmacies in Jordan."_
+- `NSFaceIDUsageDescription`:
+  - _"Authenticate securely to view your emergency contacts and personal privacy settings."_
 
 ---
 
@@ -155,11 +162,11 @@ Developed under regulatory alignment with the Ministry of Health Jordan and the 
 To satisfy **Apple App Store Review Guideline 5.1.1(v)** and **Google Play Account Deletion Policy**:
 
 1. **In-App Deletion Path**:
-   * Navigate: `Settings` $\longrightarrow$ `Privacy & Data Protection` $\longrightarrow$ `Request Account & Data Deletion`.
-   * Displays clear confirmation modal outlining that personal profile records will be purged immediately.
+   - Navigate: `Settings` $\longrightarrow$ `Privacy & Data Protection` $\longrightarrow$ `Request Account & Data Deletion`.
+   - Displays clear confirmation modal outlining that personal profile records will be purged immediately.
 2. **Web-Based Deletion Portal**:
-   * Accessible without launching the app at `https://medrescue.jo/account/delete`.
-   * Authenticates user via SMS OTP sent to registered Jordanian phone number and triggers irreversible data erasure within 60 minutes.
+   - Accessible without launching the app at `https://medrescue.jo/account/delete`.
+   - Authenticates user via SMS OTP sent to registered Jordanian phone number and triggers irreversible data erasure within 60 minutes.
 
 ---
 
@@ -168,21 +175,23 @@ To satisfy **Apple App Store Review Guideline 5.1.1(v)** and **Google Play Accou
 > [!IMPORTANT]
 > **Safety Notice for Store Reviewers**: MED-RESCUE Citizen is an informational emergency directory and certified first-aid tool. It does not perform live dispatch of ambulances or emergency units. The in-app 911 button invokes the native OS phone dialer with `911` populated, but requires native user initiation.
 
-* **Reviewer Sandbox Mode**: The app automatically detects reviewer/demo environments and serves verified facility directory data for Amman and Irbid.
-* **Test Credentials**:
-  * Guest Access: The app is **100% functional without login** (Directory, Search, Filters, and First-Aid guides are fully accessible to guests).
-  * Demo User Account (Optional Profile Evaluation):
-    * Provided securely via the private App Review Notes field in App Store Connect / Play Console (No test credentials published in public repositories).
-* **Mock Location Coordinates for Reviewers**:
-  * Amman Center (Abdali): Latitude `31.9632`, Longitude `35.9083`
-  * Irbid Center: Latitude `32.5568`, Longitude `35.8469`
+- **Reviewer Sandbox Mode**: The app automatically detects reviewer/demo environments and serves verified facility directory data for Amman and Irbid.
+- **Test Credentials**:
+  - Guest Access: The app is **100% functional without login** (Directory, Search, Filters, and First-Aid guides are fully accessible to guests).
+  - Demo User Account (Optional Profile Evaluation):
+    - Provided securely via the private App Review Notes field in App Store Connect / Play Console (No test credentials published in public repositories).
+- **Mock Location Coordinates for Reviewers**:
+  - Amman Center (Abdali): Latitude `31.9632`, Longitude `35.9083`
+  - Irbid Center: Latitude `32.5568`, Longitude `35.8469`
 
 ---
 
 ## 8. Version 1.0.0 Release Notes ("What's New")
 
 ### Arabic:
+
 > الإطلاق الرسمي لتطبيق المسعف الأردني (MED-RESCUE Citizen):
+>
 > - دليل شامل ومحدث لأقسام الطوارئ والمستشفيات في المملكة.
 > - تصفية المراكز حسب القدرات الطبية التخصصية (طوارئ الأطفال، القسطرة، الحروق).
 > - قائمة الصيدليات المناوبة على مدار الساعة بالتعاون مع نقابة الصيادلة.
@@ -190,7 +199,9 @@ To satisfy **Apple App Store Review Guideline 5.1.1(v)** and **Google Play Accou
 > - زر الاتصال المباشر بمديرية الدفاع المدني (911).
 
 ### English:
+
 > Official release of MED-RESCUE Citizen v1.0.0:
+>
 > - Verified directory of emergency departments and hospitals across Jordan.
 > - Filter healthcare facilities by specialized emergency capabilities (Pediatric ER, Catheterization, Burns).
 > - Live on-call (Munawib) pharmacy listings in coordination with Jordan Pharmacists Association.

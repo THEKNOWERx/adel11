@@ -6,13 +6,11 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { useLanguage } from '../../context/LanguageContext';
-import { useAuth } from '../../context/AuthContext';
 import { useQuery, useMutation } from '../../hooks/useQuery';
 import { adminApiClient, DashboardArticle } from '../../services/adminApiClient';
 
 export default function MedicalContentPage() {
   const { t } = useLanguage();
-  const { user } = useAuth();
 
   const [selectedArticle, setSelectedArticle] = useState<DashboardArticle | null>(null);
   const [reviewAction, setReviewAction] = useState<'approved' | 'rejected'>('approved');
@@ -49,7 +47,7 @@ export default function MedicalContentPage() {
           <p className="text-sm text-slate-500 mt-1">
             {t(
               'مراجعة الأدلة الإرشادية السريرية، تدقيق المراجع الطبية المعتمدة، وضمان عدم نشر أي محتوى غير مجاز',
-              'Clinical review workflows, accredited physician sign-offs, and expiration tracking'
+              'Clinical review workflows, accredited physician sign-offs, and expiration tracking',
             )}
           </p>
         </div>
@@ -65,11 +63,13 @@ export default function MedicalContentPage() {
       <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-900 text-sm flex items-start gap-3">
         <span className="text-2xl">🩺</span>
         <div>
-          <h4 className="font-bold">{t('معايير السلامة السريرية الصارمة', 'Strict Clinical Safety Mandate')}</h4>
+          <h4 className="font-bold">
+            {t('معايير السلامة السريرية الصارمة', 'Strict Clinical Safety Mandate')}
+          </h4>
           <p className="text-xs text-red-700 mt-1">
             {t(
               'يحظر نشر أو تعديل أي بروتوكول إسعافي دون توقيع وموافقة صريحة من طبيب طوارئ مسجل في نقابة الأطباء الأردنية. لا تقدم المنظومة جرعات دوائية أو تشخيصات آلية بديلاً عن التدخل الطبي المباشر.',
-              'No clinical protocol or first aid guideline may be published without explicit sign-off from a licensed Jordanian emergency physician. MED-RESCUE never generates autonomous diagnoses or drug dosages.'
+              'No clinical protocol or first aid guideline may be published without explicit sign-off from a licensed Jordanian emergency physician. MED-RESCUE never generates autonomous diagnoses or drug dosages.',
             )}
           </p>
         </div>
@@ -105,7 +105,9 @@ export default function MedicalContentPage() {
                   return (
                     <tr key={article.id} className="hover:bg-slate-50 transition">
                       <td className="px-4 py-3">
-                        <div className="font-bold text-slate-900">{t(article.titleAr, article.titleEn)}</div>
+                        <div className="font-bold text-slate-900">
+                          {t(article.titleAr, article.titleEn)}
+                        </div>
                         <div className="text-xs text-slate-400 font-mono">{article.id}</div>
                       </td>
                       <td className="px-4 py-3 text-slate-700">
@@ -118,7 +120,9 @@ export default function MedicalContentPage() {
                       </td>
                       <td className="px-4 py-3">
                         <div className="font-semibold text-slate-800">{article.reviewerName}</div>
-                        <div className="text-xs text-slate-400 font-mono">{article.reviewerCredentials}</div>
+                        <div className="text-xs text-slate-400 font-mono">
+                          {article.reviewerCredentials}
+                        </div>
                       </td>
                       <td className="px-4 py-3 text-xs text-slate-600 font-mono">
                         {article.lastReviewDate}
@@ -161,7 +165,7 @@ export default function MedicalContentPage() {
         onClose={() => setSelectedArticle(null)}
         title={t(
           `المراجعة السريرية: ${selectedArticle && t(selectedArticle.titleAr, selectedArticle.titleEn)}`,
-          `Clinical Sign-off: ${selectedArticle?.titleEn}`
+          `Clinical Sign-off: ${selectedArticle?.titleEn}`,
         )}
       >
         <div className="space-y-4">
@@ -215,7 +219,10 @@ export default function MedicalContentPage() {
               rows={3}
               value={reviewNotes}
               onChange={(e) => setReviewNotes(e.target.value)}
-              placeholder={t('أدخل ملاحظات التدقيق أو المراجع المحدثة...', 'Enter medical evaluation comments...')}
+              placeholder={t(
+                'أدخل ملاحظات التدقيق أو المراجع المحدثة...',
+                'Enter medical evaluation comments...',
+              )}
               className="w-full text-sm border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-[#006699]"
             />
           </div>
@@ -229,7 +236,9 @@ export default function MedicalContentPage() {
               disabled={reviewMutation.isLoading}
               onClick={() => reviewMutation.mutate()}
             >
-              {reviewMutation.isLoading ? t('جاري الحفظ...', 'Saving...') : t('تثبيت القرار الطبي', 'Commit Sign-off')}
+              {reviewMutation.isLoading
+                ? t('جاري الحفظ...', 'Saving...')
+                : t('تثبيت القرار الطبي', 'Commit Sign-off')}
             </Button>
           </div>
         </div>

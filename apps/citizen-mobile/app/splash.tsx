@@ -1,11 +1,11 @@
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, SafeAreaView, StatusBar, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
-import { useTheme, EmergencyButton } from '@med-rescue/ui-components';
+import { useTheme } from '@med-rescue/ui-components';
 import { callEmergencyCivilDefense } from '../src/services/phoneDialer';
 
 export default function SplashScreen() {
-  const { tokens, t } = useTheme();
+  const { t } = useTheme();
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -32,7 +32,10 @@ export default function SplashScreen() {
         </Text>
 
         <Text style={styles.tagline}>
-          {t('استجابة فورية ذكية لإنقاذ الأرواح في كافة محافظات المملكة', 'Smart rapid emergency response across all Jordanian governorates')}
+          {t(
+            'استجابة فورية ذكية لإنقاذ الأرواح في كافة محافظات المملكة',
+            'Smart rapid emergency response across all Jordanian governorates',
+          )}
         </Text>
       </View>
 
@@ -45,7 +48,11 @@ export default function SplashScreen() {
           accessibilityLabel={t('اتصال فوري بالدفاع المدني 911', 'Instant 911 Civil Defense Call')}
         >
           <Text style={styles.direct911Text}>
-            🚨 {t('اتصال طوارئ فوري 911 (الدفاع المدني)', 'Direct Emergency Call: 911 (Civil Defense)')}
+            🚨{' '}
+            {t(
+              'اتصال طوارئ فوري 911 (الدفاع المدني)',
+              'Direct Emergency Call: 911 (Civil Defense)',
+            )}
           </Text>
         </TouchableOpacity>
       </View>

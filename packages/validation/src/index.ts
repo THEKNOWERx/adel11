@@ -15,7 +15,7 @@ export const JORDAN_GEO_BOUNDS = {
   minLat: 29.18,
   maxLat: 33.38,
   minLng: 34.95,
-  maxLng: 39.30,
+  maxLng: 39.3,
 } as const;
 
 /**

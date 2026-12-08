@@ -3,6 +3,7 @@
 ## 1. System Vision & Context
 
 **MED-RESCUE** is a specialized, mobile-first healthcare navigation and emergency response coordination platform designed specifically for the **Hashemite Kingdom of Jordan**. The system bridges the critical time gap between an acute medical event and the arrival of official emergency medical services (Civil Defense Directorate / CDD) by providing:
+
 1. Rapid, non-diagnostic geolocation navigation to nearest accredited emergency facilities, trauma centers, and 24/7 pharmacies.
 2. Verified proximity alerts for certified medical responders (paramedics, physicians, and certified Red Crescent volunteers) to initiate life support before secondary transport arrives.
 3. Centralized operational awareness for healthcare administrators and dispatch supervisors across all 12 Jordanian Governorates.
@@ -11,12 +12,12 @@
 
 ## 2. User Personas & Actors
 
-| Actor | Description | Primary Interactions | Trust Level |
-| :--- | :--- | :--- | :--- |
-| **Citizen / Resident** | Any individual within Jordan seeking emergency care navigation or first-aid assistance. | Emergency facility search, 911 quick-dial, non-diagnostic triage guidance, incident submission. | Untrusted client (Guest or registered user; emergency flows must never be gated). |
-| **Accredited Responder** | Licensed healthcare professional, certified paramedic, or vetted Red Crescent volunteer. | Availability toggling, proximity incident alerts, navigation to victim, arrival status reporting. | Semi-trusted client (Requires verified credentials via Jordan Medical Association or MoH registry). |
-| **Medical Supervisor & Dispatcher** | Clinical coordinator monitoring regional health infrastructure and incident queues. | Incident verification, escalation to CDD/911, facility bed capacity updates, responder audit. | High-trust internal user (Hardware MFA, IP-restricted internal dashboard). |
-| **System Administrator** | Platform DevOps and security engineers. | Platform configuration, audit review, security policy updates, integration adapter configuration. | Privileged internal operator (Strict least-privilege, hardware key authentication). |
+| Actor                               | Description                                                                              | Primary Interactions                                                                              | Trust Level                                                                                         |
+| :---------------------------------- | :--------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------- |
+| **Citizen / Resident**              | Any individual within Jordan seeking emergency care navigation or first-aid assistance.  | Emergency facility search, 911 quick-dial, non-diagnostic triage guidance, incident submission.   | Untrusted client (Guest or registered user; emergency flows must never be gated).                   |
+| **Accredited Responder**            | Licensed healthcare professional, certified paramedic, or vetted Red Crescent volunteer. | Availability toggling, proximity incident alerts, navigation to victim, arrival status reporting. | Semi-trusted client (Requires verified credentials via Jordan Medical Association or MoH registry). |
+| **Medical Supervisor & Dispatcher** | Clinical coordinator monitoring regional health infrastructure and incident queues.      | Incident verification, escalation to CDD/911, facility bed capacity updates, responder audit.     | High-trust internal user (Hardware MFA, IP-restricted internal dashboard).                          |
+| **System Administrator**            | Platform DevOps and security engineers.                                                  | Platform configuration, audit review, security policy updates, integration adapter configuration. | Privileged internal operator (Strict least-privilege, hardware key authentication).                 |
 
 ---
 

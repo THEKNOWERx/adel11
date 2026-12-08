@@ -5,22 +5,26 @@
 The **MED-RESCUE Responder Location Management Engine** provides cryptographically authenticated, duty-bound geographical telemetry tracking for accredited emergency first responders (physicians, paramedics, and EMTs) in the Hashemite Kingdom of Jordan.
 
 The architecture is built from the ground up to strictly uphold the **Jordan Personal Data Protection Law (PDPL)**:
-> **Core Privacy Rule**: *No first responder shall be tracked outside an active, authorized, and consented work session. Telemetry collection terminates unconditionally upon shift conclusion or transition to off-duty.*
+
+> **Core Privacy Rule**: _No first responder shall be tracked outside an active, authorized, and consented work session. Telemetry collection terminates unconditionally upon shift conclusion or transition to off-duty._
 
 ---
 
 ## 2. Fulfillment of Key Requirements
 
 ### 1. Explicit Consent
+
 - Responders must furnish explicit affirmative consent (`consent_granted=True`) before beginning any duty shift.
 - Refusing or revoking consent immediately blocks duty session activation and causes any telemetry ingestion to fail with `403 Forbidden (MISSING_CONSENT)`.
 
 ### 2. Authorized Duty Sessions
+
 - Duty shifts have a deterministic lifecycle: `ACTIVE` $\to$ `ENDED` (or `EXPIRED` / `REVOKED`).
 - Enforces scheduled shift duration boundaries (1 to 12 hours max).
 - Shift expiration rule: Once `scheduled_end_at` timestamp passes, the session is transitioned to `EXPIRED`, and the responder profile is placed `OFF_DUTY`. Any subsequent coordinate submission is blocked with `403 Forbidden (DUTY_SESSION_EXPIRED)`.
 
 ### 3. Location Updates & Geographic Boundary Enforcement
+
 - Telemetry endpoint: `POST /api/v1/responder/location`.
 - Coordinates must lie strictly within the Hashemite Kingdom of Jordan bounding box:
   $$\text{Latitude: } 29.18^\circ\text{N} \le \text{lat} \le 33.38^\circ\text{N}$$
@@ -28,26 +32,32 @@ The architecture is built from the ground up to strictly uphold the **Jordan Per
 - Out-of-bounds telemetry is rejected by both the Pydantic schema and the domain service with `400 Bad Request (OUT_OF_BOUNDS_LOCATION)`.
 
 ### 4. Location Accuracy Controls
+
 - Enforces life-safety accuracy threshold: horizontal error `accuracy_meters <= 100.0`.
 - Inaccurate readings (>100m error) are rejected with `400 Bad Request (INACCURATE_LOCATION)` to prevent misleading dispatch assignments.
 
 ### 5. Update Timestamps & Stale Location Detection
+
 - Telemetry timestamps (`recorded_at`) are validated against server UTC:
   - **Stale Telemetry Guard**: Rejects updates older than 300 seconds (5 minutes) with `400 Bad Request (STALE_COORDINATES)`.
   - **Clock Skew Guard**: Rejects timestamps more than 60 seconds in the future with `400 Bad Request (FUTURE_TIMESTAMP)`.
 
 ### 6. Anti-Replay & Duplicate Update Rejection
+
 - Protects against network replays and sensor flapping: Rejects updates with identical timestamps or zero spatial displacement within 0.5s with `409 Conflict (DUPLICATE_LOCATION_UPDATE)`.
 
 ### 7. Multi-Tenant Organization Isolation
+
 - Responders and dispatchers belong to authorized healthcare organizations (`OrganizationMember`).
 - Cross-tenant access is strictly forbidden: A dispatcher from Organization A cannot view the live location or history of a responder from Organization B. Attempted cross-tenant access is blocked with `403 Forbidden (CROSS_TENANT_ACCESS_DENIED)`.
 - System administrators hold global supervisory access.
 
 ### 8. Immutable Access Auditing
+
 - Every query to view a responder's location (`GET /api/v1/responder/{responder_id}/location`) records an append-only entry in `audit_logs` capturing `actor_user_id`, `actor_role`, `resource_id`, `correlation_id`, `timestamp`, and `ip_address_hash`.
 
 ### 9. Truthful Freshness & Zero False Live Status
+
 - When querying locations for dispatch dashboards:
   - $\text{Age} \le 60\text{s}$: `freshness_status = 'LIVE'`, `is_live = True`
   - $60\text{s} < \text{Age} \le 300\text{s}$: `freshness_status = 'STALE'`, `is_live = False`
@@ -55,14 +65,17 @@ The architecture is built from the ground up to strictly uphold the **Jordan Per
 - **Zero False Live Status**: No unit is presented as "LIVE" if its location update is older than 60 seconds or if the unit is off duty.
 
 ### 10. Duty Termination Handling
+
 - Calling `POST /api/v1/responder/duty/end` transitions the shift to `ENDED`, marks `is_on_duty = False`, and broadcasts a `DUTY_TERMINATED` notification to active subscribers.
 - Tracking immediately halts. Submissions attempted after duty conclusion fail with `403 Forbidden (DUTY_SESSION_INACTIVE)`.
 
 ### 11. Statutory 24-Hour Retention Purge (Jordan PDPL)
+
 - Location breadcrumbs are ephemeral: `POST /api/v1/responder/location/retention/purge` deletes all rows in `responder_locations` older than 24 hours.
 - Purge statistics are recorded in `data_retention_records`.
 
 ### 12. Real-Time Telemetry Hub & Reconnection Support
+
 - `RealtimeLocationManager` maintains organization-scoped subscriber channels.
 - **Reconnection Support**: When a dispatcher reconnects or opens the live board, the hub automatically replays last-known positions with calculated age and freshness badges.
 
@@ -112,6 +125,7 @@ The architecture is built from the ground up to strictly uphold the **Jordan Per
 ## 4. Test Verification Matrix
 
 All 16 security and operational test cases pass deterministically:
+
 1. `test_start_duty_session_with_explicit_consent`: Verified.
 2. `test_missing_consent_rejects_duty_session`: Verified (403 `MISSING_CONSENT`).
 3. `test_do_not_track_outside_authorized_work_sessions`: Verified (403 `DUTY_SESSION_INACTIVE`).

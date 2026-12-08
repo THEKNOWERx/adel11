@@ -25,7 +25,9 @@ class FirstAidCategory(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     icon_name: Mapped[str] = mapped_column(String(50), nullable=False)
     display_order: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
-    articles: Mapped[list["FirstAidArticle"]] = relationship(back_populates="category", cascade="all, delete-orphan")
+    articles: Mapped[list["FirstAidArticle"]] = relationship(
+        back_populates="category", cascade="all, delete-orphan"
+    )
 
 
 class FirstAidArticle(Base, UUIDPrimaryKeyMixin, TimestampMixin):
@@ -51,7 +53,9 @@ class FirstAidArticle(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     is_published: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
 
     # Content Architecture Extensions
-    target_audience: Mapped[str] = mapped_column(String(50), default="GENERAL_PUBLIC", nullable=False)
+    target_audience: Mapped[str] = mapped_column(
+        String(50), default="GENERAL_PUBLIC", nullable=False
+    )
     emergency_warning_ar: Mapped[str] = mapped_column(Text, default="", nullable=False)
     emergency_warning_en: Mapped[str] = mapped_column(Text, default="", nullable=False)
     approved_steps: Mapped[Any] = mapped_column(JSONB, default=list, nullable=False)
@@ -60,9 +64,15 @@ class FirstAidArticle(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     escalation_instructions_ar: Mapped[str] = mapped_column(Text, default="", nullable=False)
     escalation_instructions_en: Mapped[str] = mapped_column(Text, default="", nullable=False)
     references_list: Mapped[Any] = mapped_column(JSONB, default=list, nullable=False)
-    review_status: Mapped[str] = mapped_column(String(30), default="DRAFT", nullable=False, index=True)
-    last_reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    review_valid_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
+    review_status: Mapped[str] = mapped_column(
+        String(30), default="DRAFT", nullable=False, index=True
+    )
+    last_reviewed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    review_valid_until: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True, index=True
+    )
     reviewed_by_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("medical_reviewers.id", ondelete="SET NULL"),
@@ -71,9 +81,15 @@ class FirstAidArticle(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
 
     category: Mapped["FirstAidCategory"] = relationship(back_populates="articles")
-    reviewer: Mapped["MedicalReviewer | None"] = relationship("MedicalReviewer", foreign_keys=[reviewed_by_id])
-    reviews: Mapped[list["MedicalReview"]] = relationship(back_populates="article", cascade="all, delete-orphan")
-    versions: Mapped[list["ContentVersion"]] = relationship(back_populates="article", cascade="all, delete-orphan")
+    reviewer: Mapped["MedicalReviewer | None"] = relationship(
+        "MedicalReviewer", foreign_keys=[reviewed_by_id]
+    )
+    reviews: Mapped[list["MedicalReview"]] = relationship(
+        back_populates="article", cascade="all, delete-orphan"
+    )
+    versions: Mapped[list["ContentVersion"]] = relationship(
+        back_populates="article", cascade="all, delete-orphan"
+    )
 
     __table_args__ = (
         CheckConstraint(
@@ -182,6 +198,4 @@ class ContentVersion(Base, UUIDPrimaryKeyMixin, TimestampMixin):
 
     article: Mapped["FirstAidArticle"] = relationship(back_populates="versions")
 
-    __table_args__ = (
-        Index("uq_article_version", "article_id", "version_number", unique=True),
-    )
+    __table_args__ = (Index("uq_article_version", "article_id", "version_number", unique=True),)

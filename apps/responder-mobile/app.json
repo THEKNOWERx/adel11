@@ -20,11 +20,7 @@
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "MED-RESCUE Responder uses your location while on active duty to calculate proximity and routing to assigned emergency drill scenes.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "While on an authorized duty session, background location informs dispatchers of nearby emergency drills. Location is never collected when off-duty.",
-        "UIBackgroundModes": [
-          "location",
-          "fetch",
-          "remote-notification"
-        ],
+        "UIBackgroundModes": ["location", "fetch", "remote-notification"],
         "NSFaceIDUsageDescription": "Authenticate your medical responder credentials securely to unlock incident dispatch tools."
       }
     },
@@ -44,9 +40,7 @@
         "POST_NOTIFICATIONS"
       ]
     },
-    "plugins": [
-      "expo-router"
-    ],
+    "plugins": ["expo-router"],
     "experiments": {
       "typedRoutes": true
     }

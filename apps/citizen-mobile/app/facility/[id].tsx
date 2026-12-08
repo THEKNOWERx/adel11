@@ -11,12 +11,12 @@ import {
   Linking,
 } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useTheme, AppHeader, PrimaryButton, SecondaryButton } from '@med-rescue/ui-components';
+import { useTheme, AppHeader, PrimaryButton } from '@med-rescue/ui-components';
 import { useFacility } from '../../src/api/useFacilities';
 import { callPhoneNumber } from '../../src/services/phoneDialer';
 
 export default function FacilityDetailsScreen() {
-  const { tokens, t, isRTL } = useTheme();
+  const { t, isRTL } = useTheme();
   const params = useLocalSearchParams<{ id: string }>();
   const facilityId = params.id || 'fac-juh-amman';
 
@@ -32,7 +32,11 @@ export default function FacilityDetailsScreen() {
     return (
       <SafeAreaView style={styles.safeArea}>
         <StatusBar barStyle="light-content" backgroundColor="#0A2540" />
-        <AppHeader titleAr="تفاصيل المنشأة" titleEn="Facility Details" onBack={() => router.back()} />
+        <AppHeader
+          titleAr="تفاصيل المنشأة"
+          titleEn="Facility Details"
+          onBack={() => router.back()}
+        />
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color="#0A2540" />
         </View>
@@ -44,9 +48,15 @@ export default function FacilityDetailsScreen() {
     return (
       <SafeAreaView style={styles.safeArea}>
         <StatusBar barStyle="light-content" backgroundColor="#0A2540" />
-        <AppHeader titleAr="تفاصيل المنشأة" titleEn="Facility Details" onBack={() => router.back()} />
+        <AppHeader
+          titleAr="تفاصيل المنشأة"
+          titleEn="Facility Details"
+          onBack={() => router.back()}
+        />
         <View style={styles.centerContainer}>
-          <Text style={styles.errorText}>{t('المنشأة الطبية غير موجودة', 'Healthcare facility not found')}</Text>
+          <Text style={styles.errorText}>
+            {t('المنشأة الطبية غير موجودة', 'Healthcare facility not found')}
+          </Text>
           <PrimaryButton titleAr="رجوع" titleEn="Back" onPress={() => router.back()} />
         </View>
       </SafeAreaView>
@@ -72,7 +82,9 @@ export default function FacilityDetailsScreen() {
           <View style={styles.badgeRow}>
             {facility.isVerified && (
               <View style={styles.verifiedBadge}>
-                <Text style={styles.verifiedText}>✓ {t('منشأة معتمدة رسمياً', 'Officially Verified')}</Text>
+                <Text style={styles.verifiedText}>
+                  ✓ {t('منشأة معتمدة رسمياً', 'Officially Verified')}
+                </Text>
               </View>
             )}
             {facility.isOpen247 && (
@@ -103,15 +115,27 @@ export default function FacilityDetailsScreen() {
           <View style={styles.capabilitiesList}>
             <View style={styles.capabilityItem}>
               <Text style={styles.capCheck}>✓</Text>
-              <Text style={styles.capLabel}>{t('قسم طوارئ واستقبال حوادث مجهز بالكامل', 'Fully equipped Emergency Department')}</Text>
+              <Text style={styles.capLabel}>
+                {t('قسم طوارئ واستقبال حوادث مجهز بالكامل', 'Fully equipped Emergency Department')}
+              </Text>
             </View>
             <View style={styles.capabilityItem}>
               <Text style={styles.capCheck}>✓</Text>
-              <Text style={styles.capLabel}>{t('وحدة عناية حثيثة (ICU) وإنعاش قلبي', 'Intensive Care Unit (ICU) & Resuscitation')}</Text>
+              <Text style={styles.capLabel}>
+                {t(
+                  'وحدة عناية حثيثة (ICU) وإنعاش قلبي',
+                  'Intensive Care Unit (ICU) & Resuscitation',
+                )}
+              </Text>
             </View>
             <View style={styles.capabilityItem}>
               <Text style={styles.capCheck}>✓</Text>
-              <Text style={styles.capLabel}>{t('طاقم طبي وتمريضي مناوب على مدار الساعة', '24/7 On-Call Medical & Nursing Staff')}</Text>
+              <Text style={styles.capLabel}>
+                {t(
+                  'طاقم طبي وتمريضي مناوب على مدار الساعة',
+                  '24/7 On-Call Medical & Nursing Staff',
+                )}
+              </Text>
             </View>
           </View>
         </View>
@@ -129,7 +153,9 @@ export default function FacilityDetailsScreen() {
             >
               <Text style={styles.callBtnIcon}>🚨</Text>
               <View style={{ flex: 1 }}>
-                <Text style={styles.emergencyCallLabel}>{t('طوارئ المستشفى المباشر', 'Hospital Direct Emergency Line')}</Text>
+                <Text style={styles.emergencyCallLabel}>
+                  {t('طوارئ المستشفى المباشر', 'Hospital Direct Emergency Line')}
+                </Text>
                 <Text style={styles.emergencyCallNum}>{facility.emergencyPhone}</Text>
               </View>
             </TouchableOpacity>
@@ -141,7 +167,9 @@ export default function FacilityDetailsScreen() {
           >
             <Text style={styles.callBtnIcon}>📞</Text>
             <View style={{ flex: 1 }}>
-              <Text style={styles.standardCallLabel}>{t('المقسم الرئيسي', 'General Reception')}</Text>
+              <Text style={styles.standardCallLabel}>
+                {t('المقسم الرئيسي', 'General Reception')}
+              </Text>
               <Text style={styles.standardCallNum}>{facility.phone}</Text>
             </View>
           </TouchableOpacity>

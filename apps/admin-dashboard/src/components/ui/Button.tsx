@@ -27,7 +27,8 @@ export function Button({
     primary: 'bg-[#006699] text-white hover:bg-[#005580] focus:ring-[#006699]/40',
     secondary: 'bg-slate-800 text-white hover:bg-slate-900 focus:ring-slate-500/40',
     danger: 'bg-rose-600 text-white hover:bg-rose-700 focus:ring-rose-500/40',
-    outline: 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus:ring-slate-300',
+    outline:
+      'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus:ring-slate-300',
     ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
   };
 

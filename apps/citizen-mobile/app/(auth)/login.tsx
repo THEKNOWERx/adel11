@@ -18,7 +18,7 @@ import { JordanPhoneSchema } from '../../src/validation/authSchemas';
 import { callEmergencyCivilDefense } from '../../src/services/phoneDialer';
 
 export default function LoginScreen() {
-  const { tokens, t, isRTL } = useTheme();
+  const { t, isRTL } = useTheme();
   const { requestOtp } = useAuth();
 
   const [phone, setPhone] = useState('0790123456');
@@ -39,21 +39,17 @@ export default function LoginScreen() {
     try {
       const result = await requestOtp(phone);
       if (result.success) {
-        Alert.alert(
-          'رمز التحقق السري (OTP)',
-          result.message,
-          [
-            {
-              text: 'متابعة',
-              onPress: () => {
-                router.push({
-                  pathname: '/(auth)/otp-verify',
-                  params: { phoneNumber: phone },
-                });
-              },
+        Alert.alert('رمز التحقق السري (OTP)', result.message, [
+          {
+            text: 'متابعة',
+            onPress: () => {
+              router.push({
+                pathname: '/(auth)/otp-verify',
+                params: { phoneNumber: phone },
+              });
             },
-          ]
-        );
+          },
+        ]);
       } else {
         setPhoneError(result.message);
       }
@@ -87,7 +83,7 @@ export default function LoginScreen() {
           <Text style={[styles.welcomeSubtext, { textAlign: isRTL ? 'right' : 'left' }]}>
             {t(
               'أدخل رقم هاتفك الأردني لاستلام رمز التحقق السري (OTP)',
-              'Enter your Jordanian mobile number to receive your verification code (OTP)'
+              'Enter your Jordanian mobile number to receive your verification code (OTP)',
             )}
           </Text>
 
@@ -140,30 +136,30 @@ export default function LoginScreen() {
               {t('ليس لديك حساب بعد؟', "Don't have an account?")}
             </Text>
             <TouchableOpacity onPress={() => router.push('/(auth)/register')}>
-              <Text style={styles.registerLink}>
-                {t(' إنشاء حساب جديد', ' Register')}
-              </Text>
+              <Text style={styles.registerLink}>{t(' إنشاء حساب جديد', ' Register')}</Text>
             </TouchableOpacity>
           </View>
 
           {/* Guest Access: Never block emergency care on login */}
-          <TouchableOpacity
-            style={styles.guestButton}
-            onPress={() => router.replace('/(tabs)')}
-          >
+          <TouchableOpacity style={styles.guestButton} onPress={() => router.replace('/(tabs)')}>
             <Text style={styles.guestButtonText}>
-              🚪 {t('الدخول الفوري كزائر (بدون تسجيل دخول)', 'Instant Guest Access (No Login Required)')}
+              🚪{' '}
+              {t(
+                'الدخول الفوري كزائر (بدون تسجيل دخول)',
+                'Instant Guest Access (No Login Required)',
+              )}
             </Text>
           </TouchableOpacity>
         </View>
 
         {/* Life-Safety Emergency Notice */}
-        <TouchableOpacity
-          style={styles.civilDefenseBar}
-          onPress={callEmergencyCivilDefense}
-        >
+        <TouchableOpacity style={styles.civilDefenseBar} onPress={callEmergencyCivilDefense}>
           <Text style={styles.civilDefenseText}>
-            🚨 {t('في الحالات الإسعافية الحرجة: اتصل بـ 911 فوراً', 'For Life-Threatening Emergencies: Dial 911 Directly')}
+            🚨{' '}
+            {t(
+              'في الحالات الإسعافية الحرجة: اتصل بـ 911 فوراً',
+              'For Life-Threatening Emergencies: Dial 911 Directly',
+            )}
           </Text>
         </TouchableOpacity>
       </KeyboardAvoidingView>

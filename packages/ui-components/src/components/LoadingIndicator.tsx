@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  ActivityIndicator,
-  StyleSheet,
-  ViewStyle,
-  StyleProp,
-} from 'react-native';
+import { View, Text, ActivityIndicator, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
 
 export interface LoadingIndicatorProps {
@@ -34,9 +27,24 @@ export const LoadingIndicator: React.FC<LoadingIndicatorProps> = ({
         accessibilityRole="progressbar"
         accessibilityLabel={message}
       >
-        <View style={[styles.skeletonLine, { width: '80%', height: 18, backgroundColor: tokens.colors.neutral[200] }]} />
-        <View style={[styles.skeletonLine, { width: '95%', height: 14, backgroundColor: tokens.colors.neutral[200], marginTop: 8 }]} />
-        <View style={[styles.skeletonLine, { width: '60%', height: 14, backgroundColor: tokens.colors.neutral[200], marginTop: 8 }]} />
+        <View
+          style={[
+            styles.skeletonLine,
+            { width: '80%', height: 18, backgroundColor: tokens.colors.neutral[200] },
+          ]}
+        />
+        <View
+          style={[
+            styles.skeletonLine,
+            { width: '95%', height: 14, backgroundColor: tokens.colors.neutral[200], marginTop: 8 },
+          ]}
+        />
+        <View
+          style={[
+            styles.skeletonLine,
+            { width: '60%', height: 14, backgroundColor: tokens.colors.neutral[200], marginTop: 8 },
+          ]}
+        />
       </View>
     );
   }
@@ -49,17 +57,16 @@ export const LoadingIndicator: React.FC<LoadingIndicatorProps> = ({
       accessibilityLabel={message}
       accessibilityLiveRegion="polite"
     >
-      <ActivityIndicator
-        size="large"
-        color={tokens.colors.brand.primary}
-      />
+      <ActivityIndicator size="large" color={tokens.colors.brand.primary} />
       {message && (
         <Text
           style={[
             styles.message,
             {
               color: tokens.colors.text.secondary,
-              fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+              fontFamily: isRTL
+                ? tokens.typography.fontFamily.arabic
+                : tokens.typography.fontFamily.latin,
               fontSize: tokens.typography.fontSize.subhead,
               marginTop: tokens.spacing.sm,
             },

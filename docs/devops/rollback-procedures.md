@@ -1,4 +1,5 @@
 # MED-RESCUE Jordan: Deployment Rollback Playbooks
+
 **Automated Recovery Procedures, Database Migration Reversion, and Traffic Shifting**
 
 > **Classification**: Mission-Critical Reliability Standard  
@@ -14,13 +15,14 @@ graph TD
     Deploy["Deploy New Release"] --> Probe["Automated Post-Deployment Smoke Probes"]
     Probe -->|HTTP 200 on /health/live & /health/ready| Success["Deployment Confirmed"]
     Probe -->|HTTP 5xx / Timeout / CrashLoop| AutoRollback["TRIGGER AUTOMATED ROLLBACK (< 60s)"]
-    
+
     AutoRollback --> RB1["1. Revert Nginx Upstream to Previous Container"]
     AutoRollback --> RB2["2. Check Database Schema Version (Alembic)"]
     AutoRollback --> RB3["3. Post Alert to PagerDuty & Operations Bridge"]
 ```
 
 ### 1.1 Automated Rollback Conditions (Zero-Human Delay)
+
 1. **Liveness Probe Failure**: Container `/health/live` fails 3 consecutive checks ($> 15\text{s}$).
 2. **Elevated 5xx Rate**: 5xx HTTP response errors exceed $1.0\%$ of requests in the first 2 minutes following deployment.
 3. **Database Connection Failure**: PgBouncer reports connection pool exhaustion or rejected handshakes immediately after container startup.
@@ -65,11 +67,14 @@ echo "Rollback to ${PREVIOUS_TAG} completed successfully."
 Database rollbacks require careful handling to prevent data loss. MED-RESCUE strictly enforces the **Expand/Contract** migration pattern:
 
 ### 3.1 Rules for Zero-Data-Loss Migrations
+
 - **Never drop columns or tables in the same release as new code**. Old code must remain compatible with the database schema during a rolling deployment.
 - All column additions must be nullable or have safe defaults.
 
 ### 3.2 Executing Alembic Migration Reversion:
+
 If a schema migration introduces locking issues or crashes:
+
 1. Verify current database revision:
    ```bash
    docker compose -f infrastructure/docker/docker-compose.prod.yml run --rm backend alembic current
@@ -88,6 +93,7 @@ If a schema migration introduces locking issues or crashes:
 ## 4. Playbook 3: Ingress / Nginx Configuration Rollback
 
 If a newly deployed `nginx.conf` causes SSL termination errors or routing misconfigurations:
+
 1. Revert Nginx configuration from version control:
    ```bash
    git checkout HEAD~1 -- infrastructure/nginx/nginx.conf
@@ -106,6 +112,7 @@ If a newly deployed `nginx.conf` causes SSL termination errors or routing miscon
 ## 5. Playbook 4: Mobile Release Halt & Phased Rollout Control
 
 For native mobile applications released to Google Play and Apple App Store:
+
 - **Phased Rollouts**: All production app releases use staged rollouts:
   - Day 1: $5\%$ of users
   - Day 2: $10\%$ of users

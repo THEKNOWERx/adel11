@@ -158,11 +158,13 @@ def register_exception_handlers(app: FastAPI) -> None:
         clean_errors = []
         for err in exc.errors():
             loc = [str(x) for x in err.get("loc", []) if x not in ("password", "token", "otp")]
-            clean_errors.append({
-                "field": ".".join(loc),
-                "message": err.get("msg", "Invalid value"),
-                "type": err.get("type", "value_error"),
-            })
+            clean_errors.append(
+                {
+                    "field": ".".join(loc),
+                    "message": err.get("msg", "Invalid value"),
+                    "type": err.get("type", "value_error"),
+                }
+            )
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             content={
@@ -181,9 +183,17 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(HTTPException)
     async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
         correlation_id = getattr(request.state, "correlation_id", "unknown")
-        code = AppErrorCode.UNAUTHORIZED.value if exc.status_code == 401 else (
-            AppErrorCode.FORBIDDEN.value if exc.status_code == 403 else (
-                AppErrorCode.NOT_FOUND.value if exc.status_code == 404 else AppErrorCode.INTERNAL_ERROR.value
+        code = (
+            AppErrorCode.UNAUTHORIZED.value
+            if exc.status_code == 401
+            else (
+                AppErrorCode.FORBIDDEN.value
+                if exc.status_code == 403
+                else (
+                    AppErrorCode.NOT_FOUND.value
+                    if exc.status_code == 404
+                    else AppErrorCode.INTERNAL_ERROR.value
+                )
             )
         )
         return JSONResponse(

@@ -1,37 +1,24 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  SafeAreaView,
-  StatusBar,
-  TouchableOpacity,
-  Alert,
-} from 'react-native';
+import { View, Text, ScrollView, StyleSheet, SafeAreaView, StatusBar, Alert } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import {
   useTheme,
   AppHeader,
   PrimaryButton,
   SecondaryButton,
-  StatusBadge,
   NetworkStatusIndicator,
 } from '@med-rescue/ui-components';
 import { SAMPLE_ASSIGNED_INCIDENTS } from '../../../src/data/responderDispatches';
-import { DutyLocationService } from '../../../src/services/dutyLocationService';
 import { ResponderIncidentService } from '../../../src/services/responderIncidentService';
 
 export default function IncidentNavigationScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { tokens, t, isRTL, toggleLocale } = useTheme();
+  const { t, isRTL, toggleLocale } = useTheme();
 
-  const foundIncident = SAMPLE_ASSIGNED_INCIDENTS.find((i) => i.id === id) || SAMPLE_ASSIGNED_INCIDENTS[0];
+  const foundIncident =
+    SAMPLE_ASSIGNED_INCIDENTS.find((i) => i.id === id) || SAMPLE_ASSIGNED_INCIDENTS[0]!;
   const [incident, setIncident] = useState(foundIncident);
-
-  const [simulatedEtaMinutes, setSimulatedEtaMinutes] = useState(3);
-  const [distanceMeters, setDistanceMeters] = useState(1200);
 
   const handleMarkArrived = async () => {
     const res = await ResponderIncidentService.transitionIncidentStatus(incident, 'ARRIVED');
@@ -39,7 +26,10 @@ export default function IncidentNavigationScreen() {
       setIncident(res.incident);
       Alert.alert(
         t('تم تأكيد الوصول إلى موقع الحادث', 'Arrived at Scene'),
-        t('تم تحديث الحالة إلى (ARRIVED). يرجى البدء بإجراءات التقييم والإنعاش الفوري.', 'Status set to ARRIVED. Begin triage and first-aid.')
+        t(
+          'تم تحديث الحالة إلى (ARRIVED). يرجى البدء بإجراءات التقييم والإنعاش الفوري.',
+          'Status set to ARRIVED. Begin triage and first-aid.',
+        ),
       );
       router.back();
     } else {
@@ -64,20 +54,19 @@ export default function IncidentNavigationScreen() {
           onPress: toggleLocale,
         }}
       />
-      <NetworkStatusIndicator isConnected={true} />
+      <NetworkStatusIndicator isOffline={false} />
 
       <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          { direction: isRTL ? 'rtl' : 'ltr' },
-        ]}
+        contentContainerStyle={[styles.scrollContent, { direction: isRTL ? 'rtl' : 'ltr' }]}
       >
         {/* Navigation HUD Banner */}
         <View style={styles.hudCard}>
           <View style={styles.hudHeader}>
             <View>
               <Text style={styles.hudDistance}>1.2 كم</Text>
-              <Text style={styles.hudEta}>{t('الوقت التقديري للوصول: 3 دقائق', 'ETA: 3 minutes')}</Text>
+              <Text style={styles.hudEta}>
+                {t('الوقت التقديري للوصول: 3 دقائق', 'ETA: 3 minutes')}
+              </Text>
             </View>
             <View style={styles.hudManeuverIcon}>
               <Text style={{ fontSize: 28, color: '#38BDF8' }}>⬆️ ➡️</Text>
@@ -87,7 +76,7 @@ export default function IncidentNavigationScreen() {
             <Text style={styles.maneuverInstruction}>
               {t(
                 'بعد 350 متراً: انعطف يميناً عند إشارة الدوار الثالث باتجاه شارع زهران',
-                'In 350m: Turn right at 3rd Circle towards Zahran Street'
+                'In 350m: Turn right at 3rd Circle towards Zahran Street',
               )}
             </Text>
           </View>
@@ -118,7 +107,7 @@ export default function IncidentNavigationScreen() {
                 '3. تجنب المناورات العكسية المفاجئة في الأنفاق والجسور المزدحمة.',
               '1. Operate sirens and beacons responsibly.\n' +
                 '2. Exercise extreme caution at intersections.\n' +
-                '3. Avoid hazardous reverse moves in crowded corridors.'
+                '3. Avoid hazardous reverse moves in crowded corridors.',
             )}
           </Text>
         </View>
@@ -126,21 +115,21 @@ export default function IncidentNavigationScreen() {
         {/* Action Controls */}
         <View style={{ marginTop: 16, gap: 10 }}>
           <PrimaryButton
-            labelAr="تأكيد الوصول إلى موقع الحادث (ARRIVED)"
-            labelEn="Confirm Arrival at Scene (ARRIVED)"
+            titleAr="تأكيد الوصول إلى موقع الحادث (ARRIVED)"
+            titleEn="Confirm Arrival at Scene (ARRIVED)"
             onPress={handleMarkArrived}
           />
 
           <SecondaryButton
-            labelAr="تحديد أقرب مستشفى طوارئ للتحويل (Handoff)"
-            labelEn="Select Nearest Emergency Hospital"
+            titleAr="تحديد أقرب مستشفى طوارئ للتحويل (Handoff)"
+            titleEn="Select Nearest Emergency Hospital"
             onPress={() =>
               Alert.alert(
                 t('المستشفيات الأقرب للاستقبال', 'Nearest Receiving Hospitals'),
                 t(
                   '1. مستشفى الأردن (0.8 كم) - قسم طوارئ جاهز\n2. مستشفى الخالدي (1.1 كم) - مركز قسطرة وإنعاش\n3. مجمع فلسطين الطبي (2.5 كم)',
-                  '1. Jordan Hospital (0.8 km) - ER Ready\n2. Al Khalidi Hospital (1.1 km) - Cath Lab Ready'
-                )
+                  '1. Jordan Hospital (0.8 km) - ER Ready\n2. Al Khalidi Hospital (1.1 km) - Cath Lab Ready',
+                ),
               )
             }
           />

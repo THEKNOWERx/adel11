@@ -27,9 +27,19 @@ describe('Operational Reporting: All 8 Core Metric Groups', () => {
 
     assert.ok(report.incident_volume, 'Incident volume metric must exist');
     assert.ok(report.incident_volume.total_incidents > 0, 'Total incidents must be > 0');
-    assert.ok(report.incident_volume.daily_volume.length > 0, 'Daily volume list must not be empty');
-    assert.strictEqual(report.incident_volume.hourly_distribution.length, 24, 'Hourly distribution must cover 24 hours');
-    assert.ok(report.incident_volume.peak_volume_period.peak_hour, 'Peak period must be identified');
+    assert.ok(
+      report.incident_volume.daily_volume.length > 0,
+      'Daily volume list must not be empty',
+    );
+    assert.strictEqual(
+      report.incident_volume.hourly_distribution.length,
+      24,
+      'Hourly distribution must cover 24 hours',
+    );
+    assert.ok(
+      report.incident_volume.peak_volume_period.peak_hour,
+      'Peak period must be identified',
+    );
   });
 
   it('should compute Metric 2 (Incident Categories & ESI Severity)', async () => {
@@ -40,8 +50,14 @@ describe('Operational Reporting: All 8 Core Metric Groups', () => {
     assert.ok(categories.length > 0, 'Must contain categorized medical emergencies');
 
     // Verify percentages sum to approximately 100%
-    const pctSum = Object.values(report.incident_categories.category_percentages).reduce((a, b) => a + b, 0);
-    assert.ok(Math.abs(pctSum - 100) < 1.0, `Category percentages should sum to 100%, got ${pctSum}`);
+    const pctSum = Object.values(report.incident_categories.category_percentages).reduce(
+      (a, b) => a + b,
+      0,
+    );
+    assert.ok(
+      Math.abs(pctSum - 100) < 1.0,
+      `Category percentages should sum to 100%, got ${pctSum}`,
+    );
 
     // Verify ESI 1 to 5 levels exist
     ['1', '2', '3', '4', '5'].forEach((esi) => {
@@ -63,7 +79,10 @@ describe('Operational Reporting: All 8 Core Metric Groups', () => {
 
     // Geofence compliance verification
     assert.strictEqual(typeof report.geographic_distribution.geofence_compliance_rate, 'number');
-    assert.ok(report.geographic_distribution.geofence_compliance_rate >= 95.0, 'Geofence compliance should be >= 95%');
+    assert.ok(
+      report.geographic_distribution.geofence_compliance_rate >= 95.0,
+      'Geofence compliance should be >= 95%',
+    );
   });
 
   it('should compute Metric 4 (Incident Status Distribution & Triage Rate)', async () => {
@@ -74,7 +93,10 @@ describe('Operational Reporting: All 8 Core Metric Groups', () => {
 
     // Verify lifecycle state counts exist
     assert.ok(Object.keys(statusCounts).length > 0);
-    assert.strictEqual(typeof report.incident_status_distribution.triage_progression_rate, 'number');
+    assert.strictEqual(
+      typeof report.incident_status_distribution.triage_progression_rate,
+      'number',
+    );
     assert.ok(report.incident_status_distribution.triage_progression_rate >= 0);
   });
 
@@ -82,7 +104,10 @@ describe('Operational Reporting: All 8 Core Metric Groups', () => {
     const report = await adminApiClient.getOperationalReport({ preset: '30d' });
 
     assert.ok(report.assignment_statistics, 'Assignment statistics metric must exist');
-    assert.ok(report.assignment_statistics.total_assignments_offered >= report.assignment_statistics.accepted_assignments);
+    assert.ok(
+      report.assignment_statistics.total_assignments_offered >=
+        report.assignment_statistics.accepted_assignments,
+    );
     assert.strictEqual(typeof report.assignment_statistics.acceptance_rate, 'number');
     assert.ok(report.assignment_statistics.acceptance_rate <= 100);
     assert.strictEqual(typeof report.assignment_statistics.unassigned_incidents_count, 'number');
@@ -96,10 +121,13 @@ describe('Operational Reporting: All 8 Core Metric Groups', () => {
     assert.strictEqual(typeof report.completion_rates.cancellation_rate, 'number');
 
     // Strict requirement: Do not claim improvements without validated baseline!
-    assert.ok(report.completion_rates.baseline_disclaimer, 'Must include mandatory baseline disclaimer');
+    assert.ok(
+      report.completion_rates.baseline_disclaimer,
+      'Must include mandatory baseline disclaimer',
+    );
     assert.ok(
       report.completion_rates.baseline_disclaimer.includes('baseline'),
-      'Disclaimer must explicitly state baseline requirement'
+      'Disclaimer must explicitly state baseline requirement',
     );
   });
 
@@ -118,7 +146,10 @@ describe('Operational Reporting: All 8 Core Metric Groups', () => {
 
     assert.ok(report.system_delivery_failures, 'System delivery failures metric must exist');
     assert.strictEqual(typeof report.system_delivery_failures.total_delivery_failures, 'number');
-    assert.strictEqual(typeof report.system_delivery_failures.out_of_bounds_geocoord_rejections, 'number');
+    assert.strictEqual(
+      typeof report.system_delivery_failures.out_of_bounds_geocoord_rejections,
+      'number',
+    );
     assert.strictEqual(typeof report.system_delivery_failures.auth_rate_limit_events, 'number');
     assert.strictEqual(typeof report.system_delivery_failures.failure_rate_percentage, 'number');
   });
@@ -201,7 +232,10 @@ describe('Operational Reporting: Filtering, Multi-Tenancy & Privacy', () => {
       const def = definitions[k];
       assert.ok(def.formula, `Formula for ${k} must be populated`);
       assert.ok(def.data_source, `Data source for ${k} must be populated`);
-      assert.ok(def.baseline_validation_requirement, `Baseline requirement for ${k} must be populated`);
+      assert.ok(
+        def.baseline_validation_requirement,
+        `Baseline requirement for ${k} must be populated`,
+      );
     });
   });
 });

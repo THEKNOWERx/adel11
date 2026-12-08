@@ -70,8 +70,8 @@ VALID_TRANSITIONS: dict[str, set[str]] = {
     },
     IncidentStatus.ASSIGNED.value: {
         IncidentStatus.ACCEPTED.value,
-        IncidentStatus.APPROVED.value,       # Re-open for assignment
-        IncidentStatus.UNDER_REVIEW.value,   # Return to dispatcher review
+        IncidentStatus.APPROVED.value,  # Re-open for assignment
+        IncidentStatus.UNDER_REVIEW.value,  # Return to dispatcher review
         IncidentStatus.REJECTED.value,
         IncidentStatus.CANCELLED.value,
     },
@@ -91,9 +91,9 @@ VALID_TRANSITIONS: dict[str, set[str]] = {
         IncidentStatus.COMPLETED.value,
         IncidentStatus.CANCELLED.value,
     },
-    IncidentStatus.COMPLETED.value: set(),   # Terminal
-    IncidentStatus.REJECTED.value: set(),    # Terminal
-    IncidentStatus.CANCELLED.value: set(),   # Terminal
+    IncidentStatus.COMPLETED.value: set(),  # Terminal
+    IncidentStatus.REJECTED.value: set(),  # Terminal
+    IncidentStatus.CANCELLED.value: set(),  # Terminal
 }
 
 
@@ -135,7 +135,9 @@ class IncidentService:
                     ),
                     Incident.category == payload.category.value,
                     Incident.created_at >= two_mins_ago,
-                    Incident.status.notin_([IncidentStatus.CANCELLED.value, IncidentStatus.REJECTED.value]),
+                    Incident.status.notin_(
+                        [IncidentStatus.CANCELLED.value, IncidentStatus.REJECTED.value]
+                    ),
                 )
             )
             recent_incidents = (await db.execute(dup_stmt)).scalars().all()
@@ -235,7 +237,9 @@ class IncidentService:
         )
         incident = (await db.execute(stmt)).scalar_one_or_none()
         if not incident:
-            raise NotFoundException(f"Incident '{incident_id}' not found.", code=AppErrorCode.NOT_FOUND)
+            raise NotFoundException(
+                f"Incident '{incident_id}' not found.", code=AppErrorCode.NOT_FOUND
+            )
 
         # IDOR Authorization Enforcement
         await cls._verify_access(incident=incident, caller=caller, db=db)
@@ -266,19 +270,27 @@ class IncidentService:
         )
 
         # Scoping per caller role
-        if caller.is_citizen and not caller.has_any_role(SystemRole.SYSTEM_ADMIN, SystemRole.DISPATCHER):
+        if caller.is_citizen and not caller.has_any_role(
+            SystemRole.SYSTEM_ADMIN, SystemRole.DISPATCHER
+        ):
             stmt = stmt.where(
                 or_(
                     Incident.reporter_id == caller.user_id,
                     Incident.citizen_user_id == caller.user_id,
                 )
             )
-        elif caller.is_responder and not caller.has_any_role(SystemRole.SYSTEM_ADMIN, SystemRole.DISPATCHER):
+        elif caller.is_responder and not caller.has_any_role(
+            SystemRole.SYSTEM_ADMIN, SystemRole.DISPATCHER
+        ):
             # Look up responder profile
-            resp_stmt = select(ResponderProfile.id).where(ResponderProfile.user_id == caller.user_id)
+            resp_stmt = select(ResponderProfile.id).where(
+                ResponderProfile.user_id == caller.user_id
+            )
             resp_id = (await db.execute(resp_stmt)).scalar_one_or_none()
             stmt = stmt.where(Incident.assigned_responder_id == resp_id)
-        elif caller.is_org_admin and not caller.has_any_role(SystemRole.SYSTEM_ADMIN, SystemRole.DISPATCHER):
+        elif caller.is_org_admin and not caller.has_any_role(
+            SystemRole.SYSTEM_ADMIN, SystemRole.DISPATCHER
+        ):
             # Strict tenant isolation: restrict to caller's active organization(s)
             user_org_stmt = select(OrganizationMember.organization_id).where(
                 OrganizationMember.user_id == caller.user_id,
@@ -321,7 +333,9 @@ class IncidentService:
             SystemRole.SYSTEM_ADMIN,
             SystemRole.ORG_ADMIN,
         ):
-            raise ForbiddenException("Only authorized dispatchers and supervisors can review emergency incidents.")
+            raise ForbiddenException(
+                "Only authorized dispatchers and supervisors can review emergency incidents."
+            )
 
         stmt = (
             select(Incident)
@@ -330,13 +344,18 @@ class IncidentService:
         )
         incident = (await db.execute(stmt)).scalar_one_or_none()
         if not incident:
-            raise NotFoundException(f"Incident '{incident_id}' not found.", code=AppErrorCode.NOT_FOUND)
+            raise NotFoundException(
+                f"Incident '{incident_id}' not found.", code=AppErrorCode.NOT_FOUND
+            )
 
         old_status = incident.status
         action_upper = action.upper().strip()
 
         if action_upper == "START_REVIEW":
-            if incident.status not in {IncidentStatus.SUBMITTED.value, IncidentStatus.PENDING_REVIEW.value}:
+            if incident.status not in {
+                IncidentStatus.SUBMITTED.value,
+                IncidentStatus.PENDING_REVIEW.value,
+            }:
                 raise BadRequestException(
                     f"Cannot start review on incident in '{incident.status}' status.",
                     code=AppErrorCode.INVALID_STATUS_TRANSITION,
@@ -416,7 +435,9 @@ class IncidentService:
             SystemRole.SYSTEM_ADMIN,
             SystemRole.ORG_ADMIN,
         ):
-            raise ForbiddenException("Only dispatchers and organization admins can assign emergency response units.")
+            raise ForbiddenException(
+                "Only dispatchers and organization admins can assign emergency response units."
+            )
 
         stmt = (
             select(Incident)
@@ -425,14 +446,19 @@ class IncidentService:
         )
         incident = (await db.execute(stmt)).scalar_one_or_none()
         if not incident:
-            raise NotFoundException(f"Incident '{incident_id}' not found.", code=AppErrorCode.NOT_FOUND)
+            raise NotFoundException(
+                f"Incident '{incident_id}' not found.", code=AppErrorCode.NOT_FOUND
+            )
 
         # 1. Optimistic Concurrency Control
         if payload.expected_version is not None and incident.version != payload.expected_version:
             raise ConflictException(
                 "Concurrent assignment collision: Incident has been modified or assigned by another dispatcher.",
                 code=AppErrorCode.CONFLICT,
-                details={"current_version": incident.version, "expected_version": payload.expected_version},
+                details={
+                    "current_version": incident.version,
+                    "expected_version": payload.expected_version,
+                },
             )
 
         # 2. State Check
@@ -489,11 +515,18 @@ class IncidentService:
             action="incident:assign",
             resource_type="incident",
             resource_id=str(incident.id),
-            old_state={"status": old_status, "assigned_responder_id": str(incident.assigned_responder_id)},
+            old_state={
+                "status": old_status,
+                "assigned_responder_id": str(incident.assigned_responder_id),
+            },
             new_state={
                 "status": IncidentStatus.ASSIGNED.value,
-                "assigned_responder_id": str(payload.assigned_responder_id) if payload.assigned_responder_id else None,
-                "assigned_organization_id": str(payload.assigned_organization_id) if payload.assigned_organization_id else None,
+                "assigned_responder_id": str(payload.assigned_responder_id)
+                if payload.assigned_responder_id
+                else None,
+                "assigned_organization_id": str(payload.assigned_organization_id)
+                if payload.assigned_organization_id
+                else None,
             },
             correlation_id=f"inc-asn-{incident.id}",
             ip_address_hash="internal-gateway",
@@ -522,7 +555,9 @@ class IncidentService:
         )
         incident = (await db.execute(stmt)).scalar_one_or_none()
         if not incident:
-            raise NotFoundException(f"Incident '{incident_id}' not found.", code=AppErrorCode.NOT_FOUND)
+            raise NotFoundException(
+                f"Incident '{incident_id}' not found.", code=AppErrorCode.NOT_FOUND
+            )
 
         # 1. Optimistic Concurrency Control
         if expected_version is not None and incident.version != expected_version:
@@ -543,15 +578,23 @@ class IncidentService:
             )
 
         # 3. Role-Based Transition Permissions
-        if actor.is_responder and not actor.has_any_role(SystemRole.SYSTEM_ADMIN, SystemRole.DISPATCHER):
+        if actor.is_responder and not actor.has_any_role(
+            SystemRole.SYSTEM_ADMIN, SystemRole.DISPATCHER
+        ):
             # Responder must be assigned to this incident
             resp_stmt = select(ResponderProfile.id).where(ResponderProfile.user_id == actor.user_id)
             caller_resp_id = (await db.execute(resp_stmt)).scalar_one_or_none()
             if incident.assigned_responder_id not in {caller_resp_id, actor.user_id}:
-                raise ForbiddenException("Responders can only update status on incidents assigned to them.")
+                raise ForbiddenException(
+                    "Responders can only update status on incidents assigned to them."
+                )
 
-        if actor.is_citizen and not actor.has_any_role(SystemRole.SYSTEM_ADMIN, SystemRole.DISPATCHER):
-            raise ForbiddenException("Citizens cannot update operational incident status (use cancel endpoint).")
+        if actor.is_citizen and not actor.has_any_role(
+            SystemRole.SYSTEM_ADMIN, SystemRole.DISPATCHER
+        ):
+            raise ForbiddenException(
+                "Citizens cannot update operational incident status (use cancel endpoint)."
+            )
 
         # 4. Apply Transition
         old_status = incident.status
@@ -603,7 +646,9 @@ class IncidentService:
         )
         incident = (await db.execute(stmt)).scalar_one_or_none()
         if not incident:
-            raise NotFoundException(f"Incident '{incident_id}' not found.", code=AppErrorCode.NOT_FOUND)
+            raise NotFoundException(
+                f"Incident '{incident_id}' not found.", code=AppErrorCode.NOT_FOUND
+            )
 
         # Terminal State Check
         if incident.status in {
@@ -620,7 +665,9 @@ class IncidentService:
         if (
             actor.is_citizen
             and not actor.has_any_role(SystemRole.SYSTEM_ADMIN, SystemRole.DISPATCHER)
-            and (incident.reporter_id != actor.user_id and incident.citizen_user_id != actor.user_id)
+            and (
+                incident.reporter_id != actor.user_id and incident.citizen_user_id != actor.user_id
+            )
         ):
             raise ForbiddenException("Citizens can only cancel their own reported incidents.")
 
@@ -666,18 +713,23 @@ class IncidentService:
         db: AsyncSession,
     ) -> None:
         """Enforces object-level IDOR validation and multi-tenant isolation."""
-        if caller.has_any_role(SystemRole.SYSTEM_ADMIN, SystemRole.DISPATCHER, SystemRole.MEDICAL_SUPERVISOR):
+        if caller.has_any_role(
+            SystemRole.SYSTEM_ADMIN, SystemRole.DISPATCHER, SystemRole.MEDICAL_SUPERVISOR
+        ):
             return
 
         # Citizen can view own
-        if (
-            caller.is_citizen
-            and (incident.reporter_id == caller.user_id or incident.citizen_user_id == caller.user_id)
+        if caller.is_citizen and (
+            incident.reporter_id == caller.user_id or incident.citizen_user_id == caller.user_id
         ):
             return
 
         # Responder can view assigned
-        if caller.is_responder and incident.assigned_responder_id and incident.assigned_responder_id in {caller.user_id}:
+        if (
+            caller.is_responder
+            and incident.assigned_responder_id
+            and incident.assigned_responder_id in {caller.user_id}
+        ):
             return
 
         # Organization member can view if assigned to their organization
@@ -705,7 +757,11 @@ class IncidentService:
         """Maps Incident SQLAlchemy model to IncidentResponse schema."""
         lat = float(incident.location.latitude) if incident.location else 31.9539
         lng = float(incident.location.longitude) if incident.location else 35.9106
-        acc = float(incident.location.accuracy_meters) if incident.location and incident.location.accuracy_meters else 10.0
+        acc = (
+            float(incident.location.accuracy_meters)
+            if incident.location and incident.location.accuracy_meters
+            else 10.0
+        )
 
         hist_items = [
             IncidentStatusHistoryItem(

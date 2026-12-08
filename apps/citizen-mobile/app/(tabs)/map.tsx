@@ -8,7 +8,6 @@ import {
   StatusBar,
   TouchableOpacity,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import { router } from 'expo-router';
 import {
@@ -20,12 +19,11 @@ import {
 } from '@med-rescue/ui-components';
 import { useFacilities } from '../../src/api/useFacilities';
 import { getCurrentCitizenLocation } from '../../src/services/locationService';
-import { MapProviderAdapter, JORDAN_DEFAULT_REGION } from '../../src/services/mapProvider';
-import { callPhoneNumber } from '../../src/services/phoneDialer';
+import { MapProviderAdapter } from '../../src/services/mapProvider';
 import type { Coordinates } from '../../../../packages/shared-types/src/index.ts';
 
 export default function MedicalMapScreen() {
-  const { tokens, t, isRTL } = useTheme();
+  const { t, isRTL } = useTheme();
 
   const [userLocation, setUserLocation] = useState<Coordinates | null>(null);
   const [selectedGovernorate, setSelectedGovernorate] = useState<string>('All');
@@ -65,11 +63,7 @@ export default function MedicalMapScreen() {
 
   const radiusOptions = [5, 15, 30, 50];
 
-  const {
-    data: facilities = [],
-    isLoading,
-    refetch,
-  } = useFacilities({
+  const { data: facilities = [], isLoading } = useFacilities({
     latitude: userLocation?.latitude,
     longitude: userLocation?.longitude,
     radiusKm: selectedRadiusKm,
@@ -84,7 +78,13 @@ export default function MedicalMapScreen() {
 
   const navItems = [
     { id: 'home', labelAr: 'الرئيسية', labelEn: 'Home', iconName: 'home' },
-    { id: 'emergency', labelAr: 'طوارئ', labelEn: 'Emergency', iconName: 'alert', isEmergencySos: true },
+    {
+      id: 'emergency',
+      labelAr: 'طوارئ',
+      labelEn: 'Emergency',
+      iconName: 'alert',
+      isEmergencySos: true,
+    },
     { id: 'map', labelAr: 'الخريطة', labelEn: 'Map', iconName: 'map' },
     { id: 'firstAid', labelAr: 'الإسعافات', labelEn: 'First Aid', iconName: 'heart' },
     { id: 'profile', labelAr: 'حسابي', labelEn: 'Profile', iconName: 'user' },
@@ -105,18 +105,16 @@ export default function MedicalMapScreen() {
       {/* Safety Guardrail Notice: No Fake Ambulances & Zero Fabricated Capacity */}
       <View style={styles.safetyNoticeBar}>
         <Text style={styles.safetyNoticeText}>
-          🛡️ {t(
+          🛡️{' '}
+          {t(
             'تنبيه الأمان: تعرض الخريطة المنشآت الطبية المعتمدة ومراكز الدفاع المدني فقط. يمنع منعاً باتاً عرض أي سيارات إسعاف وهمية أو ادعاء سعة أسرّة شاغرة دون ربط معتمد.',
-            'Safety Notice: Only officially accredited facilities & Civil Defense depots are displayed. Simulated ambulance telemetry or unverified bed capacity is strictly prohibited.'
+            'Safety Notice: Only officially accredited facilities & Civil Defense depots are displayed. Simulated ambulance telemetry or unverified bed capacity is strictly prohibited.',
           )}
         </Text>
       </View>
 
       <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          { direction: isRTL ? 'rtl' : 'ltr' },
-        ]}
+        contentContainerStyle={[styles.scrollContent, { direction: isRTL ? 'rtl' : 'ltr' }]}
         showsVerticalScrollIndicator={false}
       >
         {/* Search */}
@@ -135,7 +133,7 @@ export default function MedicalMapScreen() {
             {userLocation
               ? t(
                   `موقعك الحالي: (${userLocation.latitude.toFixed(3)}, ${userLocation.longitude.toFixed(3)}) • نطاق البحث: ${selectedRadiusKm} كم`,
-                  `Your location: (${userLocation.latitude.toFixed(3)}, ${userLocation.longitude.toFixed(3)}) • Radius: ${selectedRadiusKm} km`
+                  `Your location: (${userLocation.latitude.toFixed(3)}, ${userLocation.longitude.toFixed(3)}) • Radius: ${selectedRadiusKm} km`,
                 )
               : t('جاري تحديد موقعك الجغرافي...', 'Acquiring GPS location...')}
           </Text>
@@ -147,10 +145,7 @@ export default function MedicalMapScreen() {
           {radiusOptions.map((r) => (
             <TouchableOpacity
               key={r}
-              style={[
-                styles.radiusChip,
-                selectedRadiusKm === r && styles.activeRadiusChip,
-              ]}
+              style={[styles.radiusChip, selectedRadiusKm === r && styles.activeRadiusChip]}
               onPress={() => setSelectedRadiusKm(r)}
             >
               <Text
@@ -174,17 +169,11 @@ export default function MedicalMapScreen() {
           {governorates.map((gov) => (
             <TouchableOpacity
               key={gov.id}
-              style={[
-                styles.pill,
-                selectedGovernorate === gov.id && styles.activePill,
-              ]}
+              style={[styles.pill, selectedGovernorate === gov.id && styles.activePill]}
               onPress={() => setSelectedGovernorate(gov.id)}
             >
               <Text
-                style={[
-                  styles.pillText,
-                  selectedGovernorate === gov.id && styles.activePillText,
-                ]}
+                style={[styles.pillText, selectedGovernorate === gov.id && styles.activePillText]}
               >
                 {t(gov.nameAr, gov.nameEn)}
               </Text>
@@ -197,10 +186,7 @@ export default function MedicalMapScreen() {
           {categories.map((cat) => (
             <TouchableOpacity
               key={cat.id}
-              style={[
-                styles.typeButton,
-                selectedCategory === cat.id && styles.activeTypeButton,
-              ]}
+              style={[styles.typeButton, selectedCategory === cat.id && styles.activeTypeButton]}
               onPress={() => setSelectedCategory(cat.id)}
             >
               <Text
@@ -219,7 +205,11 @@ export default function MedicalMapScreen() {
         <View style={styles.mapCanvasBox}>
           <View style={styles.mapCanvasHeader}>
             <Text style={styles.mapProviderTitle}>
-              🗺️ {t('مزود الخرائط المعتمد (OpenStreetMap / Platform Native)', 'Approved Map Provider (OSM / Native)')}
+              🗺️{' '}
+              {t(
+                'مزود الخرائط المعتمد (OpenStreetMap / Platform Native)',
+                'Approved Map Provider (OSM / Native)',
+              )}
             </Text>
             <View style={styles.liveIndicator}>
               <Text style={styles.liveIndicatorText}>● WGS84 EPSG:4326</Text>
@@ -229,7 +219,7 @@ export default function MedicalMapScreen() {
           <Text style={styles.mapSubtext}>
             {t(
               `يتم عرض ${facilities.length} منشأة طبية معتمدة وفقاً للمسافة الحقيقية. اضغط على أي منشأة لتشغيل الملاحة المباشرة.`,
-              `Rendering ${facilities.length} accredited facilities sorted by real distance. Tap any facility for turn-by-turn navigation.`
+              `Rendering ${facilities.length} accredited facilities sorted by real distance. Tap any facility for turn-by-turn navigation.`,
             )}
           </Text>
         </View>
@@ -237,7 +227,10 @@ export default function MedicalMapScreen() {
         {/* Facilities List Header */}
         <View style={styles.resultsHeader}>
           <Text style={styles.resultsCount}>
-            {t(`المنشآت الطبية المعتمدة في هذا النطاق (${facilities.length})`, `Accredited Facilities in Range (${facilities.length})`)}
+            {t(
+              `المنشآت الطبية المعتمدة في هذا النطاق (${facilities.length})`,
+              `Accredited Facilities in Range (${facilities.length})`,
+            )}
           </Text>
         </View>
 
@@ -247,19 +240,31 @@ export default function MedicalMapScreen() {
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyIcon}>🏥</Text>
             <Text style={styles.emptyTitle}>
-              {t('لا توجد منشآت مطابقة في هذا النطاق الجغرافي', 'No facilities found within selected radius')}
+              {t(
+                'لا توجد منشآت مطابقة في هذا النطاق الجغرافي',
+                'No facilities found within selected radius',
+              )}
             </Text>
-            <TouchableOpacity onPress={() => setSelectedRadiusKm(30)} style={styles.expandRadiusBtn}>
-              <Text style={styles.expandRadiusBtnText}>{t('توسيع نطاق البحث إلى 30 كم', 'Expand radius to 30 km')}</Text>
+            <TouchableOpacity
+              onPress={() => setSelectedRadiusKm(30)}
+              style={styles.expandRadiusBtn}
+            >
+              <Text style={styles.expandRadiusBtnText}>
+                {t('توسيع نطاق البحث إلى 30 كم', 'Expand radius to 30 km')}
+              </Text>
             </TouchableOpacity>
           </View>
         ) : (
           facilities.map((facility) => {
-            const freshness = MapProviderAdapter.getFreshnessBadge((facility as any).freshnessStatus || 'FRESH');
+            const freshness = MapProviderAdapter.getFreshnessBadge(
+              (facility as any).freshnessStatus || 'FRESH',
+            );
             return (
               <View key={facility.id} style={styles.facilityCardMargin}>
                 {/* Freshness Badge Indicator */}
-                <View style={[styles.freshnessBadgeContainer, { backgroundColor: freshness.bgColor }]}>
+                <View
+                  style={[styles.freshnessBadgeContainer, { backgroundColor: freshness.bgColor }]}
+                >
                   <Text style={[styles.freshnessText, { color: freshness.color }]}>
                     ● {t(freshness.labelAr, freshness.labelEn)}
                   </Text>
@@ -268,24 +273,25 @@ export default function MedicalMapScreen() {
                 <MedicalFacilityCard
                   nameAr={facility.nameAr}
                   nameEn={facility.nameEn}
-                  type={facility.type === 'pharmacy_24_7' ? 'PHARMACY' : 'HOSPITAL'}
-                  governorate={facility.governorate.toUpperCase()}
-                  isOpen={facility.isOpen247}
-                  emergencyServices={facility.emergencyServices}
+                  facilityTypeAr={facility.type === 'pharmacy_24_7' ? 'صيدلية 24/7' : 'مستشفى'}
+                  facilityTypeEn={facility.type === 'pharmacy_24_7' ? '24/7 Pharmacy' : 'Hospital'}
+                  hasEmergencyRoom={facility.emergencyServices}
+                  is24_7={facility.isOpen247}
                   distanceKm={facility.distanceKm ?? 3.2}
-                  phone={facility.phone}
-                  isVerified={facility.isVerified}
-                  onPress={() => router.push(`/facility/${facility.id}`)}
-                  onCallPhone={() => callPhoneNumber(facility.emergencyPhone || facility.phone)}
+                  phone={facility.emergencyPhone || facility.phone}
+                  onNavigate={() => router.push(`/facility/${facility.id}`)}
                 />
 
                 {/* Direct Turn-by-Turn Navigation Handoff Button */}
                 <TouchableOpacity
                   style={styles.navHandoffBtn}
-                  onPress={() => handleNavigationHandoff(facility.latitude, facility.longitude, facility.nameAr)}
+                  onPress={() =>
+                    handleNavigationHandoff(facility.latitude, facility.longitude, facility.nameAr)
+                  }
                 >
                   <Text style={styles.navHandoffText}>
-                    🧭 {t('بدء الملاحة المباشرة للوجهة (GPS)', 'Start Turn-by-Turn Navigation (GPS)')}
+                    🧭{' '}
+                    {t('بدء الملاحة المباشرة للوجهة (GPS)', 'Start Turn-by-Turn Navigation (GPS)')}
                   </Text>
                 </TouchableOpacity>
               </View>

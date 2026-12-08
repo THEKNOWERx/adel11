@@ -1,4 +1,5 @@
 # MED-RESCUE Jordan: Incident Response Runbook
+
 **Operational Protocols, Escalation Matrices, and Blameless Post-Mortem Standard**
 
 > **Classification**: Mission-Critical Emergency System Operations  
@@ -20,12 +21,12 @@ graph TD
     Classify -->|Minor Visual Quirk / Non-Urgent Bug| P3["SEV-3 / P3: Low Priority (Next Sprint)"]
 ```
 
-| Severity Level | Definition & Operational Symptoms | Response SLA | Required Responders & Escalation |
-| :--- | :--- | :---: | :--- |
-| **P0 - Critical (SEV-0)** | Total platform outage; emergency 911 shortcut failure; dispatcher unable to access command dashboard; database corruption. | **$\le 15\text{ mins}$** | Incident Commander, Lead Backend Engineer, DevOps Lead, CDD Liaison Officer. |
-| **P1 - High (SEV-1)** | Real-time telemetry streaming degraded ($> 30\text{s}$ lag); push notifications failing to reach field responders; Redis cluster failure. | **$\le 30\text{ mins}$** | On-Call DevOps Engineer, Lead Systems Engineer. |
-| **P2 - Medium (SEV-2)** | Operations Dashboard reporting export failing; facility registry update lag; non-critical API rate limiting false positives. | **$\le 2\text{ hours}$** | On-Call Application Engineer. |
-| **P3 - Low (SEV-3)** | Minor cosmetic UI alignment quirk; translation typo in non-critical settings screen; non-blocking analytics latency. | **Next Business Day**| Engineering Product Team (Backlog sprint). |
+| Severity Level            | Definition & Operational Symptoms                                                                                                         |       Response SLA       | Required Responders & Escalation                                             |
+| :------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------- | :----------------------: | :--------------------------------------------------------------------------- |
+| **P0 - Critical (SEV-0)** | Total platform outage; emergency 911 shortcut failure; dispatcher unable to access command dashboard; database corruption.                | **$\le 15\text{ mins}$** | Incident Commander, Lead Backend Engineer, DevOps Lead, CDD Liaison Officer. |
+| **P1 - High (SEV-1)**     | Real-time telemetry streaming degraded ($> 30\text{s}$ lag); push notifications failing to reach field responders; Redis cluster failure. | **$\le 30\text{ mins}$** | On-Call DevOps Engineer, Lead Systems Engineer.                              |
+| **P2 - Medium (SEV-2)**   | Operations Dashboard reporting export failing; facility registry update lag; non-critical API rate limiting false positives.              | **$\le 2\text{ hours}$** | On-Call Application Engineer.                                                |
+| **P3 - Low (SEV-3)**      | Minor cosmetic UI alignment quirk; translation typo in non-critical settings screen; non-blocking analytics latency.                      |  **Next Business Day**   | Engineering Product Team (Backlog sprint).                                   |
 
 ---
 
@@ -45,14 +46,16 @@ During any P0 or P1 incident, an emergency Incident Command Team is mobilized im
 ## 3. Immediate Action Protocols for Critical Incidents (P0 / P1)
 
 ### Phase 1: Mobilization & Communication Bridge (0 to 5 Minutes)
+
 1. PagerDuty alert triggers automated on-call telephone call and SMS to primary engineer.
 2. If unacknowledged within 5 minutes, escalation policy alerts secondary engineer and Engineering Director.
 3. Incident Commander establishes audio conference bridge and opens dedicated incident channel `#incident-YYYYMMDD-critical`.
 4. Update public status page (`status.medrescue.jo`):
    > **الحالة: جاري التعامل مع عطل فني في خوادم النظام - يرجى الاتصال برقم الدفاع المدني 911 فوراً لأي حالة طارئة**  
-   > *STATUS: Technical issue under investigation. For immediate medical emergencies, call 911 directly.*
+   > _STATUS: Technical issue under investigation. For immediate medical emergencies, call 911 directly._
 
 ### Phase 2: Diagnosis & Mitigation (5 to 15 Minutes)
+
 1. Inspect live container status on host:
    ```bash
    docker compose -f infrastructure/docker/docker-compose.prod.yml ps
@@ -72,7 +75,9 @@ During any P0 or P1 incident, an emergency Incident Command Team is mobilized im
    ```
 
 ### Phase 3: External Authority Escalation
+
 If P0 outage exceeds 15 minutes:
+
 - Communications Lead contacts the **Civil Defense Directorate Operations Duty Officer** via direct emergency line:
   - Report exact nature of platform outage.
   - Confirm all field units should rely 100% on standard CDD radio dispatch (`توجيه العمليات عبر أجهزة اللاسلكي`).
@@ -87,19 +92,20 @@ Within **48 hours** of resolving any P0 or P1 incident, a mandatory blameless po
 ================================================================================
 MED-RESCUE INCIDENT POST-MORTEM & ROOT CAUSE ANALYSIS (RCA)
 ================================================================================
-Incident Reference     : INC-202611-001
-Date of Incident       : YYYY-MM-DD
-Duration of Outage     : XX minutes (Start UTC: ____ | End UTC: ____)
-Severity Level         : [ ] P0 - Critical    [ ] P1 - High
-Incident Commander     : ___________________________
-Technical Lead         : ___________________________
+
+Incident Reference : INC-202611-001
+Date of Incident : YYYY-MM-DD
+Duration of Outage : XX minutes (Start UTC: ____ | End UTC: ____)
+Severity Level : [ ] P0 - Critical [ ] P1 - High
+Incident Commander : ___________________________
+Technical Lead : ___________________________
 
 1. EXECUTIVE SUMMARY:
    Brief non-technical description of what occurred, user impact, and resolution.
 
 2. IMPACT ASSESSMENT:
    - Total downtime minutes: _________
-   - Affected services: [ ] Citizen App  [ ] Responder App  [ ] Dashboard  [ ] API Gateway
+   - Affected services: [ ] Citizen App [ ] Responder App [ ] Dashboard [ ] API Gateway
    - Estimated failed incident submissions: _________
    - Estimated delayed telemetry updates: _________
 
@@ -121,5 +127,5 @@ Technical Lead         : ___________________________
    - [P1] Add spatial index on facility staging table (Assigned to: Lead DB Engineer, Due: YYYY-MM-DD)
    - [P2] Add automated CI linter checking for missing indexes on foreign keys and geometries (Due: YYYY-MM-DD)
    - [P2] Configure Alertmanager warning at 70% connection pool capacity (Due: YYYY-MM-DD)
-================================================================================
+     \================================================================================
 ```

@@ -18,10 +18,7 @@ export interface ThemeProviderProps {
   initialLocale?: SupportedLocale;
 }
 
-export const ThemeProvider: React.FC<ThemeProviderProps> = ({
-  children,
-  initialLocale = 'ar',
-}) => {
+export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children, initialLocale = 'ar' }) => {
   const [locale, setLocale] = useState<SupportedLocale>(initialLocale);
 
   const isRTL = locale === 'ar';
@@ -35,15 +32,18 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     return isRTL ? arText : enText;
   };
 
-  const value = useMemo<ThemeContextValue>(() => ({
-    tokens: designTokens,
-    locale,
-    direction,
-    isRTL,
-    setLocale,
-    toggleLocale,
-    t,
-  }), [locale, isRTL, direction]);
+  const value = useMemo<ThemeContextValue>(
+    () => ({
+      tokens: designTokens,
+      locale,
+      direction,
+      isRTL,
+      setLocale,
+      toggleLocale,
+      t,
+    }),
+    [locale, isRTL, direction],
+  );
 
   return React.createElement(ThemeContext.Provider, { value }, children);
 };

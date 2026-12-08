@@ -50,7 +50,10 @@
       "title": "API Throughput by Status Code (RPS)",
       "type": "timeseries",
       "targets": [
-        { "expr": "sum(rate(http_requests_total[1m])) by (status)", "legendFormat": "Status {{status}}" }
+        {
+          "expr": "sum(rate(http_requests_total[1m])) by (status)",
+          "legendFormat": "Status {{status}}"
+        }
       ]
     },
     {
@@ -67,10 +70,22 @@
       "title": "API Latency Percentiles (p50, p90, p95, p99)",
       "type": "timeseries",
       "targets": [
-        { "expr": "histogram_quantile(0.50, sum(rate(http_request_duration_seconds_bucket[2m])) by (le))", "legendFormat": "p50 (Median)" },
-        { "expr": "histogram_quantile(0.90, sum(rate(http_request_duration_seconds_bucket[2m])) by (le))", "legendFormat": "p90" },
-        { "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[2m])) by (le))", "legendFormat": "p95 (SLA Threshold)" },
-        { "expr": "histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket[2m])) by (le))", "legendFormat": "p99 (Peak Outliers)" }
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(http_request_duration_seconds_bucket[2m])) by (le))",
+          "legendFormat": "p50 (Median)"
+        },
+        {
+          "expr": "histogram_quantile(0.90, sum(rate(http_request_duration_seconds_bucket[2m])) by (le))",
+          "legendFormat": "p90"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[2m])) by (le))",
+          "legendFormat": "p95 (SLA Threshold)"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket[2m])) by (le))",
+          "legendFormat": "p99 (Peak Outliers)"
+        }
       ]
     },
     {
@@ -96,7 +111,10 @@
       "title": "PostgreSQL Connection Pool Saturation",
       "type": "gauge",
       "targets": [
-        { "expr": "pg_stat_activity_count / pg_settings_max_connections * 100", "legendFormat": "Pool Saturation %" }
+        {
+          "expr": "pg_stat_activity_count / pg_settings_max_connections * 100",
+          "legendFormat": "Pool Saturation %"
+        }
       ]
     },
     {

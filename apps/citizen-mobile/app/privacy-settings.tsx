@@ -15,7 +15,7 @@ import { useTheme, AppHeader, PrimaryButton } from '@med-rescue/ui-components';
 import { PrivacyPreferencesSchema } from '../src/validation/profileSchemas';
 
 export default function PrivacySettingsScreen() {
-  const { tokens, t, isRTL } = useTheme();
+  const { t, isRTL } = useTheme();
 
   const [shareLocation, setShareLocation] = useState(true);
   const [allowAnalytics, setAllowAnalytics] = useState(false);
@@ -39,8 +39,8 @@ export default function PrivacySettingsScreen() {
       t('تم حفظ تفضيلات الخصوصية', 'Privacy Preferences Saved'),
       t(
         'تم تحديث إعدادات الخصوصية وحماية البيانات الطبية بنجاح وفقاً لقانون حماية البيانات الشخصية الأردني.',
-        'Privacy settings updated successfully in compliance with Jordan Personal Data Protection Law.'
-      )
+        'Privacy settings updated successfully in compliance with Jordan Personal Data Protection Law.',
+      ),
     );
   };
 
@@ -49,8 +49,8 @@ export default function PrivacySettingsScreen() {
       t('طلب تصدير البيانات الطبية', 'Export Medical Data'),
       t(
         'سيتم إعداد ملف مشفر ببياناتك الصحية وحسابك وإرساله عبر رسالة نصية موثقة.',
-        'An encrypted archive of your health and account records will be prepared for export.'
-      )
+        'An encrypted archive of your health and account records will be prepared for export.',
+      ),
     );
   };
 
@@ -59,12 +59,12 @@ export default function PrivacySettingsScreen() {
       t('طلب حذف الحساب والبيانات', 'Request Account & Data Deletion'),
       t(
         'وفقاً للقوانين الطبية الأردنية، سيتم حذف بيانات حسابك والاحتفاظ بسجلات الطوارئ التاريخية المشفرة لأغراض التدقيق القانوني فقط.',
-        'Your profile will be removed. Historical incident audit logs will be cryptographically pseudonymized as mandated by Jordanian law.'
+        'Your profile will be removed. Historical incident audit logs will be cryptographically pseudonymized as mandated by Jordanian law.',
       ),
       [
         { text: t('إلغاء', 'Cancel'), style: 'cancel' },
         { text: t('تأكيد الحذف', 'Confirm Deletion'), style: 'destructive' },
-      ]
+      ],
     );
   };
 
@@ -90,22 +90,30 @@ export default function PrivacySettingsScreen() {
           <Text style={styles.introText}>
             {t(
               'لا نقوم ببيع أو مشاركة بياناتك مع أي طرف تجاري. يتم استخدام بيانات الموقع والهوية الطبية حصرياً لتوجيه سيارات الإسعاف أثناء الاستجابة الطارئة.',
-              'Your location and health data are strictly used to coordinate emergency medical dispatches, never shared with commercial entities.'
+              'Your location and health data are strictly used to coordinate emergency medical dispatches, never shared with commercial entities.',
             )}
           </Text>
         </View>
 
         {/* Setting Items */}
         <View style={styles.card}>
-          <Text style={styles.cardHeader}>{t('أذونات مشاركة الموقع والطوارئ', 'Location & Emergency Sharing')}</Text>
+          <Text style={styles.cardHeader}>
+            {t('أذونات مشاركة الموقع والطوارئ', 'Location & Emergency Sharing')}
+          </Text>
 
           <View style={styles.switchRow}>
             <View style={{ flex: 1, paddingRight: isRTL ? 0 : 12, paddingLeft: isRTL ? 12 : 0 }}>
               <Text style={styles.switchTitle}>
-                {t('مشاركة الموقع الجغرافي أثناء استغاثة SOS فقط', 'GPS Sharing Strictly During SOS')}
+                {t(
+                  'مشاركة الموقع الجغرافي أثناء استغاثة SOS فقط',
+                  'GPS Sharing Strictly During SOS',
+                )}
               </Text>
               <Text style={styles.switchSubtitle}>
-                {t('يتم إرسال إحداثيات GPS حصرياً عند الضغط على زر SOS لتوجيه أقرب فريق إسعاف.', 'Transmits GPS telemetry only when SOS is actively held to guide responders.')}
+                {t(
+                  'يتم إرسال إحداثيات GPS حصرياً عند الضغط على زر SOS لتوجيه أقرب فريق إسعاف.',
+                  'Transmits GPS telemetry only when SOS is actively held to guide responders.',
+                )}
               </Text>
             </View>
             <Switch
@@ -120,10 +128,16 @@ export default function PrivacySettingsScreen() {
           <View style={styles.switchRow}>
             <View style={{ flex: 1, paddingRight: isRTL ? 0 : 12, paddingLeft: isRTL ? 12 : 0 }}>
               <Text style={styles.switchTitle}>
-                {t('إظهار الهوية الطبية لطواقم الإسعاف المعتمدة', 'Disclose Medical ID to Licensed Responders')}
+                {t(
+                  'إظهار الهوية الطبية لطواقم الإسعاف المعتمدة',
+                  'Disclose Medical ID to Licensed Responders',
+                )}
               </Text>
               <Text style={styles.switchSubtitle}>
-                {t('تزويد المسعف المرخص بفصيلة دمك والحساسية والأمراض المزمنة عند استقبال البلاغ.', 'Displays blood type and allergies to verified paramedics upon incident assignment.')}
+                {t(
+                  'تزويد المسعف المرخص بفصيلة دمك والحساسية والأمراض المزمنة عند استقبال البلاغ.',
+                  'Displays blood type and allergies to verified paramedics upon incident assignment.',
+                )}
               </Text>
             </View>
             <Switch
@@ -141,7 +155,10 @@ export default function PrivacySettingsScreen() {
                 {t('إشعارات الرسائل القصيرة (SMS) للطوارئ', 'SMS Emergency Dispatch Alerts')}
               </Text>
               <Text style={styles.switchSubtitle}>
-                {t('استلام تنبيهات الدفاع المدني والرسائل المباشرة عبر شبكات زين وأورنج وأمنية.', 'Receive critical civil defense broadcast SMS on Zain, Orange, and Umniah networks.')}
+                {t(
+                  'استلام تنبيهات الدفاع المدني والرسائل المباشرة عبر شبكات زين وأورنج وأمنية.',
+                  'Receive critical civil defense broadcast SMS on Zain, Orange, and Umniah networks.',
+                )}
               </Text>
             </View>
             <Switch
@@ -159,7 +176,10 @@ export default function PrivacySettingsScreen() {
                 {t('المساهمة في البيانات التشخيصية غير المعرفة', 'Anonymous Diagnostic Analytics')}
               </Text>
               <Text style={styles.switchSubtitle}>
-                {t('بيانات أداء المنصة المجهولة تماماً لتحسين أوقات استجابة الإسعاف في الأردن.', 'De-identified system telemetry used to optimize national response times.')}
+                {t(
+                  'بيانات أداء المنصة المجهولة تماماً لتحسين أوقات استجابة الإسعاف في الأردن.',
+                  'De-identified system telemetry used to optimize national response times.',
+                )}
               </Text>
             </View>
             <Switch
@@ -172,13 +192,22 @@ export default function PrivacySettingsScreen() {
 
         {/* Data Subject Rights (Jordan PDPL) */}
         <View style={styles.card}>
-          <Text style={styles.cardHeader}>{t('حقوقك الرقمية في بياناتك الشخصية', 'Data Subject Rights')}</Text>
+          <Text style={styles.cardHeader}>
+            {t('حقوقك الرقمية في بياناتك الشخصية', 'Data Subject Rights')}
+          </Text>
 
           <TouchableOpacity style={styles.dataRightItem} onPress={handleExportData}>
             <Text style={styles.dataRightIcon}>📥</Text>
             <View style={{ flex: 1 }}>
-              <Text style={styles.dataRightTitle}>{t('تصدير نسخة من بياناتي الطبية', 'Export Copy of My Data')}</Text>
-              <Text style={styles.dataRightSubtitle}>{t('تنزيل ملف مشفر يحوي كافة السجلات والتفضيلات', 'Download encrypted JSON archive')}</Text>
+              <Text style={styles.dataRightTitle}>
+                {t('تصدير نسخة من بياناتي الطبية', 'Export Copy of My Data')}
+              </Text>
+              <Text style={styles.dataRightSubtitle}>
+                {t(
+                  'تنزيل ملف مشفر يحوي كافة السجلات والتفضيلات',
+                  'Download encrypted JSON archive',
+                )}
+              </Text>
             </View>
           </TouchableOpacity>
 
@@ -189,7 +218,10 @@ export default function PrivacySettingsScreen() {
                 {t('طلب حذف الحساب ومسح البيانات', 'Request Account & Data Deletion')}
               </Text>
               <Text style={styles.dataRightSubtitle}>
-                {t('إنهاء الحساب وإخفاء الهوية وفقاً للأنظمة القانونية الأردنية', 'Pseudonymize records per Jordanian retention regulations')}
+                {t(
+                  'إنهاء الحساب وإخفاء الهوية وفقاً للأنظمة القانونية الأردنية',
+                  'Pseudonymize records per Jordanian retention regulations',
+                )}
               </Text>
             </View>
           </TouchableOpacity>
@@ -197,11 +229,7 @@ export default function PrivacySettingsScreen() {
 
         {/* Save Preferences Button */}
         <View style={styles.saveSection}>
-          <PrimaryButton
-            titleAr="حفظ التفضيلات"
-            titleEn="Save Preferences"
-            onPress={handleSave}
-          />
+          <PrimaryButton titleAr="حفظ التفضيلات" titleEn="Save Preferences" onPress={handleSave} />
         </View>
       </ScrollView>
     </SafeAreaView>

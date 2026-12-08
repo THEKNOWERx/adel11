@@ -17,12 +17,12 @@ export const colors = {
 
   // Emergency Alert Red: Strictly reserved for life-safety, urgent SOS, and critical triage (ESI-1 / ESI-2)
   emergency: {
-    base: '#FF2A55',       // High-visibility SOS neon red (First Response 911 spec)
-    dark: '#9A0007',       // Pressed / deep contrast state
-    light: '#FF6659',      // Subtle glow / outline
-    surface: '#FEE2E2',    // Light alert background tint
-    border: '#EF4444',     // High-visibility border
-    glow: 'rgba(255, 42, 85, 0.35)', // Concentric neon pulsating glow
+    base: '#D32F2F', // Emergency Alert Red (WCAG AA 5.4:1 with white text)
+    dark: '#9A0007', // Pressed / deep contrast state
+    light: '#FF6659', // Subtle glow / outline
+    surface: '#FEE2E2', // Light alert background tint
+    border: '#EF4444', // High-visibility border
+    glow: 'rgba(211, 47, 47, 0.35)', // Concentric neon pulsating glow
     contrastText: '#FFFFFF',
   },
 
@@ -42,20 +42,20 @@ export const colors = {
 
   // Action & Positive: Medical Teal / Green (Affirmative actions, verified status, active duty)
   action: {
-    primary: '#0D9488',    // Clinical Teal
-    dark: '#0F766E',       // Pressed state
-    light: '#14B8A6',      // Focus ring
-    surface: '#CCFBF1',    // Success / positive background tint
+    primary: '#0D9488', // Clinical Teal
+    dark: '#0F766E', // Pressed state
+    light: '#14B8A6', // Focus ring
+    surface: '#CCFBF1', // Success / positive background tint
     contrastText: '#FFFFFF',
   },
 
   // Priority Triage Indicator Colors (Standardized Emergency Severity Index: ESI 1 to 5)
   triage: {
-    esi1Resuscitation: '#B71C1C',  // Dark Crimson (Immediate life threat)
-    esi2Emergent: '#C2410C',       // High-alert Orange/Red (Emergent, <15 min)
-    esi3Urgent: '#D97706',         // Warning Amber (Urgent, multiple resources)
-    esi4LessUrgent: '#2563EB',     // Blue (Less urgent, 1 resource)
-    esi5NonUrgent: '#059669',      // Medical Green (Non-urgent clinic visit)
+    esi1Resuscitation: '#B71C1C', // Dark Crimson (Immediate life threat)
+    esi2Emergent: '#C2410C', // High-alert Orange/Red (Emergent, <15 min)
+    esi3Urgent: '#D97706', // Warning Amber (Urgent, multiple resources)
+    esi4LessUrgent: '#2563EB', // Blue (Less urgent, 1 resource)
+    esi5NonUrgent: '#059669', // Medical Green (Non-urgent clinic visit)
   },
 
   // Neutral Scales (Optimized for outdoor Mediterranean sunlight contrast and dark mode)
@@ -100,11 +100,11 @@ export const colors = {
 
   // Text Contrast Tokens
   text: {
-    primary: '#0F172A',     // WCAG AAA on background (15.8:1)
-    secondary: '#475569',   // WCAG AA on background (7.2:1)
-    tertiary: '#64748B',    // Supportive metadata (4.6:1)
-    inverse: '#FFFFFF',     // For dark / primary surfaces
-    emergency: '#D32F2F',   // For urgent textual warnings
+    primary: '#0F172A', // WCAG AAA on background (15.8:1)
+    secondary: '#475569', // WCAG AA on background (7.2:1)
+    tertiary: '#64748B', // Supportive metadata (4.6:1)
+    inverse: '#FFFFFF', // For dark / primary surfaces
+    emergency: '#D32F2F', // For urgent textual warnings
     disabled: '#94A3B8',
   },
 } as const;

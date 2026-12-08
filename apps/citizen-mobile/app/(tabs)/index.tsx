@@ -9,7 +9,6 @@ import {
   TouchableOpacity,
   Alert,
   Linking,
-  ActivityIndicator,
 } from 'react-native';
 import { router } from 'expo-router';
 import { BottomNavigation } from '@med-rescue/ui-components';
@@ -43,8 +42,13 @@ export default function HomeScreen() {
   const [activePersona, setActivePersona] = useState<'citizen' | 'responder'>('citizen');
 
   // Real GPS Location state
-  const [locationLoading, setLocationLoading] = useState(false);
-  const [citizenCoords, setCitizenCoords] = useState<{ lat: number; lng: number; gov: string; address: string }>({
+  const [, setLocationLoading] = useState(false);
+  const [citizenCoords, setCitizenCoords] = useState<{
+    lat: number;
+    lng: number;
+    gov: string;
+    address: string;
+  }>({
     lat: 31.9539,
     lng: 35.9106,
     gov: 'عمّان',
@@ -161,7 +165,7 @@ export default function HomeScreen() {
       [
         { text: 'متابعة التتبع', style: 'default' },
         { text: 'اتصال بـ 911', onPress: callEmergencyCivilDefense, style: 'destructive' },
-      ]
+      ],
     );
   };
 
@@ -210,7 +214,9 @@ export default function HomeScreen() {
           style={[styles.personaPill, activePersona === 'citizen' && styles.personaPillActive]}
           onPress={() => setActivePersona('citizen')}
         >
-          <Text style={[styles.personaText, activePersona === 'citizen' && styles.personaTextActive]}>
+          <Text
+            style={[styles.personaText, activePersona === 'citizen' && styles.personaTextActive]}
+          >
             👤 وضع المواطن (Citizen)
           </Text>
         </TouchableOpacity>
@@ -219,14 +225,15 @@ export default function HomeScreen() {
           style={[styles.personaPill, activePersona === 'responder' && styles.personaPillActive]}
           onPress={() => setActivePersona('responder')}
         >
-          <Text style={[styles.personaText, activePersona === 'responder' && styles.personaTextActive]}>
+          <Text
+            style={[styles.personaText, activePersona === 'responder' && styles.personaTextActive]}
+          >
             🩺 وضع المستجيب الأول (Responder Map)
           </Text>
         </TouchableOpacity>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-
         {/* ========================================================================= */}
         {/* VIEW 1: CITIZEN VIEW (عرض المواطن) */}
         {/* ========================================================================= */}
@@ -234,7 +241,13 @@ export default function HomeScreen() {
           <View style={{ gap: 14 }}>
             {/* LIVE GPS LOCATION & MAP CARD */}
             <View style={styles.locationCard}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                   <Text style={{ fontSize: 16 }}>📍</Text>
                   <Text style={styles.locHeading}>الموقع الجغرافي الفعلي (GPS Live)</Text>
@@ -246,7 +259,8 @@ export default function HomeScreen() {
 
               <Text style={styles.addressText}>{citizenCoords.address}</Text>
               <Text style={styles.coordsText}>
-                الإحداثيات: {citizenCoords.lat.toFixed(4)}° N, {citizenCoords.lng.toFixed(4)}° E · {citizenCoords.gov}
+                الإحداثيات: {citizenCoords.lat.toFixed(4)}° N, {citizenCoords.lng.toFixed(4)}° E ·{' '}
+                {citizenCoords.gov}
               </Text>
 
               {/* Interactive Vector Map Screen */}
@@ -276,7 +290,8 @@ export default function HomeScreen() {
                       <Text style={{ fontSize: 14 }}>{activeIncident.icon}</Text>
                     </View>
                     <Text style={styles.responderMarkerLabel}>
-                      {activeIncident.responderName.split(' ')[0]} (يبعد {activeIncident.distanceKm} كم)
+                      {activeIncident.responderName.split(' ')[0]} (يبعد {activeIncident.distanceKm}{' '}
+                      كم)
                     </Text>
                   </View>
                 )}
@@ -286,9 +301,7 @@ export default function HomeScreen() {
             {/* IF NO INCIDENT IS ACTIVE: 4 FAST 1-TAP EMERGENCY DISPATCH BUTTONS */}
             {!activeIncident ? (
               <View style={{ gap: 10 }}>
-                <Text style={styles.sectionTitle}>
-                  🚨 اطلب النجدة الطارئة فوراً بنقرة واحدة:
-                </Text>
+                <Text style={styles.sectionTitle}>🚨 اطلب النجدة الطارئة فوراً بنقرة واحدة:</Text>
                 <Text style={styles.sectionSubtitle}>
                   يتم إرسال إحداثيات موقعك الجغرافي مباشرة وتنبيه غرف العمليات والمستجيبين القريبين:
                 </Text>
@@ -299,12 +312,21 @@ export default function HomeScreen() {
                   onPress={() => handleQuickEmergency('police')}
                   activeOpacity={0.85}
                 >
-                  <View style={[styles.btnIconCircle, { backgroundColor: 'rgba(0, 229, 255, 0.15)', borderColor: '#00E5FF' }]}>
+                  <View
+                    style={[
+                      styles.btnIconCircle,
+                      { backgroundColor: 'rgba(0, 229, 255, 0.15)', borderColor: '#00E5FF' },
+                    ]}
+                  >
                     <Text style={{ fontSize: 28 }}>🚔</Text>
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={[styles.btnCardTitle, { color: '#00E5FF' }]}>طلب الشرطة والأمن العام 911</Text>
-                    <Text style={styles.btnCardSub}>حوادث سير، اعتداء، شغب، أو طارئ أمني مباشر</Text>
+                    <Text style={[styles.btnCardTitle, { color: '#00E5FF' }]}>
+                      طلب الشرطة والأمن العام 911
+                    </Text>
+                    <Text style={styles.btnCardSub}>
+                      حوادث سير، اعتداء، شغب، أو طارئ أمني مباشر
+                    </Text>
                   </View>
                   <View style={[styles.actionPill, { backgroundColor: '#00E5FF' }]}>
                     <Text style={[styles.actionPillText, { color: '#080D1A' }]}>طلب نجدة ←</Text>
@@ -317,12 +339,21 @@ export default function HomeScreen() {
                   onPress={() => handleQuickEmergency('ambulance')}
                   activeOpacity={0.85}
                 >
-                  <View style={[styles.btnIconCircle, { backgroundColor: 'rgba(255, 42, 85, 0.15)', borderColor: '#FF2A55' }]}>
+                  <View
+                    style={[
+                      styles.btnIconCircle,
+                      { backgroundColor: 'rgba(255, 42, 85, 0.15)', borderColor: '#FF2A55' },
+                    ]}
+                  >
                     <Text style={{ fontSize: 28 }}>🚑</Text>
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={[styles.btnCardTitle, { color: '#FF2A55' }]}>طلب الدفاع المدني والإسعاف 911</Text>
-                    <Text style={styles.btnCardSub}>إنعاش قلبي، صعوبة تنفس، حروق، نزيف حاد، حالات حرجة</Text>
+                    <Text style={[styles.btnCardTitle, { color: '#FF2A55' }]}>
+                      طلب الدفاع المدني والإسعاف 911
+                    </Text>
+                    <Text style={styles.btnCardSub}>
+                      إنعاش قلبي، صعوبة تنفس، حروق، نزيف حاد، حالات حرجة
+                    </Text>
                   </View>
                   <View style={[styles.actionPill, { backgroundColor: '#FF2A55' }]}>
                     <Text style={styles.actionPillText}>إسعاف فوري ←</Text>
@@ -335,12 +366,21 @@ export default function HomeScreen() {
                   onPress={() => handleQuickEmergency('hospital')}
                   activeOpacity={0.85}
                 >
-                  <View style={[styles.btnIconCircle, { backgroundColor: 'rgba(245, 158, 11, 0.15)', borderColor: '#F59E0B' }]}>
+                  <View
+                    style={[
+                      styles.btnIconCircle,
+                      { backgroundColor: 'rgba(245, 158, 11, 0.15)', borderColor: '#F59E0B' },
+                    ]}
+                  >
                     <Text style={{ fontSize: 28 }}>🏥</Text>
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={[styles.btnCardTitle, { color: '#F59E0B' }]}>طلب المستشفى والطوارئ الطبية</Text>
-                    <Text style={styles.btnCardSub}>تنسيق سرير عناية حثيثة ونقل مباشر لأقرب قسم طوارئ</Text>
+                    <Text style={[styles.btnCardTitle, { color: '#F59E0B' }]}>
+                      طلب المستشفى والطوارئ الطبية
+                    </Text>
+                    <Text style={styles.btnCardSub}>
+                      تنسيق سرير عناية حثيثة ونقل مباشر لأقرب قسم طوارئ
+                    </Text>
                   </View>
                   <View style={[styles.actionPill, { backgroundColor: '#F59E0B' }]}>
                     <Text style={[styles.actionPillText, { color: '#080D1A' }]}>حجز طوارئ ←</Text>
@@ -353,12 +393,21 @@ export default function HomeScreen() {
                   onPress={() => handleQuickEmergency('first_aid')}
                   activeOpacity={0.85}
                 >
-                  <View style={[styles.btnIconCircle, { backgroundColor: 'rgba(16, 185, 129, 0.15)', borderColor: '#10B981' }]}>
+                  <View
+                    style={[
+                      styles.btnIconCircle,
+                      { backgroundColor: 'rgba(16, 185, 129, 0.15)', borderColor: '#10B981' },
+                    ]}
+                  >
                     <Text style={{ fontSize: 28 }}>🩹</Text>
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={[styles.btnCardTitle, { color: '#10B981' }]}>طلب الإسعافات الأولية السريعة</Text>
-                    <Text style={styles.btnCardSub}>إشعار أقرب مسعف مرخص في محيط 2 كم للتدخل قبل الإسعاف</Text>
+                    <Text style={[styles.btnCardTitle, { color: '#10B981' }]}>
+                      طلب الإسعافات الأولية السريعة
+                    </Text>
+                    <Text style={styles.btnCardSub}>
+                      إشعار أقرب مسعف مرخص في محيط 2 كم للتدخل قبل الإسعاف
+                    </Text>
                   </View>
                   <View style={[styles.actionPill, { backgroundColor: '#10B981' }]}>
                     <Text style={[styles.actionPillText, { color: '#080D1A' }]}>مسعف فوري ←</Text>
@@ -374,7 +423,9 @@ export default function HomeScreen() {
                     <Text style={{ fontSize: 24 }}>✨</Text>
                     <View style={{ flex: 1 }}>
                       <Text style={styles.geminiTitle}>جيميناي الإسعافي (Gemini Medical AI)</Text>
-                      <Text style={styles.geminiSub}>اسأل الذكاء الاصطناعي الطبي عن أي إسعاف أولي خطوة بخطوة</Text>
+                      <Text style={styles.geminiSub}>
+                        اسأل الذكاء الاصطناعي الطبي عن أي إسعاف أولي خطوة بخطوة
+                      </Text>
                     </View>
                     <Text style={{ color: '#00E5FF', fontWeight: 'bold' }}>دخول ←</Text>
                   </View>
@@ -383,7 +434,13 @@ export default function HomeScreen() {
             ) : (
               /* IF AN INCIDENT IS ACTIVE: LIVE CITIZEN TRACKING CARD */
               <View style={styles.activeIncidentCard}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                  }}
+                >
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     <Text style={{ fontSize: 20 }}>{activeIncident.icon}</Text>
                     <Text style={styles.activeIncCode}>{activeIncident.id}</Text>
@@ -405,21 +462,30 @@ export default function HomeScreen() {
 
                 <View style={styles.etaBox}>
                   <Text style={styles.etaText}>
-                    ⏱️ الوقت المقدر للوصول: {activeIncident.etaMinutes} دقائق (المسافة: {activeIncident.distanceKm} كم)
+                    ⏱️ الوقت المقدر للوصول: {activeIncident.etaMinutes} دقائق (المسافة:{' '}
+                    {activeIncident.distanceKm} كم)
                   </Text>
                 </View>
 
                 {/* Action Buttons */}
                 <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
                   <TouchableOpacity
-                    style={[styles.smallActionBtn, { backgroundColor: '#1E293B', borderColor: '#00E5FF' }]}
+                    style={[
+                      styles.smallActionBtn,
+                      { backgroundColor: '#1E293B', borderColor: '#00E5FF' },
+                    ]}
                     onPress={() => callPhoneNumber(activeIncident.responderPhone)}
                   >
-                    <Text style={[styles.smallActionText, { color: '#00E5FF' }]}>📞 اتصال بالمستجيب</Text>
+                    <Text style={[styles.smallActionText, { color: '#00E5FF' }]}>
+                      📞 اتصال بالمستجيب
+                    </Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity
-                    style={[styles.smallActionBtn, { backgroundColor: '#1E293B', borderColor: '#F59E0B' }]}
+                    style={[
+                      styles.smallActionBtn,
+                      { backgroundColor: '#1E293B', borderColor: '#F59E0B' },
+                    ]}
                     onPress={() => setCprActive(!cprActive)}
                   >
                     <Text style={[styles.smallActionText, { color: '#F59E0B' }]}>
@@ -466,7 +532,13 @@ export default function HomeScreen() {
             {/* INCOMING CITIZEN EMERGENCY ALERT */}
             {activeIncident ? (
               <View style={styles.dispatchMissionCard}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                  }}
+                >
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     <Text style={{ fontSize: 20 }}>{activeIncident.icon}</Text>
                     <Text style={[styles.activeIncCode, { color: activeIncident.badgeColor }]}>
@@ -487,13 +559,17 @@ export default function HomeScreen() {
 
                 {/* CITIZEN LOCATION DETAILS */}
                 <View style={styles.citizenLocationBox}>
-                  <Text style={styles.locBoxHeader}>📍 موقع المواطن طالب النجدة (على الخريطة):</Text>
+                  <Text style={styles.locBoxHeader}>
+                    📍 موقع المواطن طالب النجدة (على الخريطة):
+                  </Text>
                   <Text style={styles.locBoxAddress}>{activeIncident.citizenAddress}</Text>
                   <Text style={styles.locBoxCoords}>
-                    الإحداثيات: {activeIncident.citizenLat.toFixed(4)}° N, {activeIncident.citizenLng.toFixed(4)}° E
+                    الإحداثيات: {activeIncident.citizenLat.toFixed(4)}° N,{' '}
+                    {activeIncident.citizenLng.toFixed(4)}° E
                   </Text>
                   <Text style={styles.locBoxMeta}>
-                    المسافة: {activeIncident.distanceKm} كم · زمن الوصول التقديري: {activeIncident.etaMinutes} دقائق
+                    المسافة: {activeIncident.distanceKm} كم · زمن الوصول التقديري:{' '}
+                    {activeIncident.etaMinutes} دقائق
                   </Text>
                 </View>
 
@@ -514,7 +590,9 @@ export default function HomeScreen() {
                     <View style={[styles.citizenPin, { backgroundColor: '#FF2A55' }]}>
                       <Text style={{ fontSize: 16 }}>📍</Text>
                     </View>
-                    <Text style={[styles.citizenMarkerLabel, { color: '#FF2A55' }]}>موقع المواطن المصاب</Text>
+                    <Text style={[styles.citizenMarkerLabel, { color: '#FF2A55' }]}>
+                      موقع المواطن المصاب
+                    </Text>
                   </View>
 
                   {/* Responder Position */}
@@ -522,7 +600,9 @@ export default function HomeScreen() {
                     <View style={[styles.responderPin, { backgroundColor: '#00E5FF' }]}>
                       <Text style={{ fontSize: 14 }}>🩺</Text>
                     </View>
-                    <Text style={[styles.responderMarkerLabel, { color: '#00E5FF' }]}>موقعك الحالي (المسعف)</Text>
+                    <Text style={[styles.responderMarkerLabel, { color: '#00E5FF' }]}>
+                      موقعك الحالي (المسعف)
+                    </Text>
                   </View>
                 </View>
 
@@ -533,10 +613,15 @@ export default function HomeScreen() {
                       style={[styles.primaryMissionBtn, { backgroundColor: '#10B981' }]}
                       onPress={() => {
                         setActiveIncident({ ...activeIncident, status: 'en_route' });
-                        Alert.alert('تم قبول المهمة ✅', 'تم إشعار المواطن وغرفة العمليات بأنك تحركت فوراً نحو موقعه.');
+                        Alert.alert(
+                          'تم قبول المهمة ✅',
+                          'تم إشعار المواطن وغرفة العمليات بأنك تحركت فوراً نحو موقعه.',
+                        );
                       }}
                     >
-                      <Text style={styles.primaryMissionText}>✅ قبول المهمة والانطلاق نحو المواطن فوراً</Text>
+                      <Text style={styles.primaryMissionText}>
+                        ✅ قبول المهمة والانطلاق نحو المواطن فوراً
+                      </Text>
                     </TouchableOpacity>
                   )}
 
@@ -545,17 +630,24 @@ export default function HomeScreen() {
                       style={[styles.primaryMissionBtn, { backgroundColor: '#00E5FF' }]}
                       onPress={() => {
                         setActiveIncident({ ...activeIncident, status: 'arrived' });
-                        Alert.alert('تم تأكيد الوصول 🏁', 'تم تسجيل وصولك إلى موقع المواطن المصاب بنجاح.');
+                        Alert.alert(
+                          'تم تأكيد الوصول 🏁',
+                          'تم تسجيل وصولك إلى موقع المواطن المصاب بنجاح.',
+                        );
                       }}
                     >
-                      <Text style={[styles.primaryMissionText, { color: '#080D1A' }]}>🏁 تأكيد الوصول إلى موقع المواطن</Text>
+                      <Text style={[styles.primaryMissionText, { color: '#080D1A' }]}>
+                        🏁 تأكيد الوصول إلى موقع المواطن
+                      </Text>
                     </TouchableOpacity>
                   )}
 
                   {/* OPEN NAVIGATION IN GOOGLE MAPS */}
                   <TouchableOpacity
                     style={[styles.secondaryMissionBtn, { borderColor: '#00E5FF' }]}
-                    onPress={() => handleOpenGoogleMaps(activeIncident.citizenLat, activeIncident.citizenLng)}
+                    onPress={() =>
+                      handleOpenGoogleMaps(activeIncident.citizenLat, activeIncident.citizenLng)
+                    }
                   >
                     <Text style={[styles.secondaryMissionText, { color: '#00E5FF' }]}>
                       🧭 فتح الملاحة المباشرة في Google Maps
@@ -579,7 +671,8 @@ export default function HomeScreen() {
                 <Text style={{ fontSize: 40, marginBottom: 8 }}>📡</Text>
                 <Text style={styles.idleTitle}>أنت متصل وجاهز لاستقبال البلاغات</Text>
                 <Text style={styles.idleSub}>
-                  الرادار يعمل في محيط 5 كم حول موقعك في عمّان. عند قيام أي مواطن بطلب الإسعاف أو الشرطة، سيظهر موقعه وخريطته هنا فوراً.
+                  الرادار يعمل في محيط 5 كم حول موقعك في عمّان. عند قيام أي مواطن بطلب الإسعاف أو
+                  الشرطة، سيظهر موقعه وخريطته هنا فوراً.
                 </Text>
 
                 <TouchableOpacity

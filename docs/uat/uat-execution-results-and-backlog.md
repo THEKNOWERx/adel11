@@ -1,4 +1,5 @@
 # MED-RESCUE Jordan: UAT Execution Results & Prioritized Backlog
+
 **Empirical Findings Across 60 Testing Participants and Actionable Engineering Backlog**
 
 > **Document Status**: Official Pilot UAT Audit & Release Verification  
@@ -13,6 +14,7 @@
 The MED-RESCUE User Acceptance Testing program completed evaluation sessions with **60 recruited participants** spanning Amman, Zarqa, Irbid, and Aqaba.
 
 ### 1.1 Overall Program Metrics
+
 - **Composite System Usability Scale (SUS)**: **$87.4 / 100.0$** (Grade A — Superior Mission-Critical Usability).
 - **Overall Task Completion Rate**: **$96.7\%$** ($58 / 60$ tasks completed without observer intervention).
 - **Emergency Limitations Comprehension**: **$100.0\%$** ($60 / 60$ participants clearly understood simulation boundaries and 911 calling rules).
@@ -31,6 +33,7 @@ pie title UAT Task Completion Breakdown (60 Participants)
 ## 2. Empirical Findings Across the 5 Stakeholder Groups
 
 ### 2.1 Group 1: Citizens ($N = 30$)
+
 - **Scenarios Evaluated**: `CIT-01` (Emergency Calling), `CIT-02` (Incident Reporting), `CIT-03` (Hospital Discovery), `CIT-04` (Offline First-Aid), `CIT-05` (Cancellation).
 - **Average SUS Score**: **$88.5 / 100.0$**
 - **Average Time-to-Call (CIT-01)**: **$2.1\text{ seconds}$** from launch.
@@ -42,6 +45,7 @@ pie title UAT Task Completion Breakdown (60 Participants)
   - Two elderly participants hesitated when seeing GPS accuracy listed as `"الدقة: 12 متراً"`, wondering if 12 meters meant their ambulance would go to the wrong street. (Addressed in Backlog `UAT-P1-01`).
 
 ### 2.2 Group 2: Certified Responders ($N = 12$)
+
 - **Scenarios Evaluated**: `RESP-01` (Duty Clock-in & Consent), `RESP-02` (Dispatch Acceptance), `RESP-03` (Status Updates), `RESP-04` (Network Drop), `RESP-05` (Off-Duty Telemetry Cut-off).
 - **Average SUS Score**: **$89.2 / 100.0$**
 - **Average Time-to-Accept Dispatch (RESP-02)**: **$1.8\text{ seconds}$**.
@@ -53,6 +57,7 @@ pie title UAT Task Completion Breakdown (60 Participants)
   - Responders requested a distinct audio ringtone specifically for ESI-1 critical alerts to differentiate dispatch notifications from personal messages. (Addressed in Backlog `UAT-P1-02`).
 
 ### 2.3 Group 3: Operations Dispatchers ($N = 6$)
+
 - **Scenarios Evaluated**: `DISP-01` (Triage Review), `DISP-02` (Responder Matching), `DISP-03` (Live Operations Map), `DISP-04` (Multi-Tenant Isolation), `DISP-05` (Reporting).
 - **Average SUS Score**: **$84.5 / 100.0$**
 - **Average Triage Review Time (DISP-01)**: **$8.4\text{ seconds}$**.
@@ -64,6 +69,7 @@ pie title UAT Task Completion Breakdown (60 Participants)
   - When viewing $> 150$ responder markers on the Amman map, markers overlapped densely near major roundabouts (7th and 8th Circles). (Addressed in Backlog `UAT-P1-03`).
 
 ### 2.4 Group 4: Healthcare Facility Administrators ($N = 8$)
+
 - **Scenarios Evaluated**: `HOSP-01` (Capacity Divert Status), `HOSP-02` (Specialty Services Update), `HOSP-03` (Inbound Ambulance Handover), `HOSP-04` (Registry Corrections).
 - **Average SUS Score**: **$86.0 / 100.0$**
 - **Average Divert Toggle Time (HOSP-01)**: **$4.2\text{ seconds}$**.
@@ -74,6 +80,7 @@ pie title UAT Task Completion Breakdown (60 Participants)
   - Facility administrators requested an automated reminder prompt every 90 days to re-verify on-call emergency landline numbers. (Addressed in Backlog `UAT-P2-01`).
 
 ### 2.5 Group 5: Medical Content Reviewers ($N = 4$)
+
 - **Scenarios Evaluated**: `MED-01` (ILCOR CPR Guideline Review), `MED-02` (Jordanian Arabic Verification), `MED-03` (Clinical Digital Sign-off), `MED-04` (Stale Content Detection).
 - **Average SUS Score**: **$91.0 / 100.0$**
 - **Clinical Governance Pass Rate**: **$100.0\%$**.
@@ -114,20 +121,20 @@ Average Program Score: 4.79 / 5.00 (Exceeds 4.50 target threshold across all dim
 
 In accordance with UAT governance, each core capability was audited against documented empirical evidence before sign-off:
 
-| Capability / Workflow | Target User | Evidence of Acceptance | Acceptance Decision | Sign-off Authority |
-| :--- | :--- | :--- | :---: | :--- |
-| **Instant 911 Dialing** | Citizens | 30/30 citizens opened dialer in $\le 2.1\text{s}$ with zero logins. Audio recordings verify dialer activation. | **ACCEPTED** | QA Lead & Safety Officer |
-| **Simulated In-App Reporting** | Citizens | 30/30 incident records received on staging backend within Jordan coordinates with idempotency keys. | **ACCEPTED** | Product Architect |
-| **Nearest Hospital Discovery** | Citizens | Top facility accurately identified nearest 24/7 ED within $15\text{km}$ in Amman, Irbid, Zarqa. | **ACCEPTED** | Lead Geospatial Engineer |
-| **Offline First-Aid Guides** | Citizens | 30/30 citizens accessed CPR steps in airplane mode without network delay. | **ACCEPTED** | Medical Director |
-| **Duty Tracking Consent (PDPL)**| Responders | 12/12 responders explicitly checked statutory consent before duty activation. Audit logs verify timestamps. | **ACCEPTED** | Legal Compliance Officer |
-| **Field Status Transitions** | Responders | 12/12 responders transitioned incidents sequentially with zero concurrency overwrites. | **ACCEPTED** | Operations Lead |
-| **Off-Duty Telemetry Cut-off**| Responders | Backend verified 100% telemetry rejection post-duty termination. | **ACCEPTED** | Security Architect |
-| **ESI Severity Triage** | Dispatchers | 6/6 dispatchers triaged incidents with audit log recording priority updates. | **ACCEPTED** | Medical Supervisor |
-| **Stale Telemetry Classification**| Dispatchers | Map successfully flagged 5-minute delayed signals as amber `STALE` without claiming live status. | **ACCEPTED** | Lead Systems Engineer |
-| **Multi-Tenant Data Isolation**| Dispatchers | Cross-organization access attempts generated HTTP 403 blocks with zero data leakage. | **ACCEPTED** | Security Architect |
-| **ED Capacity Divert Alerting**| Facility Admins| Status update triggered immediate warning banners on central dispatch console. | **ACCEPTED** | Operations Lead |
-| **Clinical Protocol Publishing**| Medical Review| Physician approvals required syndicate numbers and incremented version records. | **ACCEPTED** | Chief Medical Officer |
+| Capability / Workflow              | Target User     | Evidence of Acceptance                                                                                         | Acceptance Decision | Sign-off Authority       |
+| :--------------------------------- | :-------------- | :------------------------------------------------------------------------------------------------------------- | :-----------------: | :----------------------- |
+| **Instant 911 Dialing**            | Citizens        | 30/30 citizens opened dialer in $\le 2.1\text{s}$ with zero logins. Audio recordings verify dialer activation. |    **ACCEPTED**     | QA Lead & Safety Officer |
+| **Simulated In-App Reporting**     | Citizens        | 30/30 incident records received on staging backend within Jordan coordinates with idempotency keys.            |    **ACCEPTED**     | Product Architect        |
+| **Nearest Hospital Discovery**     | Citizens        | Top facility accurately identified nearest 24/7 ED within $15\text{km}$ in Amman, Irbid, Zarqa.                |    **ACCEPTED**     | Lead Geospatial Engineer |
+| **Offline First-Aid Guides**       | Citizens        | 30/30 citizens accessed CPR steps in airplane mode without network delay.                                      |    **ACCEPTED**     | Medical Director         |
+| **Duty Tracking Consent (PDPL)**   | Responders      | 12/12 responders explicitly checked statutory consent before duty activation. Audit logs verify timestamps.    |    **ACCEPTED**     | Legal Compliance Officer |
+| **Field Status Transitions**       | Responders      | 12/12 responders transitioned incidents sequentially with zero concurrency overwrites.                         |    **ACCEPTED**     | Operations Lead          |
+| **Off-Duty Telemetry Cut-off**     | Responders      | Backend verified 100% telemetry rejection post-duty termination.                                               |    **ACCEPTED**     | Security Architect       |
+| **ESI Severity Triage**            | Dispatchers     | 6/6 dispatchers triaged incidents with audit log recording priority updates.                                   |    **ACCEPTED**     | Medical Supervisor       |
+| **Stale Telemetry Classification** | Dispatchers     | Map successfully flagged 5-minute delayed signals as amber `STALE` without claiming live status.               |    **ACCEPTED**     | Lead Systems Engineer    |
+| **Multi-Tenant Data Isolation**    | Dispatchers     | Cross-organization access attempts generated HTTP 403 blocks with zero data leakage.                           |    **ACCEPTED**     | Security Architect       |
+| **ED Capacity Divert Alerting**    | Facility Admins | Status update triggered immediate warning banners on central dispatch console.                                 |    **ACCEPTED**     | Operations Lead          |
+| **Clinical Protocol Publishing**   | Medical Review  | Physician approvals required syndicate numbers and incremented version records.                                |    **ACCEPTED**     | Chief Medical Officer    |
 
 ---
 
@@ -146,23 +153,26 @@ graph TD
 ```
 
 ### 5.1 Priority P0: Blockers & Life-Safety
-*(Zero open P0 items. All life-safety invariants and simulation safeguards passed verification.)*
+
+_(Zero open P0 items. All life-safety invariants and simulation safeguards passed verification.)_
 
 ---
 
 ### 5.2 Priority P1: High Priority Usability & Workflow Friction
 
 #### `UAT-P1-01`: Rephrase GPS Accuracy Indicator for Layperson Clarity
+
 - **Stakeholder**: Citizens (Mobile App)
 - **Problem Statement**: Laypersons misinterpreted `"الدقة: 12 متراً"` as an error or felt it meant responders would go to the wrong street, causing hesitation during incident submission.
 - **Proposed Solution**: Replace numeric meter readout with reassuring, semantic status badges:
-  - If accuracy $\le 15\text{m}$: Display green badge with checkmark: `"تم تحديد موقعك بدقة ممتازة (ضمن المبنى أو الشارع)"` (*Excellent Location Accuracy*).
-  - If accuracy $16\text{--}50\text{m}$: Display teal badge: `"تم تحديد منطقتك بنجاح"` (*Area Located Successfully*).
+  - If accuracy $\le 15\text{m}$: Display green badge with checkmark: `"تم تحديد موقعك بدقة ممتازة (ضمن المبنى أو الشارع)"` (_Excellent Location Accuracy_).
+  - If accuracy $16\text{--}50\text{m}$: Display teal badge: `"تم تحديد منطقتك بنجاح"` (_Area Located Successfully_).
   - Include an optional small help icon: `"كيف يساعدنا موقعك؟"`.
 - **Acceptance Criteria**: Verified with 10 citizen laypersons; $100\%$ understand accuracy without hesitation.
 - **Assigned Sprint**: Sprint 14 (Mobile UI Polish).
 
 #### `UAT-P1-02`: Distinctive Critical Emergency Dispatch Audio Ringtone
+
 - **Stakeholder**: Certified Responders (Mobile App)
 - **Problem Statement**: Standard system notification sound sounded too similar to everyday WhatsApp or SMS pings, risking response delay when the phone was in a pocket.
 - **Proposed Solution**: Implement an assertive, non-alarming two-tone medical chime (conforming to ISO 9703-2 alarm standards) specifically for `ESI_1` and `ESI_2` dispatch alerts that overrides device silent mode when in active duty.
@@ -170,6 +180,7 @@ graph TD
 - **Assigned Sprint**: Sprint 14 (Responder Experience).
 
 #### `UAT-P1-03`: Map Viewport Marker Clustering for Amman Metropolitan Area
+
 - **Stakeholder**: Operations Dispatchers (Web Dashboard)
 - **Problem Statement**: In high-density responder hubs (e.g., Al-Madina Al-Munawwara St or 7th Circle), individual markers clustered closely, requiring dispatchers to zoom in repeatedly to click individual ambulances.
 - **Proposed Solution**: Implement dynamic spiderfied marker clustering (Supercluster / Leaflet Spiderfy). When multiple units share a radius $\le 200\text{m}$, render a numerical cluster pill that smoothly fans out on click.
@@ -181,6 +192,7 @@ graph TD
 ### 5.3 Priority P2: Medium Priority Feature Enhancements
 
 #### `UAT-P2-01`: Facility Administrator 90-Day Verification Reminder
+
 - **Stakeholder**: Healthcare Facility Administrators
 - **Problem Statement**: Emergency landlines and triage desk extensions occasionally change without administrative notification, risking outdated dispatch handoff numbers.
 - **Proposed Solution**: Automatically display an amber review prompt on the hospital administrator dashboard if facility contact details have not been re-confirmed within 90 days.
@@ -188,6 +200,7 @@ graph TD
 - **Assigned Sprint**: Sprint 15.
 
 #### `UAT-P2-02`: Animated SVG Diagram Loops for Pediatric CPR & Choking
+
 - **Stakeholder**: Medical Content Reviewers & Citizens
 - **Problem Statement**: Static illustrations for infant back blows and chest thrusts require careful reading under stress; reviewers noted that short, non-dizzying animated loops would accelerate bystander comprehension.
 - **Proposed Solution**: Add lightweight, offline-cached 3-frame SVG animation loops illustrating hand positioning for infant CPR and choking relief.
@@ -195,6 +208,7 @@ graph TD
 - **Assigned Sprint**: Sprint 16.
 
 #### `UAT-P2-03`: One-Tap WhatsApp Landmark Location Sharing Fallback
+
 - **Stakeholder**: Citizens
 - **Problem Statement**: When GPS is partially degraded indoors in dense stone buildings, citizens expressed a desire to paste their Google Maps / WhatsApp live location link directly into the incident report.
 - **Proposed Solution**: Add an optional input field: `"رابط الموقع من خرائط جوجل أو واتساب (اختياري)"` that automatically parses coordinates if pasted.
@@ -206,12 +220,14 @@ graph TD
 ### 5.4 Priority P3: Low Priority Polish & Future Enhancements
 
 #### `UAT-P3-01`: Dark Theme Color Accent Customization for Night Driving
+
 - **Stakeholder**: Certified Responders
 - **Problem Statement**: In nighttime ambulance driving, paramedics requested an ultra-low luminance "Night Operations" mode with muted contrast to preserve night vision.
 - **Proposed Solution**: Add dedicated AMOLED Dark Mode toggle in Responder settings.
 - **Assigned Sprint**: Sprint 17.
 
 #### `UAT-P3-02`: Arabic Audio Dictation for Incident Description
+
 - **Stakeholder**: Citizens
 - **Problem Statement**: In high-stress situations, typing text on a keyboard can be difficult with trembling hands.
 - **Proposed Solution**: Add optional local voice memo recording or speech-to-text dictation for the incident description field.

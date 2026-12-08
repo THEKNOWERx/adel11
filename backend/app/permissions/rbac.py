@@ -1,6 +1,7 @@
 """Role-Based Access Control (RBAC), Multi-Tenant Isolation, and IDOR Guards."""
 
 import uuid
+from collections.abc import Awaitable, Callable
 from enum import Enum
 
 from fastapi import Depends, Header
@@ -105,7 +106,9 @@ async def get_current_user_claims(
     )
 
 
-def require_role(*allowed_roles: str | SystemRole):
+def require_role(
+    *allowed_roles: str | SystemRole,
+) -> Callable[..., Awaitable[AuthenticatedUser]]:
     """FastAPI dependency factory enforcing that caller possesses at least one authorized role."""
     role_strings = [r.value if isinstance(r, SystemRole) else r for r in allowed_roles]
 
@@ -149,7 +152,7 @@ async def verify_organization_access(
         OrganizationMember.is_active.is_(True),
     )
     result = await db_execute(db, stmt)
-    membership = result.scalar_one_or_none()
+    membership: OrganizationMember | None = result.scalar_one_or_none()
 
     if not membership:
         raise ForbiddenException(
@@ -190,7 +193,10 @@ def verify_incident_access(
 
     # Responder access check
     if caller.is_responder:
-        if caller_responder_profile_id and incident_responder_profile_id == caller_responder_profile_id:
+        if (
+            caller_responder_profile_id
+            and incident_responder_profile_id == caller_responder_profile_id
+        ):
             return
 
     raise ForbiddenException(

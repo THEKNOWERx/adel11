@@ -23,8 +23,8 @@ import { useResponderAuth } from '../../src/auth/ResponderAuthContext';
 
 export default function ResponderOtpVerifyScreen() {
   const router = useRouter();
-  const { tokens, t, isRTL, toggleLocale } = useTheme();
-  const { verifyOtp, requestOtp } = useResponderAuth();
+  const { t, isRTL, toggleLocale } = useTheme();
+  const { verifyOtp } = useResponderAuth();
   const params = useLocalSearchParams<{ phoneNumber?: string; licenseNumber?: string }>();
 
   const phoneNumber = params.phoneNumber || '0791234567';
@@ -33,7 +33,6 @@ export default function ResponderOtpVerifyScreen() {
   const [otpCode, setOtpCode] = useState('123456');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
-  const [resendCooldown, setResendCooldown] = useState(60);
 
   const handleVerify = async () => {
     setErrorMsg(null);
@@ -59,20 +58,6 @@ export default function ResponderOtpVerifyScreen() {
     }
   };
 
-  const handleResend = async () => {
-    setErrorMsg(null);
-    try {
-      const res = await requestOtp(phoneNumber);
-      if (res.success) {
-        setResendCooldown(60);
-      } else {
-        setErrorMsg(res.message);
-      }
-    } catch {
-      setErrorMsg('تعذر إعادة إرسال الرمز');
-    }
-  };
-
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="light-content" backgroundColor="#0A2540" />
@@ -88,27 +73,22 @@ export default function ResponderOtpVerifyScreen() {
           onPress: toggleLocale,
         }}
       />
-      <NetworkStatusIndicator isConnected={true} />
+      <NetworkStatusIndicator isOffline={false} />
 
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
         <ScrollView
-          contentContainerStyle={[
-            styles.scrollContent,
-            { direction: isRTL ? 'rtl' : 'ltr' },
-          ]}
+          contentContainerStyle={[styles.scrollContent, { direction: isRTL ? 'rtl' : 'ltr' }]}
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.card}>
-            <Text style={styles.title}>
-              {t('إدخال رمز التحقق (OTP)', 'Enter 6-digit OTP')}
-            </Text>
+            <Text style={styles.title}>{t('إدخال رمز التحقق (OTP)', 'Enter 6-digit OTP')}</Text>
             <Text style={styles.subtitle}>
               {t(
                 `تم إرسال رمز أمان عبر الرسائل القصيرة للتحقق من هوية حامل ترخيص: ${licenseNumber}`,
-                `A security code was sent to verify license holder: ${licenseNumber}`
+                `A security code was sent to verify license holder: ${licenseNumber}`,
               )}
             </Text>
 
@@ -116,7 +96,8 @@ export default function ResponderOtpVerifyScreen() {
               <SearchInput
                 value={otpCode}
                 onChangeText={setOtpCode}
-                placeholder="123456"
+                placeholderAr="123456"
+                placeholderEn="123456"
                 style={styles.otpInput}
               />
             </View>
@@ -129,16 +110,16 @@ export default function ResponderOtpVerifyScreen() {
 
             <View style={{ marginTop: 24, gap: 12 }}>
               <PrimaryButton
-                labelAr="تأكيد الاعتماد والدخول إلى غرفة العمليات"
-                labelEn="Confirm Verification & Enter Field"
+                titleAr="تأكيد الاعتماد والدخول إلى غرفة العمليات"
+                titleEn="Confirm Verification & Enter Field"
                 onPress={handleVerify}
-                loading={isVerifying}
+                isLoading={isVerifying}
                 disabled={isVerifying}
               />
 
               <SecondaryButton
-                labelAr="الرجوع لتعديل البيانات"
-                labelEn="Back to Edit Credentials"
+                titleAr="الرجوع لتعديل البيانات"
+                titleEn="Back to Edit Credentials"
                 onPress={() => router.back()}
               />
             </View>

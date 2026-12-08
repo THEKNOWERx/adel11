@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  Modal,
-  View,
-  Text,
-  Pressable,
-  StyleSheet,
-  TouchableWithoutFeedback,
-} from 'react-native';
+import { Modal, View, Text, Pressable, StyleSheet, TouchableWithoutFeedback } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
 
 export interface ConfirmationDialogProps {
@@ -43,19 +36,9 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
   if (!visible) return null;
 
   return (
-    <Modal
-      transparent={true}
-      visible={visible}
-      animationType="fade"
-      onRequestClose={onCancel}
-    >
+    <Modal transparent={true} visible={visible} animationType="fade" onRequestClose={onCancel}>
       <TouchableWithoutFeedback onPress={onCancel}>
-        <View
-          style={[
-            styles.backdrop,
-            { backgroundColor: tokens.colors.surface.overlay },
-          ]}
-        >
+        <View style={[styles.backdrop, { backgroundColor: tokens.colors.surface.overlay }]}>
           <TouchableWithoutFeedback>
             <View
               style={[
@@ -67,14 +50,18 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
                 },
               ]}
               accessible={true}
-              accessibilityRole="alertdialog"
+              accessibilityRole="alert"
             >
               <Text
                 style={[
                   styles.title,
                   {
-                    color: isDestructive ? tokens.colors.emergency.base : tokens.colors.text.primary,
-                    fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+                    color: isDestructive
+                      ? tokens.colors.emergency.base
+                      : tokens.colors.text.primary,
+                    fontFamily: isRTL
+                      ? tokens.typography.fontFamily.arabic
+                      : tokens.typography.fontFamily.latin,
                     fontSize: tokens.typography.fontSize.title3,
                     textAlign: isRTL ? 'right' : 'left',
                   },
@@ -88,7 +75,9 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
                   styles.message,
                   {
                     color: tokens.colors.text.secondary,
-                    fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+                    fontFamily: isRTL
+                      ? tokens.typography.fontFamily.arabic
+                      : tokens.typography.fontFamily.latin,
                     fontSize: tokens.typography.fontSize.body,
                     textAlign: isRTL ? 'right' : 'left',
                   },
@@ -98,12 +87,7 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
               </Text>
 
               {/* Action Buttons */}
-              <View
-                style={[
-                  styles.actionsRow,
-                  { flexDirection: isRTL ? 'row-reverse' : 'row' },
-                ]}
-              >
+              <View style={[styles.actionsRow, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
                 <Pressable
                   accessible={true}
                   accessibilityRole="button"
@@ -130,15 +114,15 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
                   style={[
                     styles.confirmButton,
                     {
-                      backgroundColor: isDestructive ? tokens.colors.emergency.base : tokens.colors.brand.primary,
+                      backgroundColor: isDestructive
+                        ? tokens.colors.emergency.base
+                        : tokens.colors.brand.primary,
                       borderRadius: tokens.radii.md,
                       marginStart: tokens.spacing.sm,
                     },
                   ]}
                 >
-                  <Text style={styles.confirmText}>
-                    {t(confirmTitleAr, confirmTitleEn)}
-                  </Text>
+                  <Text style={styles.confirmText}>{t(confirmTitleAr, confirmTitleEn)}</Text>
                 </Pressable>
               </View>
             </View>

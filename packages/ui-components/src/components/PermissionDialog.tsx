@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  Modal,
-  View,
-  Text,
-  Pressable,
-  StyleSheet,
-  TouchableWithoutFeedback,
-} from 'react-native';
+import { Modal, View, Text, Pressable, StyleSheet, TouchableWithoutFeedback } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
 
 export interface PermissionDialogProps {
@@ -33,8 +26,10 @@ export const PermissionDialog: React.FC<PermissionDialogProps> = ({
           icon: '📍',
           titleAr: 'تفعيل إذن الموقع الجغرافي (GPS)',
           titleEn: 'Enable Location Services (GPS)',
-          descAr: 'يتطلب توجيه أقرب طواقم الإسعاف والمستجيبين تحديد موقعك الجغرافي بدقة في حالات الطوارئ الطبية الحرجة.',
-          descEn: 'Accurate emergency dispatch requires precise coordinates to direct the nearest accredited responder to your location.',
+          descAr:
+            'يتطلب توجيه أقرب طواقم الإسعاف والمستجيبين تحديد موقعك الجغرافي بدقة في حالات الطوارئ الطبية الحرجة.',
+          descEn:
+            'Accurate emergency dispatch requires precise coordinates to direct the nearest accredited responder to your location.',
         };
       case 'notifications':
         return {
@@ -42,7 +37,8 @@ export const PermissionDialog: React.FC<PermissionDialogProps> = ({
           titleAr: 'تفعيل الإشعارات الحرجة',
           titleEn: 'Enable Critical Notifications',
           descAr: 'لاستلام تحديثات وصول المستجيب وتنبيهات الطوارئ الفورية دون تأخير.',
-          descEn: 'Required to receive real-time responder arrival updates and critical dispatch notifications without delay.',
+          descEn:
+            'Required to receive real-time responder arrival updates and critical dispatch notifications without delay.',
         };
       case 'phone':
       default:
@@ -51,7 +47,8 @@ export const PermissionDialog: React.FC<PermissionDialogProps> = ({
           titleAr: 'إذن الاتصال الهاتفي المباشر',
           titleEn: 'Direct Telephone Call Permission',
           descAr: 'للاتصال الفوري بمركز عمليات الدفاع المدني 911 عند انقطاع الاتصال بالإنترنت.',
-          descEn: 'Enables direct phone calling to Jordan Civil Defense 911 when internet connectivity is degraded.',
+          descEn:
+            'Enables direct phone calling to Jordan Civil Defense 911 when internet connectivity is degraded.',
         };
     }
   };
@@ -59,19 +56,9 @@ export const PermissionDialog: React.FC<PermissionDialogProps> = ({
   const details = getPermissionDetails();
 
   return (
-    <Modal
-      transparent={true}
-      visible={visible}
-      animationType="fade"
-      onRequestClose={onDismiss}
-    >
+    <Modal transparent={true} visible={visible} animationType="fade" onRequestClose={onDismiss}>
       <TouchableWithoutFeedback onPress={onDismiss}>
-        <View
-          style={[
-            styles.backdrop,
-            { backgroundColor: tokens.colors.surface.overlay },
-          ]}
-        >
+        <View style={[styles.backdrop, { backgroundColor: tokens.colors.surface.overlay }]}>
           <TouchableWithoutFeedback>
             <View
               style={[
@@ -83,7 +70,7 @@ export const PermissionDialog: React.FC<PermissionDialogProps> = ({
                 },
               ]}
               accessible={true}
-              accessibilityRole="alertdialog"
+              accessibilityRole="alert"
             >
               <Text style={styles.icon}>{details.icon}</Text>
 
@@ -92,7 +79,9 @@ export const PermissionDialog: React.FC<PermissionDialogProps> = ({
                   styles.title,
                   {
                     color: tokens.colors.text.primary,
-                    fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+                    fontFamily: isRTL
+                      ? tokens.typography.fontFamily.arabic
+                      : tokens.typography.fontFamily.latin,
                     fontSize: tokens.typography.fontSize.title3,
                     textAlign: isRTL ? 'right' : 'left',
                   },
@@ -106,7 +95,9 @@ export const PermissionDialog: React.FC<PermissionDialogProps> = ({
                   styles.description,
                   {
                     color: tokens.colors.text.secondary,
-                    fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+                    fontFamily: isRTL
+                      ? tokens.typography.fontFamily.arabic
+                      : tokens.typography.fontFamily.latin,
                     fontSize: tokens.typography.fontSize.body,
                     textAlign: isRTL ? 'right' : 'left',
                   },
@@ -116,12 +107,7 @@ export const PermissionDialog: React.FC<PermissionDialogProps> = ({
               </Text>
 
               {/* Action Buttons */}
-              <View
-                style={[
-                  styles.actionsRow,
-                  { flexDirection: isRTL ? 'row-reverse' : 'row' },
-                ]}
-              >
+              <View style={[styles.actionsRow, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
                 <Pressable
                   accessible={true}
                   accessibilityRole="button"

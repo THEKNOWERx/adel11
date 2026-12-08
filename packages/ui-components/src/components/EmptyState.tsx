@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  Pressable,
-  StyleSheet,
-  ViewStyle,
-  StyleProp,
-} from 'react-native';
+import { View, Text, Pressable, StyleSheet, ViewStyle, StyleProp } from 'react-native';
 import { useTheme } from '../theme/ThemeProvider';
 
 export interface EmptyStateProps {
@@ -54,7 +47,9 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
           styles.title,
           {
             color: tokens.colors.text.primary,
-            fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+            fontFamily: isRTL
+              ? tokens.typography.fontFamily.arabic
+              : tokens.typography.fontFamily.latin,
             fontSize: tokens.typography.fontSize.title3,
           },
         ]}
@@ -67,7 +62,9 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
           styles.description,
           {
             color: tokens.colors.text.secondary,
-            fontFamily: isRTL ? tokens.typography.fontFamily.arabic : tokens.typography.fontFamily.latin,
+            fontFamily: isRTL
+              ? tokens.typography.fontFamily.arabic
+              : tokens.typography.fontFamily.latin,
             fontSize: tokens.typography.fontSize.subhead,
           },
         ]}
@@ -90,9 +87,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
             },
           ]}
         >
-          <Text style={styles.actionButtonText}>
-            {t(actionTitleAr, actionTitleEn)}
-          </Text>
+          <Text style={styles.actionButtonText}>{t(actionTitleAr, actionTitleEn)}</Text>
         </Pressable>
       )}
     </View>

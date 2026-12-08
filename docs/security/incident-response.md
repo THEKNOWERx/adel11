@@ -1,13 +1,16 @@
 # Security Incident Response Plan
 
 ## 1. Incident Classification
+
 Incidents are categorized by severity:
+
 - **SEV-1 (Critical)**: Active breach of Tier 4 personal health data, unauthorized transmission of real dispatch signals, or complete unavailability of emergency lookup APIs.
 - **SEV-2 (High)**: Impersonation of responder accounts, partial denial of service in a major governorate, or exposed credentials in a repository.
 - **SEV-3 (Medium)**: Transient database failover, isolated non-critical component failure, or low-severity CVE identified in dependencies.
 - **SEV-4 (Low)**: Minor non-exploitable anomaly or informational report.
 
 ## 2. Response Workflow
+
 1. **Identification & Triage**: Security on-call paged; emergency war room opened within 15 minutes for SEV-1/SEV-2.
 2. **Containment**:
    - Immediate revocation of compromised tokens or credentials.

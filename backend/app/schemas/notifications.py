@@ -58,8 +58,12 @@ class RegisterDeviceTokenRequest(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    device_token: str = Field(..., min_length=10, max_length=255, description="FCM device push registration token.")
-    device_platform: DevicePlatform = Field(default=DevicePlatform.ANDROID, description="Target mobile/web platform.")
+    device_token: str = Field(
+        ..., min_length=10, max_length=255, description="FCM device push registration token."
+    )
+    device_platform: DevicePlatform = Field(
+        default=DevicePlatform.ANDROID, description="Target mobile/web platform."
+    )
 
 
 class NotificationResponse(BaseModel):
@@ -89,8 +93,14 @@ class NotificationDeliveryReceiptRequest(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     notification_id: uuid.UUID = Field(..., description="Target notification ID.")
-    receipt_type: str = Field(..., pattern="^(DELIVERED|OPENED)$", description="DELIVERED when rendered on device; OPENED when tapped.")
-    client_timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC), description="Client-side event timestamp.")
+    receipt_type: str = Field(
+        ...,
+        pattern="^(DELIVERED|OPENED)$",
+        description="DELIVERED when rendered on device; OPENED when tapped.",
+    )
+    client_timestamp: datetime = Field(
+        default_factory=lambda: datetime.now(UTC), description="Client-side event timestamp."
+    )
 
 
 class NotificationPreferenceResponse(BaseModel):

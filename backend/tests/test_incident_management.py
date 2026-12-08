@@ -13,8 +13,8 @@ Tests:
 10. Simulation safeguard validation and source classification.
 """
 
-from datetime import datetime, timedelta, timezone
 import uuid
+
 import pytest
 from pydantic import ValidationError
 from sqlalchemy import create_engine, select
@@ -25,27 +25,20 @@ from app.core.errors import (
     BadRequestException,
     ConflictException,
     ForbiddenException,
-    NotFoundException,
 )
 from app.models.base import Base
 from app.models.emergency import (
     Incident,
-    IncidentAssignment,
     IncidentLocation,
     IncidentStatusHistory,
 )
-from app.models.identity import Organization, ResponderProfile, User
-from app.models.system import AuditLog
 from app.permissions.rbac import AuthenticatedUser, SystemRole
 from app.schemas.incidents import (
     AssignIncidentRequest,
-    CancelIncidentRequest,
     CreateIncidentRequest,
     IncidentCategory,
     IncidentSource,
     IncidentStatus,
-    ReviewIncidentRequest,
-    UpdateIncidentStatusRequest,
 )
 from app.services.incident_service import IncidentService
 
@@ -138,6 +131,7 @@ def _create_sample_request(
 # 1. Incident Submission & Coordinate Boundaries
 # ============================================================================
 
+
 def test_incident_submission_valid_coordinates(mock_db: MockAsyncSession):
     """Submits valid emergency incident within Jordan boundaries."""
     reporter_id = uuid.uuid4()
@@ -160,7 +154,9 @@ def test_incident_submission_valid_coordinates(mock_db: MockAsyncSession):
     assert float(location.longitude) == 35.9106
 
     # Verify initial status history record
-    hist_stmt = select(IncidentStatusHistory).where(IncidentStatusHistory.incident_id == incident.id)
+    hist_stmt = select(IncidentStatusHistory).where(
+        IncidentStatusHistory.incident_id == incident.id
+    )
     history = run_coroutine(mock_db.execute(hist_stmt)).scalars().all()
     assert len(history) == 1
     assert history[0].to_status == IncidentStatus.SUBMITTED.value
@@ -189,6 +185,7 @@ def test_incident_submission_out_of_bounds_rejected():
 # 2. Idempotency & Replay Safety
 # ============================================================================
 
+
 def test_idempotency_key_replay_returns_existing(mock_db: MockAsyncSession):
     """Replaying identical idempotency key returns existing incident without creating duplicates."""
     reporter_id = uuid.uuid4()
@@ -214,6 +211,7 @@ def test_idempotency_key_replay_returns_existing(mock_db: MockAsyncSession):
 # 3. Proximity Duplicate Detection
 # ============================================================================
 
+
 def test_proximity_duplicate_submission_blocked(mock_db: MockAsyncSession):
     """Same reporter submitting same category within 120s within 50m raises ConflictException."""
     reporter_id = uuid.uuid4()
@@ -231,9 +229,15 @@ def test_proximity_duplicate_submission_blocked(mock_db: MockAsyncSession):
 # 4. Full Valid State Transition Lifecycle (12-State Engine)
 # ============================================================================
 
+
 def test_full_incident_lifecycle_workflow(mock_db: MockAsyncSession):
     """Verifies complete progression: SUBMITTED -> UNDER_REVIEW -> APPROVED -> ASSIGNED -> ACCEPTED -> EN_ROUTE -> ARRIVED -> IN_PROGRESS -> COMPLETED."""
-    dispatcher = AuthenticatedUser(user_id=uuid.uuid4(), roles=[SystemRole.DISPATCHER.value], permissions=[], session_id=uuid.uuid4())
+    dispatcher = AuthenticatedUser(
+        user_id=uuid.uuid4(),
+        roles=[SystemRole.DISPATCHER.value],
+        permissions=[],
+        session_id=uuid.uuid4(),
+    )
     responder_user_id = uuid.uuid4()
     responder = AuthenticatedUser(
         user_id=responder_user_id,
@@ -362,7 +366,9 @@ def test_full_incident_lifecycle_workflow(mock_db: MockAsyncSession):
     assert inc_completed.resolved_at is not None
 
     # Verify complete history audit trail
-    hist_stmt = select(IncidentStatusHistory).where(IncidentStatusHistory.incident_id == incident.id)
+    hist_stmt = select(IncidentStatusHistory).where(
+        IncidentStatusHistory.incident_id == incident.id
+    )
     history = run_coroutine(mock_db.execute(hist_stmt)).scalars().all()
     assert len(history) == 9  # Initial + 8 transitions
 
@@ -371,12 +377,20 @@ def test_full_incident_lifecycle_workflow(mock_db: MockAsyncSession):
 # 5. Invalid State Transitions Rejected
 # ============================================================================
 
+
 def test_invalid_state_transitions_rejected(mock_db: MockAsyncSession):
     """Enforces strict state machine rules: illegal jumps and terminal transitions are blocked."""
-    dispatcher = AuthenticatedUser(user_id=uuid.uuid4(), roles=[SystemRole.DISPATCHER.value], permissions=[], session_id=uuid.uuid4())
+    dispatcher = AuthenticatedUser(
+        user_id=uuid.uuid4(),
+        roles=[SystemRole.DISPATCHER.value],
+        permissions=[],
+        session_id=uuid.uuid4(),
+    )
 
     # Create incident in SUBMITTED
-    incident, _ = run_coroutine(IncidentService.create_incident(_create_sample_request(), uuid.uuid4(), mock_db))
+    incident, _ = run_coroutine(
+        IncidentService.create_incident(_create_sample_request(), uuid.uuid4(), mock_db)
+    )
 
     # 1. Illegal jump: SUBMITTED -> EN_ROUTE (cannot skip review, approval, assignment)
     with pytest.raises(BadRequestException) as exc1:
@@ -424,14 +438,31 @@ def test_invalid_state_transitions_rejected(mock_db: MockAsyncSession):
 # 6. Concurrent Assignment Collision (Optimistic Concurrency Control)
 # ============================================================================
 
+
 def test_concurrent_assignment_version_collision(mock_db: MockAsyncSession):
     """Two dispatchers attempting to assign with same expected_version: second collides with 409 Conflict."""
-    dispatcher_1 = AuthenticatedUser(user_id=uuid.uuid4(), roles=[SystemRole.DISPATCHER.value], permissions=[], session_id=uuid.uuid4())
-    dispatcher_2 = AuthenticatedUser(user_id=uuid.uuid4(), roles=[SystemRole.DISPATCHER.value], permissions=[], session_id=uuid.uuid4())
+    dispatcher_1 = AuthenticatedUser(
+        user_id=uuid.uuid4(),
+        roles=[SystemRole.DISPATCHER.value],
+        permissions=[],
+        session_id=uuid.uuid4(),
+    )
+    dispatcher_2 = AuthenticatedUser(
+        user_id=uuid.uuid4(),
+        roles=[SystemRole.DISPATCHER.value],
+        permissions=[],
+        session_id=uuid.uuid4(),
+    )
 
     # Create and approve incident
-    incident, _ = run_coroutine(IncidentService.create_incident(_create_sample_request(), uuid.uuid4(), mock_db))
-    run_coroutine(IncidentService.review_incident(incident.id, "APPROVE", "Approved", "ESI_2", dispatcher_1, mock_db))
+    incident, _ = run_coroutine(
+        IncidentService.create_incident(_create_sample_request(), uuid.uuid4(), mock_db)
+    )
+    run_coroutine(
+        IncidentService.review_incident(
+            incident.id, "APPROVE", "Approved", "ESI_2", dispatcher_1, mock_db
+        )
+    )
     assert incident.status == IncidentStatus.APPROVED.value
     current_ver = incident.version  # version 2
 
@@ -460,13 +491,21 @@ def test_concurrent_assignment_version_collision(mock_db: MockAsyncSession):
 # 7. Cancellation Lifecycle & Terminal State Prohibition
 # ============================================================================
 
+
 def test_cancellation_workflow(mock_db: MockAsyncSession):
     """Active incident can be cancelled with audit reason; terminal incident cannot be cancelled."""
     citizen_id = uuid.uuid4()
-    citizen = AuthenticatedUser(user_id=citizen_id, roles=[SystemRole.CITIZEN.value], permissions=[], session_id=uuid.uuid4())
+    citizen = AuthenticatedUser(
+        user_id=citizen_id,
+        roles=[SystemRole.CITIZEN.value],
+        permissions=[],
+        session_id=uuid.uuid4(),
+    )
 
     # 1. Active incident cancelled by reporter
-    incident, _ = run_coroutine(IncidentService.create_incident(_create_sample_request(), citizen_id, mock_db))
+    incident, _ = run_coroutine(
+        IncidentService.create_incident(_create_sample_request(), citizen_id, mock_db)
+    )
     cancelled_inc = run_coroutine(
         IncidentService.cancel_incident(
             incident_id=incident.id,
@@ -497,14 +536,27 @@ def test_cancellation_workflow(mock_db: MockAsyncSession):
 # 8. Role-Based Access Control & Object-Level IDOR Protection
 # ============================================================================
 
+
 def test_rbac_and_idor_incident_access_control(mock_db: MockAsyncSession):
     """Citizen A cannot access Citizen B's incident; unassigned responder cannot access incident."""
     citizen_a_id = uuid.uuid4()
     citizen_b_id = uuid.uuid4()
-    citizen_a = AuthenticatedUser(user_id=citizen_a_id, roles=[SystemRole.CITIZEN.value], permissions=[], session_id=uuid.uuid4())
-    citizen_b = AuthenticatedUser(user_id=citizen_b_id, roles=[SystemRole.CITIZEN.value], permissions=[], session_id=uuid.uuid4())
+    citizen_a = AuthenticatedUser(
+        user_id=citizen_a_id,
+        roles=[SystemRole.CITIZEN.value],
+        permissions=[],
+        session_id=uuid.uuid4(),
+    )
+    citizen_b = AuthenticatedUser(
+        user_id=citizen_b_id,
+        roles=[SystemRole.CITIZEN.value],
+        permissions=[],
+        session_id=uuid.uuid4(),
+    )
 
-    incident, _ = run_coroutine(IncidentService.create_incident(_create_sample_request(), citizen_a_id, mock_db))
+    incident, _ = run_coroutine(
+        IncidentService.create_incident(_create_sample_request(), citizen_a_id, mock_db)
+    )
 
     # Citizen A can access own incident
     fetched = run_coroutine(IncidentService.get_incident(incident.id, citizen_a, mock_db))
@@ -530,6 +582,7 @@ def test_rbac_and_idor_incident_access_control(mock_db: MockAsyncSession):
 # ============================================================================
 # 9. Simulation Safeguards & Origin Classification
 # ============================================================================
+
 
 def test_simulation_safeguard_and_source_classification(mock_db: MockAsyncSession):
     """All MVP incidents are flagged is_simulated=True and classified by source."""

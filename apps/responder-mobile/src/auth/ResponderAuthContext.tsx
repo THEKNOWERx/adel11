@@ -18,7 +18,11 @@ export interface ResponderAuthContextType {
   isLoading: boolean;
   isBiometricLockEnabled: boolean;
   requestOtp: (phone: string) => Promise<{ success: boolean; message: string }>;
-  verifyOtp: (phone: string, otp: string, license: string) => Promise<{ success: boolean; error?: string }>;
+  verifyOtp: (
+    phone: string,
+    otp: string,
+    license: string,
+  ) => Promise<{ success: boolean; error?: string }>;
   toggleDuty: (targetDuty?: boolean) => Promise<boolean>;
   toggleBiometrics: (enabled: boolean) => Promise<void>;
   logout: () => Promise<void>;
@@ -40,7 +44,9 @@ export function ResponderAuthProvider({ children }: { children: ReactNode }) {
         const storedToken = await secureStorage.getItem(secureStorage.KEYS.ACCESS_TOKEN);
         const storedProfileStr = await secureStorage.getItem(secureStorage.KEYS.RESPONDER_PROFILE);
         const storedDuty = await secureStorage.getItem(secureStorage.KEYS.IS_ON_DUTY);
-        const storedBiometric = await secureStorage.getItem(secureStorage.KEYS.BIOMETRIC_LOCK_ENABLED);
+        const storedBiometric = await secureStorage.getItem(
+          secureStorage.KEYS.BIOMETRIC_LOCK_ENABLED,
+        );
 
         if (storedToken && storedProfileStr) {
           const loadedProfile = JSON.parse(storedProfileStr) as ResponderProfile;
@@ -104,7 +110,7 @@ export function ResponderAuthProvider({ children }: { children: ReactNode }) {
       setProfile(updatedProfile);
       await secureStorage.setItem(
         secureStorage.KEYS.RESPONDER_PROFILE,
-        JSON.stringify(updatedProfile)
+        JSON.stringify(updatedProfile),
       );
     }
     return nextDuty;
@@ -114,7 +120,7 @@ export function ResponderAuthProvider({ children }: { children: ReactNode }) {
     setIsBiometricLockEnabled(enabled);
     await secureStorage.setItem(
       secureStorage.KEYS.BIOMETRIC_LOCK_ENABLED,
-      enabled ? 'true' : 'false'
+      enabled ? 'true' : 'false',
     );
   };
 

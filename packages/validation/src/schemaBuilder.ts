@@ -268,6 +268,7 @@ export const z = {
   enum: <T extends string>(values: readonly T[]) => new EnumSchema(values),
   literal: <T>(val: T) => new LiteralSchema(val),
   array: <T>(elementSchema: BaseSchema<T>) => new ArraySchema(elementSchema),
-  object: <T extends Record<string, any>>(shape: Record<keyof T, BaseSchema<any>>) => new ObjectSchema<T>(shape),
+  object: <T extends Record<string, any>>(shape: Record<keyof T, BaseSchema<any>>) =>
+    new ObjectSchema<T>(shape),
   infer: {} as any,
 };

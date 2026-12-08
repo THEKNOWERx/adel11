@@ -2,7 +2,7 @@
 
 **Status**: Official Specification  
 **Package Reference**: `@med-rescue/design-tokens`  
-**Target Environments**: React Native (Expo) & Next.js (Tailwind CSS)  
+**Target Environments**: React Native (Expo) & Next.js (Tailwind CSS)
 
 ---
 
@@ -30,15 +30,15 @@ graph LR
 
 ### 1.2 Contrast Compliance Table
 
-| Foreground Token | Hex | Background Token | Hex | Contrast Ratio | WCAG Rating | Primary Intended Use |
-|---|---|---|---|---|---|---|
-| `text.primary` | `#0F172A` | `surface.background` | `#F8FAFC` | **15.8:1** | **AAA** | Core clinical copy, titles, labels |
-| `text.secondary` | `#475569` | `surface.background` | `#F8FAFC` | **7.2:1** | **AAA** | Subheads, field descriptions |
-| `text.inverse` | `#FFFFFF` | `brand.primary` | `#0A2540` | **13.5:1** | **AAA** | Headers, primary buttons |
-| `text.inverse` | `#FFFFFF` | `emergency.base` | `#D32F2F` | **5.4:1** | **AA (Large Text AAA)** | Large SOS Emergency Button |
-| `text.inverse` | `#FFFFFF` | `action.primary` | `#0D9488` | **4.7:1** | **AA (Large Text AAA)** | On-Duty Toggle, Confirm Actions |
-| `text.primary` | `#0F172A` | `emergency.surface` | `#FEE2E2` | **13.2:1** | **AAA** | Emergency Alert Banners |
-| `text.primary` | `#0F172A` | `action.surface` | `#CCFBF1` | **14.1:1** | **AAA** | Verification Success Banners |
+| Foreground Token | Hex       | Background Token     | Hex       | Contrast Ratio | WCAG Rating             | Primary Intended Use               |
+| ---------------- | --------- | -------------------- | --------- | -------------- | ----------------------- | ---------------------------------- |
+| `text.primary`   | `#0F172A` | `surface.background` | `#F8FAFC` | **15.8:1**     | **AAA**                 | Core clinical copy, titles, labels |
+| `text.secondary` | `#475569` | `surface.background` | `#F8FAFC` | **7.2:1**      | **AAA**                 | Subheads, field descriptions       |
+| `text.inverse`   | `#FFFFFF` | `brand.primary`      | `#0A2540` | **13.5:1**     | **AAA**                 | Headers, primary buttons           |
+| `text.inverse`   | `#FFFFFF` | `emergency.base`     | `#D32F2F` | **5.4:1**      | **AA (Large Text AAA)** | Large SOS Emergency Button         |
+| `text.inverse`   | `#FFFFFF` | `action.primary`     | `#0D9488` | **4.7:1**      | **AA (Large Text AAA)** | On-Duty Toggle, Confirm Actions    |
+| `text.primary`   | `#0F172A` | `emergency.surface`  | `#FEE2E2` | **13.2:1**     | **AAA**                 | Emergency Alert Banners            |
+| `text.primary`   | `#0F172A` | `action.surface`     | `#CCFBF1` | **14.1:1**     | **AAA**                 | Verification Success Banners       |
 
 ---
 
@@ -47,6 +47,7 @@ graph LR
 Arabic is the primary language of Jordan. The typography system prioritizes the vertical metrics, ligatures, and diacritics of Arabic script while pairing harmoniously with Latin characters.
 
 ### 2.1 Font Families
+
 - **Arabic Primary**: `IBM Plex Sans Arabic`
   - Fallbacks: `Noto Sans Arabic`, `Tahoma`, `Arial`, `sans-serif`.
   - Characteristics: Exceptional legibility at small sizes, open counters, clear distinction between similar glyphs (e.g., ر / ز / د / ذ) during rapid reading.
@@ -56,17 +57,17 @@ Arabic is the primary language of Jordan. The typography system prioritizes the 
 
 ### 2.2 Typographic Hierarchy Scale
 
-| Token | Size (px / pt) | Line Height (Ratio) | Arabic Weight | Latin Weight | Use Case |
-|---|---|---|---|---|---|
-| `emergencyHero` | **44** | $1.20$ | Heavy ($800$) | Heavy ($800$) | Emergency SOS Button Label |
-| `hero` | **36** | $1.25$ | Bold ($700$) | Bold ($700$) | Countdown Timer, ER Triage Code |
-| `title1` | **28** | $1.30$ | Bold ($700$) | Bold ($700$) | Screen Main Headers |
-| `title2` | **24** | $1.35$ | SemiBold ($600$) | SemiBold ($600$) | Card Headings, Modal Titles |
-| `title3` | **20** | $1.40$ | SemiBold ($600$) | SemiBold ($600$) | Section Subsections, Facility Names |
-| `body` | **16** | $1.50$ | Regular ($400$) / SemiBold ($600$) | Regular ($400$) / SemiBold ($600$) | Primary interactive copy, inputs |
-| `subhead` | **14** | $1.50$ | Medium ($500$) | Medium ($500$) | Metadata, timestamps, status text |
-| `caption1` | **13** | $1.40$ | Regular ($400$) | Regular ($400$) | Footnotes, helper text, badges |
-| `caption2` | **11** | $1.30$ | Medium ($500$) | Medium ($500$) | Tab bar labels, micro-tags |
+| Token           | Size (px / pt) | Line Height (Ratio) | Arabic Weight                      | Latin Weight                       | Use Case                            |
+| --------------- | -------------- | ------------------- | ---------------------------------- | ---------------------------------- | ----------------------------------- |
+| `emergencyHero` | **44**         | $1.20$              | Heavy ($800$)                      | Heavy ($800$)                      | Emergency SOS Button Label          |
+| `hero`          | **36**         | $1.25$              | Bold ($700$)                       | Bold ($700$)                       | Countdown Timer, ER Triage Code     |
+| `title1`        | **28**         | $1.30$              | Bold ($700$)                       | Bold ($700$)                       | Screen Main Headers                 |
+| `title2`        | **24**         | $1.35$              | SemiBold ($600$)                   | SemiBold ($600$)                   | Card Headings, Modal Titles         |
+| `title3`        | **20**         | $1.40$              | SemiBold ($600$)                   | SemiBold ($600$)                   | Section Subsections, Facility Names |
+| `body`          | **16**         | $1.50$              | Regular ($400$) / SemiBold ($600$) | Regular ($400$) / SemiBold ($600$) | Primary interactive copy, inputs    |
+| `subhead`       | **14**         | $1.50$              | Medium ($500$)                     | Medium ($500$)                     | Metadata, timestamps, status text   |
+| `caption1`      | **13**         | $1.40$              | Regular ($400$)                    | Regular ($400$)                    | Footnotes, helper text, badges      |
+| `caption2`      | **11**         | $1.30$              | Medium ($500$)                     | Medium ($500$)                     | Tab bar labels, micro-tags          |
 
 ---
 
@@ -80,6 +81,7 @@ The spacing system is built on a mathematical **4px / 8px harmonic grid**:
 ```
 
 ### Key Layout Rules:
+
 - **Mobile Screen Gutter**: $16\text{ px}$ on compact devices ($<380\text{ px}$ width), $20\text{ px}$ on standard phones ($>380\text{ px}$).
 - **Card Padding**: $16\text{ px}$ internal padding ($20\text{ px}$ for clinical triage cards).
 - **Inter-Component Gap**: $12\text{ px}$ to $16\text{ px}$ stack separation.
@@ -123,6 +125,7 @@ In an acute emergency, victims and bystanders experience **fine motor impairment
 ## 5. Radii & Elevation
 
 ### 5.1 Corner Radii
+
 - `radii.sm` ($8\text{ px}$): Input fields, badges, small utility pills.
 - `radii.md` ($12\text{ px}$): Standard cards, list items.
 - `radii.lg` ($16\text{ px}$): Primary buttons, modal sheets.
@@ -130,6 +133,7 @@ In an acute emergency, victims and bystanders experience **fine motor impairment
 - `radii.full` ($9999\text{ px}$): Circular SOS trigger, status pills, avatars.
 
 ### 5.2 Elevation & Shadow Tokens
+
 - `elevation.level1`: `0 1px 3px rgba(10,37,64,0.08)` (Cards at rest).
 - `elevation.level2`: `0 4px 6px rgba(10,37,64,0.10)` (Pressed / active card).
 - `elevation.level3`: `0 10px 15px rgba(10,37,64,0.12)` (Bottom sheets, modals).

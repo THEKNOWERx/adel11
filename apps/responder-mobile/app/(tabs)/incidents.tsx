@@ -23,7 +23,7 @@ type FilterTab = 'ALL' | 'ASSIGNED' | 'ACTIVE' | 'COMPLETED';
 
 export default function AssignedIncidentsScreen() {
   const router = useRouter();
-  const { tokens, t, isRTL, toggleLocale } = useTheme();
+  const { t, isRTL, toggleLocale } = useTheme();
 
   const [activeTab, setActiveTab] = useState<FilterTab>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -66,7 +66,7 @@ export default function AssignedIncidentsScreen() {
           onPress: toggleLocale,
         }}
       />
-      <NetworkStatusIndicator isConnected={true} />
+      <NetworkStatusIndicator isOffline={false} />
 
       {/* Filter Tabs */}
       <View style={styles.tabBar}>
@@ -104,15 +104,13 @@ export default function AssignedIncidentsScreen() {
         <SearchInput
           value={searchQuery}
           onChangeText={setSearchQuery}
-          placeholder={t('البحث برقم البلاغ أو التصنيف...', 'Search by ID or category...')}
+          placeholderAr={'البحث برقم البلاغ أو التصنيف...'}
+          placeholderEn={'Search by ID or category...'}
         />
       </View>
 
       <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          { direction: isRTL ? 'rtl' : 'ltr' },
-        ]}
+        contentContainerStyle={[styles.scrollContent, { direction: isRTL ? 'rtl' : 'ltr' }]}
       >
         {filteredIncidents.length === 0 ? (
           <EmptyState
@@ -129,14 +127,11 @@ export default function AssignedIncidentsScreen() {
               style={{ marginBottom: 12 }}
             >
               <IncidentCard
-                incidentNumber={incident.incidentNumber}
-                category={incident.category}
+                incidentId={incident.incidentNumber}
+                categoryAr={incident.category}
+                categoryEn={incident.category}
                 severityLevel={incident.severityLevel}
-                status={incident.status}
-                timeAgo="قبل دقائق"
-                distance="1.2 كم"
                 governorate={incident.governorate}
-                description={incident.description || undefined}
               />
             </TouchableOpacity>
           ))

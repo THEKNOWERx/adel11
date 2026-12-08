@@ -1,5 +1,7 @@
 """Authentication and Session Management API Routes."""
 
+from typing import Any
+
 from fastapi import APIRouter, Depends, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -21,14 +23,14 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 @router.post(
     "/otp/request",
-    response_model=ApiResponseEnvelope[dict],
+    response_model=ApiResponseEnvelope[dict[str, Any]],
     summary="Request a secure SMS OTP verification code",
     status_code=status.HTTP_200_OK,
 )
 async def request_otp(
     payload: OtpRequestPayload,
     request: Request,
-) -> ApiResponseEnvelope[dict]:
+) -> ApiResponseEnvelope[dict[str, Any]]:
     client_ip = request.client.host if request.client else "127.0.0.1"
     correlation_id = getattr(request.state, "correlation_id", "auth-req")
 
@@ -84,7 +86,7 @@ async def refresh_tokens(
 
 @router.post(
     "/logout",
-    response_model=ApiResponseEnvelope[dict],
+    response_model=ApiResponseEnvelope[dict[str, Any]],
     summary="Revoke active device session",
     status_code=status.HTTP_200_OK,
 )
@@ -93,7 +95,7 @@ async def logout(
     payload: LogoutPayload | None = None,
     current_user: AuthenticatedUser = Depends(get_current_user_claims),
     db: AsyncSession = Depends(get_db_session),
-) -> ApiResponseEnvelope[dict]:
+) -> ApiResponseEnvelope[dict[str, Any]]:
     correlation_id = getattr(request.state, "correlation_id", "auth-out")
     await AuthService.logout(current_user.session_id, db)
 

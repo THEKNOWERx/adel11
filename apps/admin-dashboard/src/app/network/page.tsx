@@ -4,23 +4,96 @@ import React, { useState } from 'react';
 import { ConsoleHeader } from '../../components/layout/ConsoleHeader';
 
 const RESPONDERS = [
-  { id: 'RES-01', name: 'عمر الزعبي', role: 'مسعف متقدم', org: 'مستشفى الجامعة الأردنية', gov: 'عمّان', verified: true, responses: 48, rating: 4.9 },
-  { id: 'RES-02', name: 'د. ليث الحمدان', role: 'طبيب طوارئ', org: 'مدينة الحسين الطبية', gov: 'عمّان', verified: true, responses: 62, rating: 5.0 },
-  { id: 'RES-03', name: 'مها الرواشدة', role: 'ممرضة عناية حثيثة', org: 'مستشفى الكرك الحكومي', gov: 'الكرك', verified: true, responses: 31, rating: 4.8 },
-  { id: 'RES-04', name: 'أحمد الخلايلة', role: 'مسعف طوارئ', org: 'مستشفى الزرقاء الحكومي', gov: 'الزرقاء', verified: true, responses: 27, rating: 4.9 },
-  { id: 'RES-05', name: 'د. سارة البطاينة', role: 'طبيبة عامة', org: 'مستشفى الملك المؤسس', gov: 'إربد', verified: true, responses: 39, rating: 4.9 },
-  { id: 'RES-06', name: 'محمد الكباريتي', role: 'منقذ وغواص طوارئ', org: 'سلطة إقليم العقبة', gov: 'العقبة', verified: true, responses: 19, rating: 5.0 },
-  { id: 'RES-07', name: 'يوسف العبادي', role: 'مسعف أول', org: 'مستشفى السلط الجديد', gov: 'البلقاء', verified: true, responses: 44, rating: 4.7 },
-  { id: 'RES-08', name: 'طارق الزيود', role: 'فني تخدير وإنعاش', org: 'مستشفى المفرق الحكومي', gov: 'المفرق', verified: true, responses: 22, rating: 4.8 },
+  {
+    id: 'RES-01',
+    name: 'عمر الزعبي',
+    role: 'مسعف متقدم',
+    org: 'مستشفى الجامعة الأردنية',
+    gov: 'عمّان',
+    verified: true,
+    responses: 48,
+    rating: 4.9,
+  },
+  {
+    id: 'RES-02',
+    name: 'د. ليث الحمدان',
+    role: 'طبيب طوارئ',
+    org: 'مدينة الحسين الطبية',
+    gov: 'عمّان',
+    verified: true,
+    responses: 62,
+    rating: 5.0,
+  },
+  {
+    id: 'RES-03',
+    name: 'مها الرواشدة',
+    role: 'ممرضة عناية حثيثة',
+    org: 'مستشفى الكرك الحكومي',
+    gov: 'الكرك',
+    verified: true,
+    responses: 31,
+    rating: 4.8,
+  },
+  {
+    id: 'RES-04',
+    name: 'أحمد الخلايلة',
+    role: 'مسعف طوارئ',
+    org: 'مستشفى الزرقاء الحكومي',
+    gov: 'الزرقاء',
+    verified: true,
+    responses: 27,
+    rating: 4.9,
+  },
+  {
+    id: 'RES-05',
+    name: 'د. سارة البطاينة',
+    role: 'طبيبة عامة',
+    org: 'مستشفى الملك المؤسس',
+    gov: 'إربد',
+    verified: true,
+    responses: 39,
+    rating: 4.9,
+  },
+  {
+    id: 'RES-06',
+    name: 'محمد الكباريتي',
+    role: 'منقذ وغواص طوارئ',
+    org: 'سلطة إقليم العقبة',
+    gov: 'العقبة',
+    verified: true,
+    responses: 19,
+    rating: 5.0,
+  },
+  {
+    id: 'RES-07',
+    name: 'يوسف العبادي',
+    role: 'مسعف أول',
+    org: 'مستشفى السلط الجديد',
+    gov: 'البلقاء',
+    verified: true,
+    responses: 44,
+    rating: 4.7,
+  },
+  {
+    id: 'RES-08',
+    name: 'طارق الزيود',
+    role: 'فني تخدير وإنعاش',
+    org: 'مستشفى المفرق الحكومي',
+    gov: 'المفرق',
+    verified: true,
+    responses: 22,
+    rating: 4.8,
+  },
 ];
 
 export default function NetworkPage() {
   const [filterGov, setFilterGov] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState<string>('');
 
-  const filtered = RESPONDERS.filter(r => {
+  const filtered = RESPONDERS.filter((r) => {
     const matchGov = filterGov === 'all' || r.gov === filterGov;
-    const matchSearch = r.name.includes(searchTerm) || r.role.includes(searchTerm) || r.org.includes(searchTerm);
+    const matchSearch =
+      r.name.includes(searchTerm) || r.role.includes(searchTerm) || r.org.includes(searchTerm);
     return matchGov && matchSearch;
   });
 

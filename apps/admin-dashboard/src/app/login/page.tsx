@@ -28,12 +28,20 @@ export default function LoginPage() {
     if (success) {
       router.push('/overview');
     } else {
-      setErrorMsg(t('بيانات الاعتماد غير صحيحة أو الحساب غير مصرح له', 'Invalid credentials or unauthorized user'));
+      setErrorMsg(
+        t(
+          'بيانات الاعتماد غير صحيحة أو الحساب غير مصرح له',
+          'Invalid credentials or unauthorized user',
+        ),
+      );
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 flex flex-col justify-center items-center p-4" dir={isRTL ? 'rtl' : 'ltr'}>
+    <div
+      className="min-h-screen bg-slate-900 flex flex-col justify-center items-center p-4"
+      dir={isRTL ? 'rtl' : 'ltr'}
+    >
       {/* Top Locale Switcher */}
       <div className="absolute top-6 ltr:right-6 rtl:left-6">
         <button
@@ -52,7 +60,10 @@ export default function LoginPage() {
           </div>
           <h1 className="text-xl font-bold tracking-tight">MED-RESCUE OPERATIONS</h1>
           <p className="text-xs text-sky-400 mt-1 font-medium">
-            {t('بوابة الإدارة والعمليات المركزية - المملكة الأردنية الهاشمية', 'Central Operations Portal - Hashemite Kingdom of Jordan')}
+            {t(
+              'بوابة الإدارة والعمليات المركزية - المملكة الأردنية الهاشمية',
+              'Central Operations Portal - Hashemite Kingdom of Jordan',
+            )}
           </p>
         </div>
 
@@ -61,7 +72,7 @@ export default function LoginPage() {
           <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600 leading-relaxed">
             {t(
               '🔒 الدخول مقتصر على موظفي غرفة العمليات، المشرفين السريريين، ومدراء المنظومة المعتمدين.',
-              '🔒 Restricted access: Authorized dispatchers, medical supervisors, and platform administrators only.'
+              '🔒 Restricted access: Authorized dispatchers, medical supervisors, and platform administrators only.',
             )}
           </div>
 
@@ -106,25 +117,36 @@ export default function LoginPage() {
 
           {/* Quick Demo Pre-fills */}
           <div className="pt-4 border-t border-slate-100 text-center">
-            <span className="text-[11px] text-slate-400 font-medium">{t('أو الدخول السريع لأغراض المراجعة:', 'Quick role demo credentials:')}</span>
+            <span className="text-[11px] text-slate-400 font-medium">
+              {t('أو الدخول السريع لأغراض المراجعة:', 'Quick role demo credentials:')}
+            </span>
             <div className="flex justify-center gap-2 mt-2">
               <button
                 type="button"
-                onClick={() => { setPhone('0790001122'); setOtp('123456'); }}
+                onClick={() => {
+                  setPhone('0790001122');
+                  setOtp('123456');
+                }}
                 className="text-[11px] px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-medium"
               >
                 Admin
               </button>
               <button
                 type="button"
-                onClick={() => { setPhone('0793334455'); setOtp('123456'); }}
+                onClick={() => {
+                  setPhone('0793334455');
+                  setOtp('123456');
+                }}
                 className="text-[11px] px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-medium"
               >
                 Dispatcher
               </button>
               <button
                 type="button"
-                onClick={() => { setPhone('0787778899'); setOtp('123456'); }}
+                onClick={() => {
+                  setPhone('0787778899');
+                  setOtp('123456');
+                }}
                 className="text-[11px] px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded font-medium"
               >
                 Supervisor

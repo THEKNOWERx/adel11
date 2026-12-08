@@ -138,9 +138,13 @@ class ClinicalReviewRequest(BaseModel):
 
     review_status: str = Field(..., description="'APPROVED', 'CHANGES_REQUIRED', or 'REJECTED'")
     clinical_comments: str = Field(..., min_length=5, max_length=2000)
-    syndicate_id: str = Field(..., min_length=3, max_length=50, description="Jordan Medical Association ID")
+    syndicate_id: str = Field(
+        ..., min_length=3, max_length=50, description="Jordan Medical Association ID"
+    )
     clinical_specialty: str = Field(..., min_length=3, max_length=100)
-    valid_days: int = Field(default=365, ge=30, le=730, description="Review validity duration in days")
+    valid_days: int = Field(
+        default=365, ge=30, le=730, description="Review validity duration in days"
+    )
 
     @field_validator("review_status")
     @classmethod
@@ -155,7 +159,9 @@ class RegisterReviewerRequest(BaseModel):
     """Registration request for a clinical reviewer account."""
 
     user_id: uuid.UUID
-    syndicate_id: str = Field(..., min_length=3, max_length=50, description="Jordan Medical Association Registration ID")
+    syndicate_id: str = Field(
+        ..., min_length=3, max_length=50, description="Jordan Medical Association Registration ID"
+    )
     clinical_specialty: str = Field(..., min_length=3, max_length=100)
 
 
@@ -178,5 +184,6 @@ class VersionRollbackRequest(BaseModel):
     """Request to rollback protocol to an approved historical version."""
 
     target_version: int = Field(..., ge=1, description="Target version number to restore")
-    rollback_reason: str = Field(..., min_length=5, max_length=500, description="Audit reason for version rollback")
-
+    rollback_reason: str = Field(
+        ..., min_length=5, max_length=500, description="Audit reason for version rollback"
+    )

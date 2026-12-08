@@ -34,7 +34,7 @@ flowchart TD
         UC_ReadFirstAid["UC-03: View Offline First-Aid Protocol"]
         UC_RequestHelp["UC-04: Submit Emergency Assistance Request"]
         UC_TrackHelp["UC-05: Track Assigned Responder Live"]
-        
+
         %% Responder Use Cases
         UC_ToggleDuty["UC-06: Toggle On-Duty Availability"]
         UC_ReceiveAlert["UC-07: Receive Proximity Emergency Alert"]
@@ -142,7 +142,7 @@ flowchart LR
     R_Receive -->|Accept| R_Accept
     R_Accept --> Engine_FSM
     Engine_FSM --> C_Wait
-    
+
     R_Accept --> R_Transit
     R_Transit --> Engine_Notify
     Engine_Notify --> C_Wait

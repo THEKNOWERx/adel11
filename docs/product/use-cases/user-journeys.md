@@ -7,6 +7,7 @@ This document details the user journey maps for primary personas, with specializ
 ## 1. Journey 1: Acute Medical Emergency (Citizen / Bystander)
 
 ### Context & Persona
+
 - **User**: Umm Ahmad (48 years old), residing in Tabarbour, Amman.
 - **Scenario**: Her elderly father exhibits acute severe chest pain and breathlessness. She is terrified, under extreme psychological stress, and her cellular connection fluctuates between 3G and 4G.
 
@@ -53,6 +54,7 @@ flowchart TD
 ## 2. Journey 2: Proximity Alert & Field Response (Verified Responder)
 
 ### Context & Persona
+
 - **User**: Dr. Tariq (31 years old), emergency resident physician living in Shmeisani, Amman.
 - **Scenario**: Off-duty at home; receives a priority proximity alert for a choking infant 600 meters away.
 
@@ -96,6 +98,7 @@ flowchart TD
 ## 3. Journey 3: Operations Dispatcher Monitoring & Escalation
 
 ### Context & Persona
+
 - **User**: Farah (Dispatcher on 12-hour night shift at Central Operations).
 - **Scenario**: Severe multi-vehicle collision reported near Al-Hasa on the Desert Highway (Tafilah Governorate). Zero volunteer responders within a 15 km radius.
 
@@ -117,6 +120,7 @@ flowchart TD
 ## 4. Arabic-First Usability Requirements
 
 ### A. Right-to-Left (RTL) Layout Philosophy
+
 1. **Natural Eye Scanning**: In Arabic, primary reading patterns move from top-right to bottom-left. Emergency quick-actions, navigation icons, and breadcrumb indicators must anchor at the **top-right**.
 2. **Directional Symmetry**: Arrows, navigation carousels, and progress steps must invert automatically (`dir="rtl"`). Physical left/right coordinates are strictly prohibited in stylesheets.
 3. **Typography**: Utilize **IBM Plex Sans Arabic** for all mobile and dashboard interfaces:
@@ -126,14 +130,14 @@ flowchart TD
 
 ### B. Jordanian Cultural & Vernacular Terminology
 
-| Generic Concept | Disallowed Literal Translation | Required Jordanian Healthcare Term |
-| :--- | :--- | :--- |
-| **Emergency Ambulance Call** | استدعاء سيارة إسعاف | **الاتصال بالدفاع المدني (911)** |
-| **Emergency Room** | غرفة الطوارئ | **قسم الإسعاف والطوارئ** |
-| **On-Call Night Pharmacy** | صيدلية تحت الطلب | **صيدلية مناوبة (24/7)** |
-| **Comprehensive Health Center** | مركز صحي كبير | **مركز صحي شامل** |
-| **First-Aid Volunteer** | متطوع طبي | **مسعف أولي معتمد** |
-| **Severe Chest Pain** | ألم في القفص الصدري | **ألم حاد في الصدر / اشتباه جلطة** |
+| Generic Concept                 | Disallowed Literal Translation | Required Jordanian Healthcare Term |
+| :------------------------------ | :----------------------------- | :--------------------------------- |
+| **Emergency Ambulance Call**    | استدعاء سيارة إسعاف            | **الاتصال بالدفاع المدني (911)**   |
+| **Emergency Room**              | غرفة الطوارئ                   | **قسم الإسعاف والطوارئ**           |
+| **On-Call Night Pharmacy**      | صيدلية تحت الطلب               | **صيدلية مناوبة (24/7)**           |
+| **Comprehensive Health Center** | مركز صحي كبير                  | **مركز صحي شامل**                  |
+| **First-Aid Volunteer**         | متطوع طبي                      | **مسعف أولي معتمد**                |
+| **Severe Chest Pain**           | ألم في القفص الصدري            | **ألم حاد في الصدر / اشتباه جلطة** |
 
 ---
 

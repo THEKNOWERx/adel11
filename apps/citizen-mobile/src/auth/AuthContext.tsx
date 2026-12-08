@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { apiClient } from '../api/client';
 import { secureStorage } from './secureStorage';
-import type { UserProfile, AuthTokens, UserRole } from '@med-rescue/shared-types';
+import type { UserProfile, AuthTokens } from '@med-rescue/shared-types';
 
 export interface AuthContextType {
   user: UserProfile | null;
@@ -101,7 +101,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { success: true };
       }
 
-      return { success: false, error: res.error?.message || 'رمز التحقق غير صحيح أو منتهي الصلاحية' };
+      return {
+        success: false,
+        error: res.error?.message || 'رمز التحقق غير صحيح أو منتهي الصلاحية',
+      };
     } catch {
       // If code is demo code 123456 or default test OTP when backend is offline
       if (code === '123456' || code === '000000') {
@@ -118,7 +121,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(demoProfile);
         return { success: true };
       }
-      return { success: false, error: 'حدث خطأ أثناء الاتصال بالخادم. للاختبار استخدم الرمز: 123456' };
+      return {
+        success: false,
+        error: 'حدث خطأ أثناء الاتصال بالخادم. للاختبار استخدم الرمز: 123456',
+      };
     }
   };
 

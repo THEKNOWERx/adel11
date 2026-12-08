@@ -16,18 +16,11 @@ import {
   JORDAN_GEO_BOUNDS,
 } from '../../../packages/validation/src/index.ts';
 
-import {
-  VERIFIED_JORDAN_FACILITIES,
-} from '../src/data/jordanFacilitiesData.ts';
+import { VERIFIED_JORDAN_FACILITIES } from '../src/data/jordanFacilitiesData.ts';
 
-import {
-  OFFLINE_FIRST_AID_GUIDES,
-} from '../src/data/offlineFirstAid.ts';
+import { OFFLINE_FIRST_AID_GUIDES } from '../src/data/offlineFirstAid.ts';
 
-import {
-  calculateDistanceKm,
-  resolveJordanGovernorate,
-} from '../src/services/locationService.ts';
+import { calculateDistanceKm, resolveJordanGovernorate } from '../src/services/locationService.ts';
 
 import {
   JordanPhoneSchema,
@@ -75,7 +68,7 @@ describe('Citizen Mobile: Jordanian Domain Boundaries & Validation', () => {
 
   it('should resolve approximate Jordanian governorates accurately', () => {
     assert.strictEqual(resolveJordanGovernorate(29.56, 35.01), 'Aqaba');
-    assert.strictEqual(resolveJordanGovernorate(32.50, 35.99), 'Irbid');
+    assert.strictEqual(resolveJordanGovernorate(32.5, 35.99), 'Irbid');
     assert.strictEqual(resolveJordanGovernorate(31.95, 35.92), 'Amman');
   });
 

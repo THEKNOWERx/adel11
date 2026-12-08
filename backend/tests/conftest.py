@@ -2,6 +2,7 @@
 
 import pytest
 from starlette.testclient import TestClient
+
 from app.main import app
 
 
@@ -9,4 +10,3 @@ from app.main import app
 def client() -> TestClient:
     """Provides a synchronous test client for API endpoint integration tests."""
     return TestClient(app, raise_server_exceptions=True)
-

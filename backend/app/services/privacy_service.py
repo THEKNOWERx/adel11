@@ -174,15 +174,23 @@ class PrivacyService:
         now_utc = datetime.now(UTC)
 
         # 1. Fetch User
-        user = (await db.execute(select(User).where(User.id == target_user_id))).scalar_one_or_none()
+        user = (
+            await db.execute(select(User).where(User.id == target_user_id))
+        ).scalar_one_or_none()
         if not user:
-            raise NotFoundException(f"User '{target_user_id}' not found.", code=AppErrorCode.NOT_FOUND)
+            raise NotFoundException(
+                f"User '{target_user_id}' not found.", code=AppErrorCode.NOT_FOUND
+            )
 
         # 2. Fetch Profile
-        prof = (await db.execute(select(CitizenProfile).where(CitizenProfile.user_id == target_user_id))).scalar_one_or_none()
+        prof = (
+            await db.execute(select(CitizenProfile).where(CitizenProfile.user_id == target_user_id))
+        ).scalar_one_or_none()
         profile_data = None
         if prof:
-            allergies = json.loads(prof.known_allergies_encrypted) if prof.known_allergies_encrypted else []
+            allergies = (
+                json.loads(prof.known_allergies_encrypted) if prof.known_allergies_encrypted else []
+            )
             profile_data = {
                 "first_name": prof.first_name,
                 "last_name": prof.last_name,
@@ -195,7 +203,9 @@ class PrivacyService:
         # 3. Fetch Consents
         consents_stmt = select(ConsentRecord).where(ConsentRecord.user_id == target_user_id)
         all_consents = (await db.execute(consents_stmt)).scalars().all()
-        active_purposes = [c.consent_purpose for c in all_consents if c.is_granted and not c.revoked_at]
+        active_purposes = [
+            c.consent_purpose for c in all_consents if c.is_granted and not c.revoked_at
+        ]
         history = [
             {
                 "purpose": c.consent_purpose,
@@ -265,11 +275,18 @@ class PrivacyService:
                 code=AppErrorCode.IDOR_ACCESS_DENIED,
             )
 
-        prof = (await db.execute(select(CitizenProfile).where(CitizenProfile.user_id == target_user_id))).scalar_one_or_none()
+        prof = (
+            await db.execute(select(CitizenProfile).where(CitizenProfile.user_id == target_user_id))
+        ).scalar_one_or_none()
         if not prof:
-            raise NotFoundException(f"Medical profile for user '{target_user_id}' does not exist.", code=AppErrorCode.NOT_FOUND)
+            raise NotFoundException(
+                f"Medical profile for user '{target_user_id}' does not exist.",
+                code=AppErrorCode.NOT_FOUND,
+            )
 
-        allergies = json.loads(prof.known_allergies_encrypted) if prof.known_allergies_encrypted else []
+        allergies = (
+            json.loads(prof.known_allergies_encrypted) if prof.known_allergies_encrypted else []
+        )
         return MedicalProfileResponse(
             user_id=prof.user_id,
             first_name=prof.first_name,
@@ -298,7 +315,9 @@ class PrivacyService:
             )
 
         now_utc = datetime.now(UTC)
-        prof = (await db.execute(select(CitizenProfile).where(CitizenProfile.user_id == target_user_id))).scalar_one_or_none()
+        prof = (
+            await db.execute(select(CitizenProfile).where(CitizenProfile.user_id == target_user_id))
+        ).scalar_one_or_none()
 
         old_state: dict[str, Any] = {}
         if not prof:
@@ -365,7 +384,9 @@ class PrivacyService:
         await db.commit()
         await db.refresh(prof)
 
-        allergies = json.loads(prof.known_allergies_encrypted) if prof.known_allergies_encrypted else []
+        allergies = (
+            json.loads(prof.known_allergies_encrypted) if prof.known_allergies_encrypted else []
+        )
         return MedicalProfileResponse(
             user_id=prof.user_id,
             first_name=prof.first_name,
@@ -400,16 +421,18 @@ class PrivacyService:
         # Check for active, unresolved emergency incidents where user is reporter or patient
         active_incidents_stmt = select(Incident).where(
             (Incident.reporter_id == target_user_id) | (Incident.citizen_user_id == target_user_id),
-            Incident.status.in_([
-                IncidentStatus.SUBMITTED.value,
-                IncidentStatus.UNDER_REVIEW.value,
-                IncidentStatus.APPROVED.value,
-                IncidentStatus.ASSIGNED.value,
-                IncidentStatus.ACCEPTED.value,
-                IncidentStatus.EN_ROUTE.value,
-                IncidentStatus.ARRIVED.value,
-                IncidentStatus.IN_PROGRESS.value,
-            ]),
+            Incident.status.in_(
+                [
+                    IncidentStatus.SUBMITTED.value,
+                    IncidentStatus.UNDER_REVIEW.value,
+                    IncidentStatus.APPROVED.value,
+                    IncidentStatus.ASSIGNED.value,
+                    IncidentStatus.ACCEPTED.value,
+                    IncidentStatus.EN_ROUTE.value,
+                    IncidentStatus.ARRIVED.value,
+                    IncidentStatus.IN_PROGRESS.value,
+                ]
+            ),
         )
         active_incidents = (await db.execute(active_incidents_stmt)).scalars().all()
 
@@ -536,6 +559,7 @@ class PrivacyService:
         # Enforce statutory purge on telemetry
         if table_name == "responder_locations":
             from app.models.emergency import ResponderLocation
+
             cutoff = now_utc - timedelta(days=retention_days)
             del_stmt = delete(ResponderLocation).where(ResponderLocation.recorded_at < cutoff)
             res = await db.execute(del_stmt)

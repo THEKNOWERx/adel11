@@ -24,18 +24,18 @@ flowchart TD
 
 The First Aid Center classifies all protocols into ten standardized emergency categories aligned with the **Jordan Civil Defense Directorate** and international resuscitation councils:
 
-| # | Category Code | Category Name (Arabic) | Category Name (English) | Focus Area |
-|---|---|---|---|---|
-| 1 | `cpr-cardiac` | الإنعاش القلبي وحالات القلب الطارئة | CPR & Cardiac Emergencies | Adult/Pediatric CPR, AED deployment |
-| 2 | `choking` | الاختناق وانسداد مجرى الهواء | Choking & Airway Obstruction | Heimlich maneuver, back blows |
-| 3 | `severe-bleeding` | النزيف الشديد والسيطرة على الجروح | Severe Bleeding & Hemorrhage | Direct pressure, commercial tourniquets |
-| 4 | `burns` | الحروق والسمط الحراري | Burns & Thermal Injuries | 20-min tap water cooling, non-adherent dressing |
-| 5 | `fractures` | الكسور والإصابات العظمية | Fractures & Musculoskeletal Trauma | In-line splinting, joint immobilization |
-| 6 | `seizures` | النوبات والتشنجات العصبية | Seizures & Convulsions | Hazard clearance, head cushioning, recovery position |
-| 7 | `allergic-reactions` | الحساسية المفرطة والصدمة التأقية | Allergic Reactions & Anaphylaxis | Epipen autoinjector assistance, leg elevation |
-| 8 | `stroke-warning` | السكتة الدماغية وعلامات FAST | Stroke Warning Signs (FAST) | Face, Arm, Speech, Time recognition |
-| 9 | `unconsciousness` | فقدان الوعي والإغماء | Unconsciousness & Syncope | Lateral recovery position, airway patenting |
-| 10 | `road-traffic` | حوادث السير وسلامة العمود الفقري | Road Traffic Incidents & Spinal Safety | Vehicle ignition cutoff, manual in-line head stabilization |
+| #   | Category Code        | Category Name (Arabic)              | Category Name (English)                | Focus Area                                                 |
+| --- | -------------------- | ----------------------------------- | -------------------------------------- | ---------------------------------------------------------- |
+| 1   | `cpr-cardiac`        | الإنعاش القلبي وحالات القلب الطارئة | CPR & Cardiac Emergencies              | Adult/Pediatric CPR, AED deployment                        |
+| 2   | `choking`            | الاختناق وانسداد مجرى الهواء        | Choking & Airway Obstruction           | Heimlich maneuver, back blows                              |
+| 3   | `severe-bleeding`    | النزيف الشديد والسيطرة على الجروح   | Severe Bleeding & Hemorrhage           | Direct pressure, commercial tourniquets                    |
+| 4   | `burns`              | الحروق والسمط الحراري               | Burns & Thermal Injuries               | 20-min tap water cooling, non-adherent dressing            |
+| 5   | `fractures`          | الكسور والإصابات العظمية            | Fractures & Musculoskeletal Trauma     | In-line splinting, joint immobilization                    |
+| 6   | `seizures`           | النوبات والتشنجات العصبية           | Seizures & Convulsions                 | Hazard clearance, head cushioning, recovery position       |
+| 7   | `allergic-reactions` | الحساسية المفرطة والصدمة التأقية    | Allergic Reactions & Anaphylaxis       | Epipen autoinjector assistance, leg elevation              |
+| 8   | `stroke-warning`     | السكتة الدماغية وعلامات FAST        | Stroke Warning Signs (FAST)            | Face, Arm, Speech, Time recognition                        |
+| 9   | `unconsciousness`    | فقدان الوعي والإغماء                | Unconsciousness & Syncope              | Lateral recovery position, airway patenting                |
+| 10  | `road-traffic`       | حوادث السير وسلامة العمود الفقري    | Road Traffic Incidents & Spinal Safety | Vehicle ignition cutoff, manual in-line head stabilization |
 
 ---
 
@@ -99,14 +99,17 @@ classDiagram
 ## 4. Critical Medical Safety Guardrails
 
 ### 4.1 Strict Exclusion of Model Assumptions
+
 - All baseline protocols originate from established resuscitation councils (**AHA**, **ERC**, **IFRC**, **Jordan Civil Defense**).
 - No clinical instructions are generated based on unverified assumptions.
 
 ### 4.2 Zero Medication Dosages Rule
+
 - **Mandate:** First aid protocols must remain non-pharmacological bystander emergency life support.
 - **Enforcement:** The backend validation engine automatically scans drafts with `FORBIDDEN_DOSAGE_REGEX` to catch any medication quantities (e.g. `mg`, `mcg`, `ml`, `tablets`, `ملغ`). Submissions containing medication dosages are rejected immediately.
 
 ### 4.3 Zero Autonomous Diagnosis
+
 - The platform does not diagnose medical conditions. It presents condition-specific stabilization protocols based on user-selected clinical signs.
 - **Mandatory Disclaimers:** Every payload and mobile screen presents explicit bilingual legal and medical disclaimers emphasizing that protocols do not substitute for professional medical care and emergency dispatch.
 
@@ -134,7 +137,9 @@ stateDiagram-v2
 ## 6. Clinical Reviewer Governance & Syndicate Verification
 
 ### 6.1 Reviewer Account Lifecycle
+
 Accreditation requires verified credentials from the **Jordan Medical Association (JMA)**:
+
 1. **Registration (`PENDING_VERIFICATION`):** A physician registers their account with their official JMA Syndicate ID and clinical subspecialty.
 2. **Administrative Verification (`VERIFIED`):** A system administrator verifies the physician's active standing against the official JMA syndicate registry, recording verification timestamp and administrative notes.
 3. **Suspension & Revocation (`SUSPENDED` / `REVOKED`):** If a physician's license or syndicate standing changes, administrators can suspend or revoke their status immediately, instantly revoking review authority.
@@ -151,6 +156,7 @@ stateDiagram-v2
 ```
 
 ### 6.2 Admin vs. Reviewer Separation of Duties
+
 - **Role Isolation:** System administrators manage content workflows, author drafts, and schedule reviews, but **CANNOT conduct or bypass clinical reviews** unless they possess a separate verified `MedicalReviewer` credential.
 - **Self-Approval Prohibition:** Even with administrator privileges, direct publication of `DRAFT` or `CLINICAL_REVIEW` protocols is strictly blocked at the service level.
 
@@ -159,10 +165,12 @@ stateDiagram-v2
 ## 7. Review Expiration & Automatic Sunsetting
 
 ### 7.1 Review Validity Period (`review_valid_until`)
+
 - Clinical protocols carry an explicit validity period (default 365 days; configurable between 30 and 730 days).
 - Upon approval, the reviewing physician's sign-off sets `review_valid_until = reviewed_at + valid_days`.
 
 ### 7.2 Multi-Layer Expiration Enforcement
+
 1. **Publication Gate:** Attempting to publish an article whose review validity date has elapsed raises `BadRequestException` (`Clinical review has expired`).
 2. **On-the-Fly Query Masking:** During public queries (`GET /api/v1/first-aid/articles`), any protocol with `review_valid_until <= now()` is automatically omitted from public results.
 3. **Detail Endpoint Lockdown:** Direct slug lookup on an expired protocol immediately marks `review_status = 'REVIEW_EXPIRED'`, unpublishes the record, and returns `403 Forbidden`.
@@ -173,9 +181,11 @@ stateDiagram-v2
 ## 8. Version Rollback & Historical Snapshot Integrity
 
 ### 8.1 Snapshot Archiving (`content_snapshot`)
+
 Every published version archives its complete canonical content in `content_versions.content_snapshot` (JSONB), including bilingual titles, warnings, steps, contraindications, and citations.
 
 ### 8.2 Safe Rollback Workflow
+
 - **Reversion with Version Increment:** Rolling back restores the exact snapshot content from the historical target version while incrementing the version number (preserving unbroken audit history).
 - **Mandatory Safety Rule:** A rolled-back protocol **resets to `DRAFT` status and is unpublished (`is_published = False`)**. Historical content cannot be re-published without undergoing fresh clinical review and approval.
 - **Audit Logging:** Every rollback writes an immutable audit record containing the target version, actor ID, and clinical justification.
@@ -183,6 +193,7 @@ Every published version archives its complete canonical content in `content_vers
 ---
 
 ## 9. Mandatory Clinical References Guardrail
+
 - **Zero Unreferenced Protocols:** Every first-aid protocol must include certified medical citations (AHA, ERC, ISBI, Jordan Civil Defense).
 - **Validation Gates:**
   1. Draft creation rejects payloads with empty references (`BadRequestException`).
@@ -195,6 +206,7 @@ Every published version archives its complete canonical content in `content_vers
 ## 10. Automated Test Coverage
 
 The First Aid Center and Clinical Governance Module are verified by 13 comprehensive automated tests in `backend/tests/test_first_aid.py`:
+
 - [x] **Categories Completeness:** All 10 required clinical categories initialized with correct ordering.
 - [x] **Full Clinical Workflow:** `DRAFT` $\to$ `CLINICAL_REVIEW` $\to$ `APPROVED` $\to$ `PUBLISHED`.
 - [x] **Medication Safety:** Immediate rejection of medication dosages and pharmacological prescriptions.

@@ -24,7 +24,9 @@ class RealtimeLocationManager:
 
     def __init__(self) -> None:
         # organization_id -> set of subscription callbacks
-        self._subscribers: dict[uuid.UUID, dict[str, Callable[[dict[str, Any]], Coroutine[Any, Any, None]]]] = {}
+        self._subscribers: dict[
+            uuid.UUID, dict[str, Callable[[dict[str, Any]], Coroutine[Any, Any, None]]]
+        ] = {}
         # responder_profile_id -> last known location cache
         self._last_known_locations: dict[uuid.UUID, dict[str, Any]] = {}
 
@@ -38,7 +40,11 @@ class RealtimeLocationManager:
     ) -> list[dict[str, Any]]:
         """Registers an authorized client subscription and returns last-known locations for replay."""
         # 1. Multi-tenant access verification
-        if not caller.is_system_admin and caller_org_ids is not None and organization_id not in caller_org_ids:
+        if (
+            not caller.is_system_admin
+            and caller_org_ids is not None
+            and organization_id not in caller_org_ids
+        ):
             raise ForbiddenException(
                 f"Cross-organization subscription denied: Not authorized for organization '{organization_id}'.",
                 code=AppErrorCode.CROSS_TENANT_ACCESS_DENIED,
@@ -59,8 +65,14 @@ class RealtimeLocationManager:
                 age = max(0.0, (now_utc - rec_at).total_seconds())
 
                 is_live = loc_data.get("is_on_duty", True) and (age <= LIVE_THRESHOLD_SECONDS)
-                freshness = LocationFreshness.LIVE.value if is_live else (
-                    LocationFreshness.STALE.value if age <= 300.0 else LocationFreshness.OFFLINE.value
+                freshness = (
+                    LocationFreshness.LIVE.value
+                    if is_live
+                    else (
+                        LocationFreshness.STALE.value
+                        if age <= 300.0
+                        else LocationFreshness.OFFLINE.value
+                    )
                 )
 
                 item = {
@@ -123,7 +135,9 @@ class RealtimeLocationManager:
         if responder_profile_id in self._last_known_locations:
             self._last_known_locations[responder_profile_id]["is_on_duty"] = False
             self._last_known_locations[responder_profile_id]["is_live"] = False
-            self._last_known_locations[responder_profile_id]["freshness_status"] = LocationFreshness.OFFLINE.value
+            self._last_known_locations[responder_profile_id]["freshness_status"] = (
+                LocationFreshness.OFFLINE.value
+            )
 
         subs = self._subscribers.get(organization_id, {})
         notified = 0

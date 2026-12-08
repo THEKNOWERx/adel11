@@ -30,25 +30,27 @@ export function Header() {
         {/* Quick Role Switcher (For enterprise testing across all 5 roles) */}
         <div className="hidden lg:flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg text-xs">
           <span className="text-slate-500 px-1 font-medium">{t('تجربة دور:', 'Role:')}</span>
-          {(['system_admin', 'dispatcher', 'medical_supervisor', 'org_admin'] as UserRole[]).map((r) => (
-            <button
-              key={r}
-              onClick={() => switchRole(r)}
-              className={`px-2 py-1 rounded font-medium transition-all ${
-                user?.role === r
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {r === 'system_admin'
-                ? 'Admin'
-                : r === 'dispatcher'
-                ? 'Dispatch'
-                : r === 'medical_supervisor'
-                ? 'Supervisor'
-                : 'Org'}
-            </button>
-          ))}
+          {(['system_admin', 'dispatcher', 'medical_supervisor', 'org_admin'] as UserRole[]).map(
+            (r) => (
+              <button
+                key={r}
+                onClick={() => switchRole(r)}
+                className={`px-2 py-1 rounded font-medium transition-all ${
+                  user?.role === r
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {r === 'system_admin'
+                  ? 'Admin'
+                  : r === 'dispatcher'
+                    ? 'Dispatch'
+                    : r === 'medical_supervisor'
+                      ? 'Supervisor'
+                      : 'Org'}
+              </button>
+            ),
+          )}
         </div>
 
         {/* Language Toggle */}
@@ -72,7 +74,9 @@ export function Header() {
         {/* User Info & Logout */}
         <div className="flex items-center gap-2 ltr:pl-2 rtl:pr-2 border-s border-slate-200">
           <div className="text-end hidden sm:block">
-            <div className="text-xs font-bold text-slate-800">{user?.fullName || 'مسؤول النظام'}</div>
+            <div className="text-xs font-bold text-slate-800">
+              {user?.fullName || 'مسؤول النظام'}
+            </div>
             <div className="text-[10px] text-slate-500">{user?.organizationName}</div>
           </div>
           <Button variant="ghost" size="sm" onClick={logout} title={t('تسجيل الخروج', 'Logout')}>

@@ -27,11 +27,27 @@ interface ChatMessage {
 }
 
 const PRESET_PROMPTS = [
-  { id: 'cpr', title: '🫀 توقف قلب وإنعاش CPR', query: 'شخص فاقد الوعي وما بتنفس، كيف أعمل إنعاش قلبي؟' },
-  { id: 'choking', title: '🌬️ غصة واختناق مفاجئ', query: 'شخص غص بقطعة طعام ومش قادر يتنفس وبيختنق' },
-  { id: 'burns', title: '🔥 حروق زيت أو ماء مغلي', query: 'حرق بالزيت المغلي في المطبخ، شو الإسعاف الصحيح؟' },
+  {
+    id: 'cpr',
+    title: '🫀 توقف قلب وإنعاش CPR',
+    query: 'شخص فاقد الوعي وما بتنفس، كيف أعمل إنعاش قلبي؟',
+  },
+  {
+    id: 'choking',
+    title: '🌬️ غصة واختناق مفاجئ',
+    query: 'شخص غص بقطعة طعام ومش قادر يتنفس وبيختنق',
+  },
+  {
+    id: 'burns',
+    title: '🔥 حروق زيت أو ماء مغلي',
+    query: 'حرق بالزيت المغلي في المطبخ، شو الإسعاف الصحيح؟',
+  },
   { id: 'bleeding', title: '🩸 نزيف حاد ومستمر', query: 'جرح عميق في الساعد ونزيف حاد لا يتوقف' },
-  { id: 'stroke', title: '⚡ اشتباه سكتة دماغية (FAST)', query: 'اعوجاج مفاجئ في الوجه وثقل في اللسان وضعف باليد' },
+  {
+    id: 'stroke',
+    title: '⚡ اشتباه سكتة دماغية (FAST)',
+    query: 'اعوجاج مفاجئ في الوجه وثقل في اللسان وضعف باليد',
+  },
   { id: 'scorpion', title: '🦂 لدغة عقرب أو أفعى', query: 'تعرض شخص للدغة عقرب أصفر في الصحراء' },
 ];
 
@@ -73,7 +89,13 @@ export default function GeminiFirstAidScreen() {
     const q = userQuery.toLowerCase();
     const time = 'الآن';
 
-    if (q.includes('قلب') || q.includes('cpr') || q.includes('إنعاش') || q.includes('وعي') || q.includes('يتنفس')) {
+    if (
+      q.includes('قلب') ||
+      q.includes('cpr') ||
+      q.includes('إنعاش') ||
+      q.includes('وعي') ||
+      q.includes('يتنفس')
+    ) {
       return {
         id: Date.now().toString(),
         sender: 'ai',
@@ -154,7 +176,13 @@ export default function GeminiFirstAidScreen() {
       };
     }
 
-    if (q.includes('سكتة') || q.includes('جلطة') || q.includes('لسان') || q.includes('وجه') || q.includes('fast')) {
+    if (
+      q.includes('سكتة') ||
+      q.includes('جلطة') ||
+      q.includes('لسان') ||
+      q.includes('وجه') ||
+      q.includes('fast')
+    ) {
       return {
         id: Date.now().toString(),
         sender: 'ai',
@@ -296,7 +324,11 @@ export default function GeminiFirstAidScreen() {
         >
           {/* QUICK PROMPT CHIPS */}
           <View style={styles.presetWrap}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 8 }}
+            >
               {PRESET_PROMPTS.map((p) => (
                 <TouchableOpacity
                   key={p.id}
@@ -320,10 +352,7 @@ export default function GeminiFirstAidScreen() {
               return (
                 <View
                   key={m.id}
-                  style={[
-                    styles.messageWrap,
-                    isAi ? styles.messageWrapAi : styles.messageWrapUser,
-                  ]}
+                  style={[styles.messageWrap, isAi ? styles.messageWrapAi : styles.messageWrapUser]}
                 >
                   {isAi && (
                     <View style={styles.aiAvatar}>
@@ -331,12 +360,7 @@ export default function GeminiFirstAidScreen() {
                     </View>
                   )}
 
-                  <View
-                    style={[
-                      styles.messageBubble,
-                      isAi ? styles.aiBubble : styles.userBubble,
-                    ]}
-                  >
+                  <View style={[styles.messageBubble, isAi ? styles.aiBubble : styles.userBubble]}>
                     <Text style={[styles.messageText, isAi ? styles.aiText : styles.userText]}>
                       {m.text}
                     </Text>
@@ -368,10 +392,18 @@ export default function GeminiFirstAidScreen() {
                     {/* Interactive CPR Tool inside chat if mentioned */}
                     {m.hasCprTool && (
                       <View style={styles.cprToolBox}>
-                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                        <View
+                          style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                          }}
+                        >
                           <View>
                             <Text style={styles.cprToolTitle}>مترونوم الإنعاش الصدري المباشر</Text>
-                            <Text style={styles.cprToolSub}>إيقاع 110 ضغطة/دقيقة مع إشارة بصرية</Text>
+                            <Text style={styles.cprToolSub}>
+                              إيقاع 110 ضغطة/دقيقة مع إشارة بصرية
+                            </Text>
                           </View>
                           <Text style={styles.cprCountBig}>{cprCount} / 30</Text>
                         </View>
@@ -398,7 +430,13 @@ export default function GeminiFirstAidScreen() {
                 <View style={styles.aiAvatar}>
                   <Text style={{ fontSize: 14 }}>✨</Text>
                 </View>
-                <View style={[styles.messageBubble, styles.aiBubble, { flexDirection: 'row', alignItems: 'center', gap: 8 }]}>
+                <View
+                  style={[
+                    styles.messageBubble,
+                    styles.aiBubble,
+                    { flexDirection: 'row', alignItems: 'center', gap: 8 },
+                  ]}
+                >
                   <ActivityIndicator size="small" color="#00E5FF" />
                   <Text style={{ color: '#00E5FF', fontSize: 12, fontWeight: '700' }}>
                     جيميناي الإسعافي يحلل الحالة ويجهّز الخطوات...
@@ -432,10 +470,7 @@ export default function GeminiFirstAidScreen() {
               onSubmitEditing={() => handleSendMessage()}
             />
 
-            <TouchableOpacity
-              style={styles.sendBtn}
-              onPress={() => handleSendMessage()}
-            >
+            <TouchableOpacity style={styles.sendBtn} onPress={() => handleSendMessage()}>
               <Text style={styles.sendBtnText}>إرسال</Text>
             </TouchableOpacity>
           </View>
@@ -444,7 +479,10 @@ export default function GeminiFirstAidScreen() {
 
       {/* TAB 2: CERTIFIED PROTOCOLS LIBRARY */}
       {activeTab === 'library' && (
-        <ScrollView contentContainerStyle={styles.libraryScroll} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={styles.libraryScroll}
+          showsVerticalScrollIndicator={false}
+        >
           <View style={styles.libraryBanner}>
             <Text style={styles.libraryBannerTitle}>📚 مكتبة بروتوكولات الدفاع المدني الأردني</Text>
             <Text style={styles.libraryBannerSub}>
@@ -463,7 +501,9 @@ export default function GeminiFirstAidScreen() {
             >
               <View style={{ flex: 1 }}>
                 <Text style={styles.protocolCardTitle}>{item.title}</Text>
-                <Text style={styles.protocolCardDesc}>اضغط لفتح استشارة ذكية مفصلة مع جيميناي الإسعافي</Text>
+                <Text style={styles.protocolCardDesc}>
+                  اضغط لفتح استشارة ذكية مفصلة مع جيميناي الإسعافي
+                </Text>
               </View>
               <Text style={{ fontSize: 20, color: '#00E5FF' }}>←</Text>
             </TouchableOpacity>

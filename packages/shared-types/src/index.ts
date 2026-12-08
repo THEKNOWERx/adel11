@@ -44,11 +44,7 @@ export type EmergencySeverityLevel = 'ESI_1' | 'ESI_2' | 'ESI_3' | 'ESI_4' | 'ES
 
 /** User Role Hierarchy for Role-Based Access Control (RBAC) */
 export type UserRole =
-  | 'citizen'
-  | 'verified_responder'
-  | 'dispatcher'
-  | 'medical_supervisor'
-  | 'system_admin';
+  'citizen' | 'verified_responder' | 'dispatcher' | 'medical_supervisor' | 'system_admin';
 
 /** Standard API Response Envelope */
 export interface ApiResponseEnvelope<T> {
@@ -128,7 +124,7 @@ export interface EmergencyIncident {
   governorate: JordanGovernorate;
   latitude: number;
   longitude: number;
-  status: 'REPORTED' | 'ASSIGNED' | 'DISPATCHED' | 'ON_SCENE' | 'RESOLVED' | 'CANCELLED';
+  status: IncidentOperationalStatus;
   description?: string | null;
   citizenUserId?: string | null;
   assignedResponderId?: string | null;
@@ -238,18 +234,10 @@ export interface PrivacyPreferences {
 
 /** Responder Profession Specialization */
 export type ResponderProfession =
-  | 'PHYSICIAN'
-  | 'NURSE'
-  | 'PARAMEDIC'
-  | 'EMT'
-  | 'CERTIFIED_VOLUNTEER';
+  'PHYSICIAN' | 'NURSE' | 'PARAMEDIC' | 'EMT' | 'CERTIFIED_VOLUNTEER';
 
 /** Responder Credential Verification Status */
-export type ResponderVerificationStatus =
-  | 'PENDING'
-  | 'VERIFIED'
-  | 'SUSPENDED'
-  | 'REJECTED';
+export type ResponderVerificationStatus = 'PENDING' | 'VERIFIED' | 'SUSPENDED' | 'REJECTED';
 
 /** Authorized Healthcare Organization Tenant Type */
 export type OrganizationType =
@@ -327,4 +315,3 @@ export interface ResponderLocationTelemetry {
   isOnDuty: boolean;
   activeIncidentId?: string | null;
 }
-

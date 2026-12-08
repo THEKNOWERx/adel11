@@ -1,7 +1,7 @@
 # MED-RESCUE — Integration Verification & Gateway Report
 
 **Audit Date**: November 21, 2026  
-**Auditor**: Independent Principal Software Engineer & Technical Auditor  
+**Auditor**: Independent Principal Software Engineer & Technical Auditor
 
 This report provides an exhaustive technical audit of all external service integrations, communication gateways, safety barriers, and mock adapters within MED-RESCUE.
 
@@ -9,21 +9,22 @@ This report provides an exhaustive technical audit of all external service integ
 
 ### 1. Integration Status Matrix
 
-| External Integration | Intended Production Role | Current Technical Status | Safety Barrier Active? | Implementation File |
-| :--- | :--- | :--- | :--- | :--- |
-| **Jordan Civil Defense (CDD 911)** | Real-time automated ambulance dispatch | **Simulated / Mocked** (`is_simulated = True`) | **YES (Strict Enforced)** | `backend/app/services/incident_service.py` |
-| **National SMS Gateway (Jordan)** | Verification OTP delivery to citizens (+962) | **Mock Development Provider** (`OTP_MOCK_DEV_CODE = 123456`) | **YES** | `backend/app/api/v1/auth.py`, `core/security.py` |
-| **Firebase Cloud Messaging (FCM)** | Push notifications to Android devices | **Mock Provider / Payload Scrubbing** | **YES** | `backend/app/services/fcm_service.py` |
-| **Apple Push Notification (APNs)** | Push notifications to iOS devices | **Staged (Expo Push Gateway)** | **YES** | `backend/app/services/notification_service.py` |
-| **Ministry of Health (MoH) Registry**| Real-time facility verification & licensing | **Static Seed & CSV Ingestion Engine** | **YES** | `backend/app/services/facility_service.py` |
-| **OpenStreetMap / Mapbox GIS** | Vector tiles and reverse geocoding | **Implemented (Client-side native)** | N/A | `apps/citizen-mobile/app/(tabs)/map.tsx` |
-| **Hospital ED CAD Systems** | Triage handoff and bed pre-notification | **Simulated / Internal State Machine** | **YES** | `backend/app/api/v1/emergency.py` |
+| External Integration                  | Intended Production Role                     | Current Technical Status                                     | Safety Barrier Active?    | Implementation File                              |
+| :------------------------------------ | :------------------------------------------- | :----------------------------------------------------------- | :------------------------ | :----------------------------------------------- |
+| **Jordan Civil Defense (CDD 911)**    | Real-time automated ambulance dispatch       | **Simulated / Mocked** (`is_simulated = True`)               | **YES (Strict Enforced)** | `backend/app/services/incident_service.py`       |
+| **National SMS Gateway (Jordan)**     | Verification OTP delivery to citizens (+962) | **Mock Development Provider** (`OTP_MOCK_DEV_CODE = 123456`) | **YES**                   | `backend/app/api/v1/auth.py`, `core/security.py` |
+| **Firebase Cloud Messaging (FCM)**    | Push notifications to Android devices        | **Mock Provider / Payload Scrubbing**                        | **YES**                   | `backend/app/services/fcm_service.py`            |
+| **Apple Push Notification (APNs)**    | Push notifications to iOS devices            | **Staged (Expo Push Gateway)**                               | **YES**                   | `backend/app/services/notification_service.py`   |
+| **Ministry of Health (MoH) Registry** | Real-time facility verification & licensing  | **Static Seed & CSV Ingestion Engine**                       | **YES**                   | `backend/app/services/facility_service.py`       |
+| **OpenStreetMap / Mapbox GIS**        | Vector tiles and reverse geocoding           | **Implemented (Client-side native)**                         | N/A                       | `apps/citizen-mobile/app/(tabs)/map.tsx`         |
+| **Hospital ED CAD Systems**           | Triage handoff and bed pre-notification      | **Simulated / Internal State Machine**                       | **YES**                   | `backend/app/api/v1/emergency.py`                |
 
 ---
 
 ### 2. Critical Safety Barriers Analysis
 
 #### A. Emergency Dispatch Safety Guardrail
+
 - **Architectural Policy**: Under no circumstances may an automated API call send a synthetic alert to Jordan's live 911 system or dispatch a real ambulance without written, legally binding authorization from the Civil Defense Directorate.
 - **Code Enforcement**:
   ```python
@@ -38,6 +39,7 @@ This report provides an exhaustive technical audit of all external service integ
 - **Auditor Verification**: Verified in `test_incident_management.py::test_simulation_safeguard_and_source_classification` and `test_failure_recovery.py`. The backend guarantees that simulated incidents are segregated, watermarked, and never broadcast to real emergency dispatch channels.
 
 #### B. Medical Privacy Scrubbing on Push Gateways
+
 - **Architectural Policy**: Push notification payloads pass through third-party servers (Google/Apple). Under Jordan PDPL 2023, sensitive health data must never be visible to intermediate infrastructure.
 - **Code Enforcement**:
   ```python
@@ -50,6 +52,7 @@ This report provides an exhaustive technical audit of all external service integ
 - **Auditor Verification**: Verified in `test_notifications_realtime.py::test_fcm_medical_payload_sanitization`. The payload scrubber systematically redacts acute condition keywords (e.g., cardiac arrest, seizure, hemorrhage) and phone numbers, substituting neutral bilingual operational notifications (e.g., "تحديث بخصوص البلاغ / Incident status update").
 
 #### C. SMS Gateway & OTP Mock Guardrail
+
 - **Architectural Policy**: In development and test environments, live telecom SMS gateways must not be triggered to prevent spam and cost accumulation.
 - **Code Enforcement**:
   ```python

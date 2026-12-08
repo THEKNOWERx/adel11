@@ -99,7 +99,13 @@ class FacilityCorrectionPayload(BaseModel):
     @field_validator("operating_status")
     @classmethod
     def validate_operating_status(cls, v: str | None) -> str | None:
-        if v and v not in {"NORMAL", "HIGH_DEMAND", "CRITICAL_DIVERT", "CLOSED_TEMPORARY", "UNVERIFIED"}:
+        if v and v not in {
+            "NORMAL",
+            "HIGH_DEMAND",
+            "CRITICAL_DIVERT",
+            "CLOSED_TEMPORARY",
+            "UNVERIFIED",
+        }:
             raise ValueError(f"Invalid operating status: '{v}'")
         return v
 

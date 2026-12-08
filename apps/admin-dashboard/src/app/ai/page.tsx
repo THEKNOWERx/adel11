@@ -5,7 +5,7 @@ import { ConsoleHeader } from '../../components/layout/ConsoleHeader';
 
 export default function AiTriagePage() {
   const [inputText, setInputText] = useState(
-    'رجل في الستين سقط فجأة ويشكو من ألم شديد وضغط في الصدر يمتد للذراع الأيسر ولا يستطيع التقاط أنفاسه'
+    'رجل في الستين سقط فجأة ويشكو من ألم شديد وضغط في الصدر يمتد للذراع الأيسر ولا يستطيع التقاط أنفاسه',
   );
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
@@ -78,7 +78,9 @@ export default function AiTriagePage() {
               }}
               className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#00E5FF] to-[#0D9488] text-[#080D1A] font-extrabold text-sm shadow-lg shadow-[#00E5FF]/20 hover:opacity-95 transition"
             >
-              {isAnalyzing ? 'جاري التحليل السريري...' : 'تشغيل محرك الفرز واستخراج مؤشرات الخطر ⚡'}
+              {isAnalyzing
+                ? 'جاري التحليل السريري...'
+                : 'تشغيل محرك الفرز واستخراج مؤشرات الخطر ⚡'}
             </button>
           </div>
 
@@ -93,7 +95,9 @@ export default function AiTriagePage() {
 
             {/* Extracted Danger Signs */}
             <div>
-              <span className="text-xs font-bold text-slate-300 block mb-2">مؤشرات الخطر الحرج المكتشفة:</span>
+              <span className="text-xs font-bold text-slate-300 block mb-2">
+                مؤشرات الخطر الحرج المكتشفة:
+              </span>
               <div className="flex flex-wrap gap-2">
                 <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#FF2A55]/20 text-[#FF2A55] border border-[#FF2A55]/40">
                   ⚠️ ألم شديد وضغط في الصدر
@@ -112,11 +116,15 @@ export default function AiTriagePage() {
 
             {/* Category Probability Bars */}
             <div className="space-y-3">
-              <span className="text-xs font-bold text-slate-300 block">التوزيع الاحتمالي للتشخيص الأولي:</span>
-              
+              <span className="text-xs font-bold text-slate-300 block">
+                التوزيع الاحتمالي للتشخيص الأولي:
+              </span>
+
               <div className="space-y-1">
                 <div className="flex justify-between text-xs">
-                  <span className="text-white font-bold">طارئ قلبي وعائي (متلازمة الشريان التاجي الحادة ACS)</span>
+                  <span className="text-white font-bold">
+                    طارئ قلبي وعائي (متلازمة الشريان التاجي الحادة ACS)
+                  </span>
                   <span className="font-mono text-[#FF2A55] font-bold">88%</span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-[#080D1A] overflow-hidden">
@@ -139,15 +147,21 @@ export default function AiTriagePage() {
             <div className="bg-[#080D1A] border border-[#1E293B] rounded-2xl p-4 text-xs space-y-2">
               <span className="font-bold text-[#10B981] block">التوصية الميدانية للعمليات:</span>
               <p className="text-slate-300 leading-relaxed">
-                توجيه مسعف متقدم يحمل جهاز صدمات كهربائية (AED) وحقيبة إنعاش فوراً، مع إشعار وحدة عناية حثيثة متقدمة من الدفاع المدني (ALS).
+                توجيه مسعف متقدم يحمل جهاز صدمات كهربائية (AED) وحقيبة إنعاش فوراً، مع إشعار وحدة
+                عناية حثيثة متقدمة من الدفاع المدني (ALS).
               </p>
             </div>
 
             {/* Safety Disclaimers */}
             <div className="p-3 rounded-xl bg-amber-950/40 border border-amber-800/40 text-[11px] text-amber-200 space-y-1">
-              <p>🛡️ <strong>ضمانات السلامة:</strong></p>
+              <p>
+                🛡️ <strong>ضمانات السلامة:</strong>
+              </p>
               <p>1. الذكاء الاصطناعي لا يؤخر أبداً إرسال دورية الدفاع المدني 911.</p>
-              <p>2. لا يقوم النظام بتشخيص نهائي أو وصف أدوية، بل يفرز درجة الخطورة وفق بروتوكولات الطوارئ.</p>
+              <p>
+                2. لا يقوم النظام بتشخيص نهائي أو وصف أدوية، بل يفرز درجة الخطورة وفق بروتوكولات
+                الطوارئ.
+              </p>
             </div>
           </div>
         </div>

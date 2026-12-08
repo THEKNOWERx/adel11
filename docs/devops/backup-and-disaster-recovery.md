@@ -1,4 +1,5 @@
 # MED-RESCUE Jordan: Backup & Disaster Recovery Runbook
+
 **Business Continuity, High Availability, and Data Protection Procedures**
 
 > **Regulatory Compliance**: Jordan Personal Data Protection Law (PDPL) No. 24 of 2023  
@@ -11,11 +12,11 @@
 
 In the event of an infrastructure catastrophe, database corruption, or regional cloud disruption, the MED-RESCUE platform adheres to strict recovery bounds:
 
-| Metric | Target SLA | Operational Implementation |
-| :--- | :---: | :--- |
-| **Recovery Point Objective (RPO)** | **$\le 1\text{ hour}$** | Continuous WAL archiving (Point-In-Time Recovery) combined with daily full backups at 02:00 Asia/Amman. Maximum data loss in a worst-case disaster is bounded to $< 60\text{ minutes}$. |
-| **Recovery Time Objective (RTO)** | **$\le 15\text{ minutes}$** | Automated container provisioning and parallel pg_restore pipeline restores full production state within 15 minutes of disaster declaration. |
-| **Backup Integrity Rate** | **$100.0\%$** | Automated CI verification testing via `scripts/restore_test.sh` on every release. |
+| Metric                             |         Target SLA          | Operational Implementation                                                                                                                                                              |
+| :--------------------------------- | :-------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Recovery Point Objective (RPO)** |   **$\le 1\text{ hour}$**   | Continuous WAL archiving (Point-In-Time Recovery) combined with daily full backups at 02:00 Asia/Amman. Maximum data loss in a worst-case disaster is bounded to $< 60\text{ minutes}$. |
+| **Recovery Time Objective (RTO)**  | **$\le 15\text{ minutes}$** | Automated container provisioning and parallel pg_restore pipeline restores full production state within 15 minutes of disaster declaration.                                             |
+| **Backup Integrity Rate**          |        **$100.0\%$**        | Automated CI verification testing via `scripts/restore_test.sh` on every release.                                                                                                       |
 
 ---
 
@@ -26,11 +27,11 @@ graph TD
     PG["PostgreSQL 16 + PostGIS Engine"] -->|Daily 02:00 pg_dump -Fc| Raw["Compressed Dump Archive"]
     Raw -->|OpenSSL PBKDF2| Enc["AES-256-CBC Encrypted Archive"]
     Enc -->|sha256sum| Hash["SHA-256 Checksum Manifest"]
-    
+
     Enc & Hash --> Local["Local Staging Volume (/var/backups)"]
     Local -->|TLS 1.3 / KMS SSE| S3_Daily["Primary Cloud Storage (Amman S3 Bucket)"]
     S3_Daily -->|Cross-Region Replication| S3_DR["Disaster Recovery Storage (Aqaba Vault Bucket)"]
-    
+
     subgraph "Retention Policy"
         R1["7 Daily Backups"]
         R2["4 Weekly Backups"]
@@ -40,6 +41,7 @@ graph TD
 ```
 
 ### 2.1 Encryption & Checksum Integrity
+
 - Backups are encrypted before leaving the database host using **AES-256-CBC** with PBKDF2 key derivation ($100,000$ iterations).
 - A corresponding `.sha256` manifest is generated for every archive to detect accidental corruption or malicious tampering.
 - Backup storage buckets enforce **WORM (Write Once, Read Many) Object Lock** with compliance mode for 30 days to prevent ransomware tampering.
@@ -49,6 +51,7 @@ graph TD
 ## 3. Disaster Recovery Scenarios & Action Playbooks
 
 ### Playbook DR-01: Accidental Table Drop or Data Corruption
+
 - **Trigger**: Database administrator error, faulty migration, or partial logical table loss.
 - **Recovery Procedure**:
   1. Isolate the database by pausing external writes via PgBouncer:
@@ -72,6 +75,7 @@ graph TD
 ---
 
 ### Playbook DR-02: Complete Data Center / Cloud Region Outage
+
 - **Trigger**: Primary cloud data center in Amman experiences power grid or network fiber collapse.
 - **Recovery Procedure**:
   1. Declare Level 1 Disaster; activate Secondary Regional Cluster (Aqaba DR Facility).
@@ -101,6 +105,7 @@ graph TD
 To ensure backups are never silently corrupt, the `scripts/restore_test.sh` utility is executed automatically in the weekly CI pipeline (`.github/workflows/security-scan.yml`).
 
 The automated test verifies:
+
 - [x] **File Checksum Validity**: Zero byte changes or tampering detected.
 - [x] **Decryption Verification**: AES-256 key decrypts dump archive cleanly.
 - [x] **PostGIS Spatial Integrity**: `ST_IsValid(geom)` returns true for 100% of healthcare facility coordinates.

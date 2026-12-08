@@ -210,7 +210,10 @@ class FacilityService:
         cls.validate_coordinates(latitude, longitude)
 
         if radius_km <= 0 or radius_km > 100:
-            raise BadRequestException("Search radius must be between 0.5 km and 100 km.", code=AppErrorCode.VALIDATION_ERROR)
+            raise BadRequestException(
+                "Search radius must be between 0.5 km and 100 km.",
+                code=AppErrorCode.VALIDATION_ERROR,
+            )
 
         if not db:
             return []
@@ -242,7 +245,9 @@ class FacilityService:
         # Calculate exact Haversine distance and filter strictly within radius
         nearby_results: list[tuple[float, HealthcareFacilitySummary]] = []
         for facility in candidates:
-            dist = haversine_distance_km(latitude, longitude, float(facility.latitude), float(facility.longitude))
+            dist = haversine_distance_km(
+                latitude, longitude, float(facility.latitude), float(facility.longitude)
+            )
             if dist <= radius_km:
                 summary = cls._build_facility_summary(facility, distance_km=dist)
                 nearby_results.append((dist, summary))
@@ -262,7 +267,9 @@ class FacilityService:
     ) -> list[HealthcareFacilitySummary]:
         """Performs bilingual fuzzy search across Arabic and English facility attributes."""
         if not query or len(query.strip()) < 2:
-            raise BadRequestException("Search query must be at least 2 characters.", code=AppErrorCode.VALIDATION_ERROR)
+            raise BadRequestException(
+                "Search query must be at least 2 characters.", code=AppErrorCode.VALIDATION_ERROR
+            )
 
         if not db:
             return []
@@ -304,7 +311,9 @@ class FacilityService:
     ) -> HealthcareFacilityDetail:
         """Retrieves comprehensive facility details with operating hours and clinical services."""
         if not db:
-            raise NotFoundException(f"Facility '{facility_id}' not found.", code=AppErrorCode.NOT_FOUND)
+            raise NotFoundException(
+                f"Facility '{facility_id}' not found.", code=AppErrorCode.NOT_FOUND
+            )
 
         stmt = (
             select(HealthcareFacility)
@@ -320,7 +329,9 @@ class FacilityService:
         facility = result.scalar_one_or_none()
 
         if not facility:
-            raise NotFoundException(f"Healthcare facility '{facility_id}' not found.", code=AppErrorCode.NOT_FOUND)
+            raise NotFoundException(
+                f"Healthcare facility '{facility_id}' not found.", code=AppErrorCode.NOT_FOUND
+            )
 
         return cls._build_facility_detail(facility)
 
@@ -397,9 +408,15 @@ class FacilityService:
         if facility.verification_records:
             latest_verification = max(facility.verification_records, key=lambda v: v.created_at)
 
-        last_verified_at = latest_verification.created_at if latest_verification else facility.updated_at
+        last_verified_at = (
+            latest_verification.created_at if latest_verification else facility.updated_at
+        )
         freshness = evaluate_freshness(last_verified_at, facility.is_verified)
-        source = latest_verification.verification_source if latest_verification else "Jordan Ministry of Health Registry"
+        source = (
+            latest_verification.verification_source
+            if latest_verification
+            else "Jordan Ministry of Health Registry"
+        )
 
         return HealthcareFacilitySummary(
             id=facility.id,

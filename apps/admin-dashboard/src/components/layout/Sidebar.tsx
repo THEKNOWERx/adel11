@@ -15,23 +15,73 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { href: '/overview', labelAr: 'نظرة عامة والعمليات', labelEn: 'Overview & Operations', icon: '📊' },
-  { href: '/incidents', labelAr: 'إدارة البلاغات الإسعافية', labelEn: 'Incident Management', icon: '🚨' },
+  {
+    href: '/overview',
+    labelAr: 'نظرة عامة والعمليات',
+    labelEn: 'Overview & Operations',
+    icon: '📊',
+  },
+  {
+    href: '/incidents',
+    labelAr: 'إدارة البلاغات الإسعافية',
+    labelEn: 'Incident Management',
+    icon: '🚨',
+  },
   { href: '/map', labelAr: 'الخريطة الميدانية المباشرة', labelEn: 'Operational Map', icon: '🗺️' },
-  { href: '/responders', labelAr: 'المستجيبون الميدانيون', labelEn: 'Responder Management', icon: '🚑' },
-  { href: '/organizations', labelAr: 'الجهات والمنظمات', labelEn: 'Organizations', icon: '🏢', requiredRoles: ['system_admin', 'org_admin'] },
-  { href: '/facilities', labelAr: 'المنشآت والمستشفيات', labelEn: 'Healthcare Facilities', icon: '🏥' },
-  { href: '/medical-content', labelAr: 'مراجعة المحتوى السريري', labelEn: 'Clinical Content Review', icon: '🩺', requiredRoles: ['system_admin', 'medical_supervisor'] },
-  { href: '/users', labelAr: 'المستخدمون والصلاحيات', labelEn: 'User Management', icon: '👥', requiredRoles: ['system_admin'] },
+  {
+    href: '/responders',
+    labelAr: 'المستجيبون الميدانيون',
+    labelEn: 'Responder Management',
+    icon: '🚑',
+  },
+  {
+    href: '/organizations',
+    labelAr: 'الجهات والمنظمات',
+    labelEn: 'Organizations',
+    icon: '🏢',
+    requiredRoles: ['system_admin', 'org_admin'],
+  },
+  {
+    href: '/facilities',
+    labelAr: 'المنشآت والمستشفيات',
+    labelEn: 'Healthcare Facilities',
+    icon: '🏥',
+  },
+  {
+    href: '/medical-content',
+    labelAr: 'مراجعة المحتوى السريري',
+    labelEn: 'Clinical Content Review',
+    icon: '🩺',
+    requiredRoles: ['system_admin', 'medical_supervisor'],
+  },
+  {
+    href: '/users',
+    labelAr: 'المستخدمون والصلاحيات',
+    labelEn: 'User Management',
+    icon: '👥',
+    requiredRoles: ['system_admin'],
+  },
   { href: '/reports', labelAr: 'التقارير الإحصائية', labelEn: 'Analytics & Reports', icon: '📈' },
-  { href: '/audit-logs', labelAr: 'سجلات التدقيق الأمني', labelEn: 'Audit Logs', icon: '⚖️', requiredRoles: ['system_admin', 'medical_supervisor'] },
-  { href: '/security-events', labelAr: 'أحداث الأمان والحماية', labelEn: 'Security Events', icon: '🛡️', requiredRoles: ['system_admin'] },
+  {
+    href: '/audit-logs',
+    labelAr: 'سجلات التدقيق الأمني',
+    labelEn: 'Audit Logs',
+    icon: '⚖️',
+    requiredRoles: ['system_admin', 'medical_supervisor'],
+  },
+  {
+    href: '/security-events',
+    labelAr: 'أحداث الأمان والحماية',
+    labelEn: 'Security Events',
+    icon: '🛡️',
+    requiredRoles: ['system_admin'],
+  },
   { href: '/settings', labelAr: 'إعدادات المنظومة', labelEn: 'System Settings', icon: '⚙️' },
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
-  const { t, isRTL } = useLanguage();
+  const { t } = useLanguage();
   const { user, hasRole } = useAuth();
 
   return (
@@ -53,9 +103,7 @@ export function Sidebar() {
       <div className="mx-4 my-3 p-3 rounded-lg bg-slate-900/70 border border-slate-800 text-xs">
         <div className="flex items-center justify-between text-slate-400 mb-1">
           <span>{t('الدور العملياتي:', 'Active Role:')}</span>
-          <span className="font-semibold text-emerald-400 uppercase">
-            {user?.role || 'Guest'}
-          </span>
+          <span className="font-semibold text-emerald-400 uppercase">{user?.role || 'Guest'}</span>
         </div>
         <div className="text-[11px] text-slate-400 truncate">
           {user?.organizationName || 'Ministry of Health'}
@@ -70,7 +118,8 @@ export function Sidebar() {
             return null;
           }
 
-          const isActive = pathname === item.href || (item.href !== '/overview' && pathname.startsWith(item.href));
+          const isActive =
+            pathname === item.href || (item.href !== '/overview' && pathname.startsWith(item.href));
 
           return (
             <Link

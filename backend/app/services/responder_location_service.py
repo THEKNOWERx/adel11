@@ -70,10 +70,7 @@ class ResponderLocationService:
         db: AsyncSession,
     ) -> ResponderProfile:
         """Retrieves and verifies active responder profile."""
-        stmt = (
-            select(ResponderProfile)
-            .where(ResponderProfile.user_id == user_id)
-        )
+        stmt = select(ResponderProfile).where(ResponderProfile.user_id == user_id)
         profile = (await db.execute(stmt)).scalar_one_or_none()
         if not profile:
             raise NotFoundException(
@@ -130,12 +127,9 @@ class ResponderLocationService:
         scheduled_end_at = now_utc + timedelta(hours=payload.shift_duration_hours)
 
         # 4. Close any existing dangling active sessions for this responder
-        prev_stmt = (
-            select(DutySession)
-            .where(
-                DutySession.responder_profile_id == profile.id,
-                DutySession.status == DutySessionStatus.ACTIVE.value,
-            )
+        prev_stmt = select(DutySession).where(
+            DutySession.responder_profile_id == profile.id,
+            DutySession.status == DutySessionStatus.ACTIVE.value,
         )
         prev_sessions = (await db.execute(prev_stmt)).scalars().all()
         for prev in prev_sessions:
@@ -293,10 +287,14 @@ class ResponderLocationService:
         duty_session = await cls.get_active_duty_session(profile.id, db)
         if not duty_session:
             # Check if there is an expired duty session
-            expired_stmt = select(DutySession).where(
-                DutySession.responder_profile_id == profile.id,
-                DutySession.status == DutySessionStatus.EXPIRED.value,
-            ).order_by(DutySession.scheduled_end_at.desc())
+            expired_stmt = (
+                select(DutySession)
+                .where(
+                    DutySession.responder_profile_id == profile.id,
+                    DutySession.status == DutySessionStatus.EXPIRED.value,
+                )
+                .order_by(DutySession.scheduled_end_at.desc())
+            )
             recent_expired = (await db.execute(expired_stmt)).scalars().first()
             if recent_expired:
                 raise ForbiddenException(
@@ -435,7 +433,10 @@ class ResponderLocationService:
                 # Check user organization membership
                 member_stmt = (
                     select(OrganizationMember.organization_id)
-                    .where(OrganizationMember.user_id == profile.user_id, OrganizationMember.is_active.is_(True))
+                    .where(
+                        OrganizationMember.user_id == profile.user_id,
+                        OrganizationMember.is_active.is_(True),
+                    )
                     .limit(1)
                 )
                 org_id = (await db.execute(member_stmt)).scalar_one_or_none()
@@ -533,10 +534,7 @@ class ResponderLocationService:
         now_utc = datetime.now(UTC)
         cutoff_time = now_utc - timedelta(hours=retention_hours)
 
-        del_stmt = (
-            delete(ResponderLocation)
-            .where(ResponderLocation.recorded_at < cutoff_time)
-        )
+        del_stmt = delete(ResponderLocation).where(ResponderLocation.recorded_at < cutoff_time)
         result = await db.execute(del_stmt)
         deleted_count = getattr(result, "rowcount", 0) or 0
 
@@ -593,7 +591,10 @@ class ResponderLocationService:
             if not org_id:
                 member_stmt = (
                     select(OrganizationMember.organization_id)
-                    .where(OrganizationMember.user_id == profile.user_id, OrganizationMember.is_active.is_(True))
+                    .where(
+                        OrganizationMember.user_id == profile.user_id,
+                        OrganizationMember.is_active.is_(True),
+                    )
                     .limit(1)
                 )
                 org_id = (await db.execute(member_stmt)).scalar_one_or_none()
@@ -639,18 +640,20 @@ class ResponderLocationService:
 
         results = []
         for loc in locations:
-            results.append(ResponderLocationResponse(
-                responder_profile_id=loc.responder_profile_id,
-                latitude=float(loc.latitude),
-                longitude=float(loc.longitude),
-                accuracy_meters=float(loc.accuracy_meters) if loc.accuracy_meters else None,
-                speed_kmh=float(loc.speed_kmh) if loc.speed_kmh else None,
-                bearing_degrees=float(loc.bearing_degrees) if loc.bearing_degrees else None,
-                recorded_at=loc.recorded_at,
-                is_live=False,
-                freshness_status=LocationFreshness.OFFLINE,
-                age_seconds=0.0,
-                incident_id=loc.incident_id,
-                duty_session_id=loc.duty_session_id,
-            ))
+            results.append(
+                ResponderLocationResponse(
+                    responder_profile_id=loc.responder_profile_id,
+                    latitude=float(loc.latitude),
+                    longitude=float(loc.longitude),
+                    accuracy_meters=float(loc.accuracy_meters) if loc.accuracy_meters else None,
+                    speed_kmh=float(loc.speed_kmh) if loc.speed_kmh else None,
+                    bearing_degrees=float(loc.bearing_degrees) if loc.bearing_degrees else None,
+                    recorded_at=loc.recorded_at,
+                    is_live=False,
+                    freshness_status=LocationFreshness.OFFLINE,
+                    age_seconds=0.0,
+                    incident_id=loc.incident_id,
+                    duty_session_id=loc.duty_session_id,
+                )
+            )
         return results

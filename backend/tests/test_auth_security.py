@@ -16,12 +16,14 @@ Tests:
 13. Password, token, and sensitive data non-exposure.
 """
 
-from contextlib import contextmanager
-from datetime import datetime, timedelta, timezone
 import uuid
+from contextlib import contextmanager
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
+
 from app.core.config import settings
 from app.core.errors import (
     AppErrorCode,
@@ -32,10 +34,8 @@ from app.core.errors import (
 from app.core.rate_limit import rate_limiter
 from app.core.security import (
     create_access_token,
-    create_refresh_token,
     decode_token,
     hash_national_id,
-    hash_token,
     mask_national_id,
     normalize_jordan_phone,
 )
@@ -107,11 +107,11 @@ def test_registration_abuse_and_cooldown():
 def test_invalid_phone_formats_rejected():
     """Rejects non-Jordanian phone numbers and malformed strings."""
     invalid_phones = [
-        "+15551234567",       # US Number
-        "+447911123456",      # UK Number
-        "065551234",          # Jordan landline (not mobile)
+        "+15551234567",  # US Number
+        "+447911123456",  # UK Number
+        "065551234",  # Jordan landline (not mobile)
         "not-a-phone",
-        "0761234567",         # Invalid Jordan prefix (only 77, 78, 79 valid)
+        "0761234567",  # Invalid Jordan prefix (only 77, 78, 79 valid)
     ]
     for p in invalid_phones:
         with pytest.raises(ValueError):
@@ -151,7 +151,11 @@ def test_otp_brute_force_lockout():
         assert exc3.value.code == AppErrorCode.MAX_ATTEMPTS_EXCEEDED.value
 
         # Attempt 4: Even with the CORRECT OTP code, verification must remain locked out!
-        correct_otp = settings.OTP_MOCK_DEV_CODE if (settings.DEBUG and settings.APP_ENV in ("local", "development")) else "123456"
+        correct_otp = (
+            settings.OTP_MOCK_DEV_CODE
+            if (settings.DEBUG and settings.APP_ENV in ("local", "development"))
+            else "123456"
+        )
         payload_correct = OtpVerifyPayload(
             phone=phone,
             otp=correct_otp,
@@ -175,7 +179,7 @@ def test_expired_otp_reuse():
         # Simulate expiration by moving expires_at to the past
         record = rate_limiter.get_otp_record(phone)
         assert record is not None
-        past_time = datetime.now(timezone.utc) - timedelta(minutes=1)
+        past_time = datetime.now(UTC) - timedelta(minutes=1)
         rate_limiter._otp_records[phone] = record._replace(expires_at=past_time)
 
         payload = OtpVerifyPayload(
@@ -220,10 +224,16 @@ def test_session_invalidation_on_logout():
         phone = "+962795556677"
         client_ip = "10.0.0.4"
         run_coro(AuthService.request_otp(OtpRequestPayload(phone=phone), client_ip))
-        auth_res = run_coro(AuthService.verify_otp(
-            OtpVerifyPayload(phone=phone, otp=settings.OTP_MOCK_DEV_CODE, device_fingerprint="device-fp-logout-1"),
-            db,
-        ))
+        auth_res = run_coro(
+            AuthService.verify_otp(
+                OtpVerifyPayload(
+                    phone=phone,
+                    otp=settings.OTP_MOCK_DEV_CODE,
+                    device_fingerprint="device-fp-logout-1",
+                ),
+                db,
+            )
+        )
 
         # Decode refresh token to get session_id
         claims = decode_token(auth_res.refresh_token, expected_type="refresh")
@@ -292,28 +302,40 @@ def test_refresh_token_rotation_and_replay_detection():
         phone = "+962798889900"
         client_ip = "10.0.0.6"
         run_coro(AuthService.request_otp(OtpRequestPayload(phone=phone), client_ip))
-        auth1 = run_coro(AuthService.verify_otp(
-            OtpVerifyPayload(phone=phone, otp=settings.OTP_MOCK_DEV_CODE, device_fingerprint="fp-rotation-test"),
-            db,
-        ))
+        auth1 = run_coro(
+            AuthService.verify_otp(
+                OtpVerifyPayload(
+                    phone=phone,
+                    otp=settings.OTP_MOCK_DEV_CODE,
+                    device_fingerprint="fp-rotation-test",
+                ),
+                db,
+            )
+        )
 
         t1_refresh = auth1.refresh_token
 
         # Step 1: Legitimate rotation -> Token 1 used to obtain Token 2
-        refresh_payload = RefreshTokenPayload(refresh_token=t1_refresh, device_fingerprint="fp-rotation-test")
+        refresh_payload = RefreshTokenPayload(
+            refresh_token=t1_refresh, device_fingerprint="fp-rotation-test"
+        )
         auth2 = run_coro(AuthService.refresh_tokens(refresh_payload, db))
         t2_refresh = auth2.refresh_token
         assert t1_refresh != t2_refresh
 
         # Step 2: Malicious Actor replays Token 1 (already rotated)
-        replay_payload = RefreshTokenPayload(refresh_token=t1_refresh, device_fingerprint="fp-rotation-test")
+        replay_payload = RefreshTokenPayload(
+            refresh_token=t1_refresh, device_fingerprint="fp-rotation-test"
+        )
         with pytest.raises(UnauthorizedException) as exc:
             run_coro(AuthService.refresh_tokens(replay_payload, db))
         assert exc.value.code == AppErrorCode.TOKEN_REPLAY_DETECTED.value
 
         # Step 3: Replay attack triggered EMERGENCY REVOCATION of all active sessions!
         # Even Token 2 must now be revoked!
-        t2_payload = RefreshTokenPayload(refresh_token=t2_refresh, device_fingerprint="fp-rotation-test")
+        t2_payload = RefreshTokenPayload(
+            refresh_token=t2_refresh, device_fingerprint="fp-rotation-test"
+        )
         with pytest.raises(UnauthorizedException) as exc2:
             run_coro(AuthService.refresh_tokens(t2_payload, db))
         assert exc2.value.code == AppErrorCode.TOKEN_REPLAY_DETECTED.value
@@ -348,11 +370,15 @@ def test_tampered_jwt_signature_rejected():
     """Attacker modifying JWT payload to inject 'system_admin' role fails signature check."""
     user_id = str(uuid.uuid4())
     session_id = str(uuid.uuid4())
-    token = create_access_token(user_id=user_id, roles=["citizen"], permissions=[], session_id=session_id)
+    token = create_access_token(
+        user_id=user_id, roles=["citizen"], permissions=[], session_id=session_id
+    )
 
     # Tamper with token payload (swap 'citizen' with 'system_admin' in base64)
     parts = token.split(".")
-    tampered_token = f"{parts[0]}.eyJzdWIiOiJ7dXNlcl9pZH0iLCJyb2xlcyI6WyJzeXN0ZW1fYWRtaW4iXX0.{parts[2]}"
+    tampered_token = (
+        f"{parts[0]}.eyJzdWIiOiJ7dXNlcl9pZH0iLCJyb2xlcyI6WyJzeXN0ZW1fYWRtaW4iXX0.{parts[2]}"
+    )
 
     with pytest.raises(UnauthorizedException) as exc:
         decode_token(tampered_token, expected_type="access")
@@ -365,8 +391,12 @@ def test_tampered_jwt_signature_rejected():
 def test_cross_organization_access_blocked():
     """Tenant isolation: Admin of Org A cannot access private data of Org B."""
     with provide_test_db() as db:
-        org_a = Organization(name_ar="مستشفى أ", name_en="Hospital A", org_type="PRIVATE_HOSPITAL", code="HOSP_A")
-        org_b = Organization(name_ar="مستشفى ب", name_en="Hospital B", org_type="PRIVATE_HOSPITAL", code="HOSP_B")
+        org_a = Organization(
+            name_ar="مستشفى أ", name_en="Hospital A", org_type="PRIVATE_HOSPITAL", code="HOSP_A"
+        )
+        org_b = Organization(
+            name_ar="مستشفى ب", name_en="Hospital B", org_type="PRIVATE_HOSPITAL", code="HOSP_B"
+        )
         db.add_all([org_a, org_b])
         db.flush()
 
@@ -375,7 +405,9 @@ def test_cross_organization_access_blocked():
         db.flush()
 
         # User A is member of Org A ONLY
-        member_a = OrganizationMember(organization_id=org_a.id, user_id=user_a.id, membership_role="ADMIN")
+        member_a = OrganizationMember(
+            organization_id=org_a.id, user_id=user_a.id, membership_role="ADMIN"
+        )
         db.add(member_a)
         db.commit()
 
@@ -399,7 +431,9 @@ def test_cross_organization_access_blocked():
 def test_system_admin_cross_tenant_operational_override():
     """System Administrator possesses global operational override across organizations."""
     with provide_test_db() as db:
-        org = Organization(name_ar="مستشفى ج", name_en="Hospital C", org_type="MINISTRY_OF_HEALTH", code="HOSP_C")
+        org = Organization(
+            name_ar="مستشفى ج", name_en="Hospital C", org_type="MINISTRY_OF_HEALTH", code="HOSP_C"
+        )
         db.add(org)
         db.commit()
 
@@ -537,10 +571,16 @@ def test_zero_exposure_of_passwords_and_hashes():
     with provide_test_db() as db:
         phone = "+962791239999"
         run_coro(AuthService.request_otp(OtpRequestPayload(phone=phone), "10.0.0.99"))
-        auth_res = run_coro(AuthService.verify_otp(
-            OtpVerifyPayload(phone=phone, otp=settings.OTP_MOCK_DEV_CODE, device_fingerprint="fp-privacy-test"),
-            db,
-        ))
+        auth_res = run_coro(
+            AuthService.verify_otp(
+                OtpVerifyPayload(
+                    phone=phone,
+                    otp=settings.OTP_MOCK_DEV_CODE,
+                    device_fingerprint="fp-privacy-test",
+                ),
+                db,
+            )
+        )
 
         profile_dict = auth_res.user.model_dump()
         assert "password_hash" not in profile_dict

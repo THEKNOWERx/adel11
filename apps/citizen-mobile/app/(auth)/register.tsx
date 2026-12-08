@@ -15,10 +15,9 @@ import { router } from 'expo-router';
 import { useTheme, PrimaryButton, AppHeader } from '@med-rescue/ui-components';
 import { useAuth } from '../../src/auth/AuthContext';
 import { CitizenRegistrationSchema } from '../../src/validation/authSchemas';
-import { callEmergencyCivilDefense } from '../../src/services/phoneDialer';
 
 export default function RegisterScreen() {
-  const { tokens, t, isRTL } = useTheme();
+  const { t, isRTL } = useTheme();
   const { requestOtp } = useAuth();
 
   const [fullName, setFullName] = useState('');
@@ -104,7 +103,11 @@ export default function RegisterScreen() {
                 {t('الاسم الكامل (رباعي)', 'Full Name')}
               </Text>
               <TextInput
-                style={[styles.input, errors['fullName'] ? styles.inputError : null, { textAlign: isRTL ? 'right' : 'left' }]}
+                style={[
+                  styles.input,
+                  errors['fullName'] ? styles.inputError : null,
+                  { textAlign: isRTL ? 'right' : 'left' },
+                ]}
                 placeholder={t('مثال: أحمد محمد علي السعيد', 'e.g. Ahmad Mohammad Al-Saeed')}
                 value={fullName}
                 onChangeText={setFullName}
@@ -118,13 +121,19 @@ export default function RegisterScreen() {
                 {t('رقم الهاتف الخلوي الأردني', 'Jordan Mobile Phone Number')}
               </Text>
               <TextInput
-                style={[styles.input, errors['phoneNumber'] ? styles.inputError : null, { textAlign: isRTL ? 'right' : 'left' }]}
+                style={[
+                  styles.input,
+                  errors['phoneNumber'] ? styles.inputError : null,
+                  { textAlign: isRTL ? 'right' : 'left' },
+                ]}
                 placeholder="07XXXXXXXX"
                 keyboardType="phone-pad"
                 value={phoneNumber}
                 onChangeText={setPhoneNumber}
               />
-              {errors['phoneNumber'] && <Text style={styles.errorText}>{errors['phoneNumber']}</Text>}
+              {errors['phoneNumber'] && (
+                <Text style={styles.errorText}>{errors['phoneNumber']}</Text>
+              )}
             </View>
 
             {/* National ID (Optional) */}
@@ -133,7 +142,11 @@ export default function RegisterScreen() {
                 {t('الرقم الوطني الأردني (اختياري لربط السجل الصحي)', 'National ID (Optional)')}
               </Text>
               <TextInput
-                style={[styles.input, errors['nationalId'] ? styles.inputError : null, { textAlign: isRTL ? 'right' : 'left' }]}
+                style={[
+                  styles.input,
+                  errors['nationalId'] ? styles.inputError : null,
+                  { textAlign: isRTL ? 'right' : 'left' },
+                ]}
                 placeholder="10 أرقام / 10 digits"
                 keyboardType="number-pad"
                 maxLength={10}
@@ -154,11 +167,13 @@ export default function RegisterScreen() {
               <Text style={[styles.checkboxLabel, { textAlign: isRTL ? 'right' : 'left' }]}>
                 {t(
                   'أوافق على شروط الاستخدام وسياسة حماية البيانات الطبية وتبادل الموقع الجغرافي عند إرسال طلب نجدة طارئة.',
-                  'I agree to terms of use, healthcare data privacy, and GPS sharing during active emergency SOS dispatch.'
+                  'I agree to terms of use, healthcare data privacy, and GPS sharing during active emergency SOS dispatch.',
                 )}
               </Text>
             </TouchableOpacity>
-            {errors['agreeToTerms'] && <Text style={styles.errorText}>{errors['agreeToTerms']}</Text>}
+            {errors['agreeToTerms'] && (
+              <Text style={styles.errorText}>{errors['agreeToTerms']}</Text>
+            )}
 
             {/* Submit Button */}
             <View style={styles.submitContainer}>
@@ -173,7 +188,9 @@ export default function RegisterScreen() {
 
           {/* Quick link to login */}
           <View style={styles.loginRow}>
-            <Text style={styles.loginPrompt}>{t('لديك حساب بالفعل؟', 'Already have an account?')}</Text>
+            <Text style={styles.loginPrompt}>
+              {t('لديك حساب بالفعل؟', 'Already have an account?')}
+            </Text>
             <TouchableOpacity onPress={() => router.push('/(auth)/login')}>
               <Text style={styles.loginLink}>{t(' تسجيل الدخول', ' Sign In')}</Text>
             </TouchableOpacity>

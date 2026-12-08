@@ -5,13 +5,11 @@ import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { useLanguage } from '../../context/LanguageContext';
-import { useAuth } from '../../context/AuthContext';
 import { useQuery } from '../../hooks/useQuery';
-import { adminApiClient, DashboardAuditLog } from '../../services/adminApiClient';
+import { adminApiClient } from '../../services/adminApiClient';
 
 export default function AuditLogsPage() {
   const { t } = useLanguage();
-  const { user } = useAuth();
 
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [actionFilter, setActionFilter] = useState<string>('all');
@@ -52,7 +50,7 @@ export default function AuditLogsPage() {
           <p className="text-sm text-slate-500 mt-1">
             {t(
               'سجل غير قابل للتعديل يوثق كافة القرارات الإدارية، توجيهات الفرق، وحذف بيانات التتبع',
-              'Immutable ledger recording administrative decisions, dispatches, role changes, and data purges'
+              'Immutable ledger recording administrative decisions, dispatches, role changes, and data purges',
             )}
           </p>
         </div>
@@ -75,7 +73,10 @@ export default function AuditLogsPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t('ابحث برقم البلاغ، اسم الموظف، أو الإجراء...', 'Search by actor, action, resource...')}
+              placeholder={t(
+                'ابحث برقم البلاغ، اسم الموظف، أو الإجراء...',
+                'Search by actor, action, resource...',
+              )}
               className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#006699]"
             />
           </div>
@@ -90,8 +91,12 @@ export default function AuditLogsPage() {
               className="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-[#006699]"
             >
               <option value="all">{t('كافة الإجراءات المسجلة', 'All Actions')}</option>
-              <option value="ASSIGN">{t('تعيين بلاغ إسعافي (ASSIGN)', 'Incident Assignment')}</option>
-              <option value="PURGE">{t('تطهير بيانات التتبع (PURGE)', 'Location Retention Purge')}</option>
+              <option value="ASSIGN">
+                {t('تعيين بلاغ إسعافي (ASSIGN)', 'Incident Assignment')}
+              </option>
+              <option value="PURGE">
+                {t('تطهير بيانات التتبع (PURGE)', 'Location Retention Purge')}
+              </option>
               <option value="STATUS">{t('تغيير حالة (STATUS)', 'Status Transition')}</option>
               <option value="APPROVE">{t('اعتماد طبي (APPROVE)', 'Clinical Approval')}</option>
             </select>
@@ -138,12 +143,8 @@ export default function AuditLogsPage() {
                     <td className="px-4 py-3 font-mono text-xs text-[#006699] font-medium">
                       {log.resourceId}
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-500">
-                      {log.ipAddress}
-                    </td>
-                    <td className="px-4 py-3 text-xs text-slate-700">
-                      {log.details}
-                    </td>
+                    <td className="px-4 py-3 font-mono text-xs text-slate-500">{log.ipAddress}</td>
+                    <td className="px-4 py-3 text-xs text-slate-700">{log.details}</td>
                   </tr>
                 ))
               ) : (

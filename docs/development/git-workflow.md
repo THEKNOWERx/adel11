@@ -8,15 +8,15 @@ MED-RESCUE uses a trunk-based development model with short-lived feature branche
 
 Branches must adhere to the pattern `<type>/<scope>-<short-description>`:
 
-| Branch Type | Purpose | Example |
-| :--- | :--- | :--- |
-| `feat/` | New functionality or user-facing feature | `feat/citizen-emergency-call-button` |
-| `fix/` | Bug fix | `fix/postgis-coordinate-projection` |
-| `security/` | Security remediation or vulnerability patch | `security/rotate-jwt-signing-secret` |
-| `safety/` | Clinical safety or triage boundary adjustments | `safety/update-moh-firstaid-disclaimer` |
-| `docs/` | Documentation only | `docs/adr-0004-dispatch-boundaries` |
-| `refactor/` | Code refactoring without behavior change | `refactor/shared-types-organization` |
-| `chore/` | Tooling, dependencies, or CI updates | `chore/update-ruff-target-version` |
+| Branch Type | Purpose                                        | Example                                 |
+| :---------- | :--------------------------------------------- | :-------------------------------------- |
+| `feat/`     | New functionality or user-facing feature       | `feat/citizen-emergency-call-button`    |
+| `fix/`      | Bug fix                                        | `fix/postgis-coordinate-projection`     |
+| `security/` | Security remediation or vulnerability patch    | `security/rotate-jwt-signing-secret`    |
+| `safety/`   | Clinical safety or triage boundary adjustments | `safety/update-moh-firstaid-disclaimer` |
+| `docs/`     | Documentation only                             | `docs/adr-0004-dispatch-boundaries`     |
+| `refactor/` | Code refactoring without behavior change       | `refactor/shared-types-organization`    |
+| `chore/`    | Tooling, dependencies, or CI updates           | `chore/update-ruff-target-version`      |
 
 ---
 
@@ -33,6 +33,7 @@ All commit messages must follow the [Conventional Commits v1.0.0](https://www.co
 ```
 
 ### Valid Types:
+
 - `feat`: A new feature
 - `fix`: A bug fix
 - `docs`: Documentation changes
@@ -44,6 +45,7 @@ All commit messages must follow the [Conventional Commits v1.0.0](https://www.co
 - `chore`: Build tasks, package updates, CI workflows
 
 ### Valid Scopes:
+
 - `citizen`: Citizen mobile application
 - `responder`: Responder mobile application
 - `admin`: Admin dashboard web application
@@ -56,6 +58,7 @@ All commit messages must follow the [Conventional Commits v1.0.0](https://www.co
 - `infra`: Docker, Kubernetes, CI/CD
 
 ### Example Commits:
+
 ```
 feat(backend): add PostGIS spatial index on facility coordinates
 fix(validation): correct Jordan latitude bounding box check
@@ -68,6 +71,7 @@ docs(architecture): add ADR-0004 covering emergency dispatch barriers
 ## 3. Pull Request (PR) Requirements
 
 Before a PR can be merged to `main`:
+
 1. **Automated CI Passing**: All linting, strict type checks, and pytest/unit tests must succeed.
 2. **Security Gating**: Zero secret leaks detected and clean dependency vulnerability audit.
 3. **Medical Safety Review**: Any PR touching triage guidelines, medical text, or dispatch boundaries requires explicit safety sign-off.

@@ -36,18 +36,11 @@ import {
   z,
 } from '../../../packages/validation/src/index.ts';
 
-import {
-  VERIFIED_JORDAN_FACILITIES,
-} from '../src/data/jordanFacilitiesData.ts';
+import { VERIFIED_JORDAN_FACILITIES } from '../src/data/jordanFacilitiesData.ts';
 
-import {
-  OFFLINE_FIRST_AID_GUIDES,
-} from '../src/data/offlineFirstAid.ts';
+import { OFFLINE_FIRST_AID_GUIDES } from '../src/data/offlineFirstAid.ts';
 
-import {
-  calculateDistanceKm,
-  resolveJordanGovernorate,
-} from '../src/services/locationService.ts';
+import { calculateDistanceKm, resolveJordanGovernorate } from '../src/services/locationService.ts';
 
 import {
   JordanPhoneSchema,
@@ -152,7 +145,10 @@ describe('Journey 4 & 5: Registration and OTP Verification', () => {
     await secureStorage.setItem(secureStorage.KEYS.REFRESH_TOKEN, mockRefreshToken);
     await secureStorage.setItem(secureStorage.KEYS.USER_ID, mockUserId);
 
-    assert.strictEqual(await secureStorage.getItem(secureStorage.KEYS.ACCESS_TOKEN), mockAccessToken);
+    assert.strictEqual(
+      await secureStorage.getItem(secureStorage.KEYS.ACCESS_TOKEN),
+      mockAccessToken,
+    );
     assert.strictEqual(await secureStorage.getItem(secureStorage.KEYS.USER_ID), mockUserId);
   });
 });
@@ -208,7 +204,7 @@ describe('Journey 8 & 9: Medical Map & Searching for Hospitals', () => {
   it('Journey 9: should search and filter facilities by name, governorate, and 24/7 emergency service', () => {
     const query = 'البشير';
     const matches = VERIFIED_JORDAN_FACILITIES.filter(
-      (f) => f.nameAr.includes(query) || f.nameEn.toLowerCase().includes(query.toLowerCase())
+      (f) => f.nameAr.includes(query) || f.nameEn.toLowerCase().includes(query.toLowerCase()),
     );
     assert.strictEqual(matches.length, 1);
     assert.strictEqual(matches[0]?.governorate, 'Amman');
@@ -278,7 +274,10 @@ describe('Journey 15: Logging Out', () => {
   it('should revoke local tokens and restore clean guest state', async () => {
     // Seed token
     await secureStorage.setItem(secureStorage.KEYS.ACCESS_TOKEN, 'active-session');
-    assert.strictEqual(await secureStorage.getItem(secureStorage.KEYS.ACCESS_TOKEN), 'active-session');
+    assert.strictEqual(
+      await secureStorage.getItem(secureStorage.KEYS.ACCESS_TOKEN),
+      'active-session',
+    );
 
     // Perform logout
     await secureStorage.clearTokens();

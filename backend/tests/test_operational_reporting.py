@@ -20,10 +20,10 @@ Verifies:
 """
 
 import csv
-from datetime import datetime, timedelta, timezone
 import io
-import json
 import uuid
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
@@ -35,7 +35,6 @@ from app.models.emergency import (
     Incident,
     IncidentAssignment,
     IncidentLocation,
-    IncidentStatusHistory,
     ResponderLocation,
 )
 from app.models.identity import Organization, OrganizationMember, ResponderProfile, User
@@ -183,7 +182,7 @@ def reporting_test_db():
     )
     session.add(resp_profile)
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     # 3. Seed Incidents across categories, governorates, and statuses
     # Incident 1: Completed Cardiac in Amman (MOH)
@@ -315,7 +314,9 @@ def reporting_test_db():
         accuracy_meters=9.0,
     )
 
-    session.add_all([inc_1, loc_1, asgn_1, inc_2, loc_2, asgn_2, inc_3, loc_3, inc_4, loc_4, inc_5, loc_5])
+    session.add_all(
+        [inc_1, loc_1, asgn_1, inc_2, loc_2, asgn_2, inc_3, loc_3, inc_4, loc_4, inc_5, loc_5]
+    )
 
     # 4. Seed Duty Session & Telemetry Pings
     duty_session = DutySession(
@@ -465,9 +466,15 @@ def test_operational_report_generation_all_8_metrics(reporting_test_db):
     assert report.completion_rates.cancelled_count == 1
     # Completion rate = 2 / (2 + 1 + 0) * 100 = 66.67%
     assert report.completion_rates.completion_rate == 66.67
-    assert report.completion_rates.cancellation_reasons_breakdown["Minor injury resolved by caller"] == 1
+    assert (
+        report.completion_rates.cancellation_reasons_breakdown["Minor injury resolved by caller"]
+        == 1
+    )
     assert report.completion_rates.mean_resolution_duration_minutes is not None
-    assert "Notice: Historical comparisons require an authorized pre-implementation baseline" in report.completion_rates.baseline_disclaimer
+    assert (
+        "Notice: Historical comparisons require an authorized pre-implementation baseline"
+        in report.completion_rates.baseline_disclaimer
+    )
 
     # 7. Data Freshness
     assert report.data_freshness.total_telemetry_points == 2
@@ -512,7 +519,7 @@ def test_date_range_filtering(reporting_test_db):
     assert report_24h.incident_volume.total_incidents == 3  # Inc 1, 2, 3
 
     # 3. Invalid custom date order (start_date > end_date) should raise 400
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     with pytest.raises(BadRequestException) as exc:
         run_coroutine(
             OperationalReportingService.generate_operational_report(
@@ -585,7 +592,10 @@ def test_multi_tenant_organization_isolation(reporting_test_db):
                 organization_id=rms_org_id,
             )
         )
-    assert "Access denied. Organization administrators cannot query reports for other organizations" in str(exc.value)
+    assert (
+        "Access denied. Organization administrators cannot query reports for other organizations"
+        in str(exc.value)
+    )
 
 
 def test_privacy_preservation_zero_pii_leak(reporting_test_db):

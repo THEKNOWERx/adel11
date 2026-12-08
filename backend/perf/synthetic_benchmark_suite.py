@@ -9,35 +9,34 @@ Measures with microsecond precision:
 - Workload States: Normal Load, Peak Load, Spike Surge, Database Bottleneck, Cache Failure, Recovery.
 """
 
-from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
 import math
-import os
 import random
 import statistics
 import time
 import tracemalloc
-from typing import Any, Callable
 import uuid
+from typing import Any
 
-from sqlalchemy import create_engine, select, text
+from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 from app.core.rate_limit import rate_limiter
 from app.core.security import create_access_token, decode_token
 from app.models.base import Base
-from app.models.emergency import DutySession, Incident, IncidentAssignment, IncidentLocation, IncidentStatusHistory, ResponderLocation
+from app.models.emergency import Incident, IncidentStatusHistory
 from app.models.facilities import HealthcareFacility
-from app.models.identity import Organization, OrganizationMember, ResponderProfile, User
-from app.models.system import AuditLog
+from app.models.identity import User
 from app.permissions.rbac import AuthenticatedUser, SystemRole
-from app.schemas.incidents import AssignIncidentRequest, CreateIncidentRequest, IncidentCategory, IncidentSource, IncidentStatus
-from app.schemas.responder_location import StartDutySessionRequest, SubmitLocationRequest
-from app.services.facility_service import FacilityService, haversine_distance_km
+from app.schemas.incidents import (
+    CreateIncidentRequest,
+    IncidentCategory,
+    IncidentSource,
+    IncidentStatus,
+)
+from app.services.facility_service import FacilityService
 from app.services.fcm_service import FCMService
 from app.services.incident_service import IncidentService
 from app.services.realtime_hub import ClientConnection, ConnectionState, RealtimeHub
-from app.services.responder_location_service import ResponderLocationService
 
 
 class LatencyTracker:
@@ -168,8 +167,28 @@ class PerformanceEngine:
 
     def seed_synthetic_facilities(self, count: int = 1000) -> None:
         """Seeds synthetic healthcare facilities across Jordan's governorates."""
-        govs = ["Amman", "Zarqa", "Irbid", "Aqaba", "Mafraq", "Balqa", "Madaba", "Jerash", "Ajloun", "Karak", "Tafilah", "Maan"]
-        types = ["EMERGENCY_HOSPITAL", "PUBLIC_HOSPITAL", "PRIVATE_HOSPITAL", "COMPREHENSIVE_CENTER", "PRIMARY_CENTER", "PHARMACY_24_7"]
+        govs = [
+            "Amman",
+            "Zarqa",
+            "Irbid",
+            "Aqaba",
+            "Mafraq",
+            "Balqa",
+            "Madaba",
+            "Jerash",
+            "Ajloun",
+            "Karak",
+            "Tafilah",
+            "Maan",
+        ]
+        types = [
+            "EMERGENCY_HOSPITAL",
+            "PUBLIC_HOSPITAL",
+            "PRIVATE_HOSPITAL",
+            "COMPREHENSIVE_CENTER",
+            "PRIMARY_CENTER",
+            "PHARMACY_24_7",
+        ]
 
         facilities = []
         for i in range(count):
@@ -200,7 +219,11 @@ class PerformanceEngine:
     # -------------------------------------------------------------------------
     # Benchmark 1: Concurrent User Authentication & JWT Operations
     # -------------------------------------------------------------------------
-    def benchmark_auth_and_jwt(self, iterations: int = 2000, concurrency: int = 20) -> dict[str, Any]:
+    def benchmark_auth_and_jwt(
+        self,
+        iterations: int = 2000,
+        concurrency: int = 20,  # noqa: ARG002
+    ) -> dict[str, Any]:
         """Profiles concurrent token generation and cryptographic validation."""
         tracker = LatencyTracker("Auth_JWT_Issuance_Verification")
         roles = [["citizen"], ["verified_responder"], ["dispatcher"], ["org_admin"]]
@@ -211,7 +234,9 @@ class PerformanceEngine:
             try:
                 uid = str(uuid.uuid4())
                 sid = str(uuid.uuid4())
-                tok = create_access_token(user_id=uid, roles=random.choice(roles), permissions=[], session_id=sid)
+                tok = create_access_token(
+                    user_id=uid, roles=random.choice(roles), permissions=[], session_id=sid
+                )
                 decoded = decode_token(tok, expected_type="access")
                 assert decoded["sub"] == uid
                 dur = (time.perf_counter() - t0) * 1000.0
@@ -239,14 +264,16 @@ class PerformanceEngine:
                 lng = random.uniform(35.8, 36.1)
                 t0 = time.perf_counter()
                 try:
-                    res = run_coro_sync(FacilityService.get_nearby_facilities(
-                        latitude=lat,
-                        longitude=lng,
-                        radius_km=15.0,
-                        emergency_only=True,
-                        limit=20,
-                        db=mock_db,
-                    ))
+                    res = run_coro_sync(
+                        FacilityService.get_nearby_facilities(
+                            latitude=lat,
+                            longitude=lng,
+                            radius_km=15.0,
+                            emergency_only=True,
+                            limit=20,
+                            db=mock_db,
+                        )
+                    )
                     dur = (time.perf_counter() - t0) * 1000.0
                     tracker.record(dur, is_error=False)
                 except Exception:
@@ -285,11 +312,13 @@ class PerformanceEngine:
                 )
                 t0 = time.perf_counter()
                 try:
-                    inc, is_replay = run_coro_sync(IncidentService.create_incident(
-                        payload=payload,
-                        reporter_user_id=rep.id,
-                        db=mock_db,
-                    ))
+                    _inc, _is_replay = run_coro_sync(
+                        IncidentService.create_incident(
+                            payload=payload,
+                            reporter_user_id=rep.id,
+                            db=mock_db,
+                        )
+                    )
                     dur = (time.perf_counter() - t0) * 1000.0
                     tracker.record(dur, is_error=False)
                 except Exception:
@@ -335,7 +364,6 @@ class PerformanceEngine:
                 t0 = time.perf_counter()
                 try:
                     # Update status
-                    curr_ver = inc.version
                     inc.status = IncidentStatus.ASSIGNED.value
                     inc.version += 1
                     hist = IncidentStatusHistory(
@@ -360,7 +388,9 @@ class PerformanceEngine:
     # -------------------------------------------------------------------------
     # Benchmark 5: Realtime WebSocket Hub & Channel Broadcasting
     # -------------------------------------------------------------------------
-    def benchmark_realtime_hub_fanout(self, subscribers: int = 500, messages: int = 50) -> dict[str, Any]:
+    def benchmark_realtime_hub_fanout(
+        self, subscribers: int = 500, messages: int = 50
+    ) -> dict[str, Any]:
         """Profiles WebSocket notification hub channel fan-out latency."""
         hub = RealtimeHub()
         tracker = LatencyTracker("Realtime_WebSocket_FanOut_500_Subscribers")
@@ -391,7 +421,7 @@ class PerformanceEngine:
             hub._channel_subscriptions[channel].add(client.connection_id)
 
         tracker.start()
-        for m in range(messages):
+        for _m in range(messages):
             t0 = time.perf_counter()
             try:
                 payload = {
@@ -399,11 +429,13 @@ class PerformanceEngine:
                     "incident_id": str(uuid.uuid4()),
                     "category": "CARDIAC",
                 }
-                delivered = run_coro_sync(hub.broadcast_to_channel(
-                    channel="incident:active-amman",
-                    event_type="INCIDENT_ALERT",
-                    data=payload,
-                ))
+                delivered = run_coro_sync(
+                    hub.broadcast_to_channel(
+                        channel="incident:active-amman",
+                        event_type="INCIDENT_ALERT",
+                        data=payload,
+                    )
+                )
                 assert delivered == subscribers
                 dur = (time.perf_counter() - t0) * 1000.0
                 tracker.record(dur, is_error=False)
@@ -431,11 +463,11 @@ class PerformanceEngine:
         ]
 
         tracker.start()
-        for i in range(iterations):
+        for _i in range(iterations):
             body = random.choice(sample_bodies)
             t0 = time.perf_counter()
             try:
-                t_ar, t_en, b_ar, b_en, sanitized_data = fcm.sanitize_payload(
+                _t_ar, _t_en, _b_ar, b_en, _sanitized_data = fcm.sanitize_payload(
                     title_ar="تنبيه طوارئ",
                     title_en="Emergency Alert",
                     body_ar="تنبيه حالة توقف القلب ونزيف حاد",
@@ -461,20 +493,24 @@ class PerformanceEngine:
     def benchmark_stress_surge_and_recovery(self) -> dict[str, Any]:
         """Evaluates normal load vs peak surge vs cache failure and recovery."""
         rate_limiter.reset_all()
-        tracker = LatencyTracker("Surge_Traffic_and_Recovery_Profile")
+        LatencyTracker("Surge_Traffic_and_Recovery_Profile")
 
         # 1. Normal Load Phase (100 requests)
         normal_latencies = []
         for _ in range(100):
             t0 = time.perf_counter()
-            rate_limiter.check_endpoint_rate_limit("client:normal", max_requests=5000, window_seconds=60)
+            rate_limiter.check_endpoint_rate_limit(
+                "client:normal", max_requests=5000, window_seconds=60
+            )
             normal_latencies.append((time.perf_counter() - t0) * 1000.0)
 
         # 2. Sudden Spike Surge Phase (1,000 requests in burst)
         surge_latencies = []
         for _ in range(1000):
             t0 = time.perf_counter()
-            rate_limiter.check_endpoint_rate_limit(f"client:surge:{random.randint(1, 100)}", max_requests=10000, window_seconds=60)
+            rate_limiter.check_endpoint_rate_limit(
+                f"client:surge:{random.randint(1, 100)}", max_requests=10000, window_seconds=60
+            )
             surge_latencies.append((time.perf_counter() - t0) * 1000.0)
 
         # 3. Cache Failure / In-Memory Fallback Phase
@@ -482,7 +518,9 @@ class PerformanceEngine:
         for _ in range(200):
             t0 = time.perf_counter()
             # Force cache bypass fallback
-            rate_limiter.check_endpoint_rate_limit("client:fallback", max_requests=2000, window_seconds=60)
+            rate_limiter.check_endpoint_rate_limit(
+                "client:fallback", max_requests=2000, window_seconds=60
+            )
             cache_fail_latencies.append((time.perf_counter() - t0) * 1000.0)
 
         # 4. Recovery Phase
@@ -490,7 +528,9 @@ class PerformanceEngine:
         time.sleep(0.05)  # Backpressure relief
         for _ in range(100):
             t0 = time.perf_counter()
-            rate_limiter.check_endpoint_rate_limit("client:normal", max_requests=5000, window_seconds=60)
+            rate_limiter.check_endpoint_rate_limit(
+                "client:normal", max_requests=5000, window_seconds=60
+            )
             recovery_latencies.append((time.perf_counter() - t0) * 1000.0)
 
         surge_summary = {
@@ -498,7 +538,9 @@ class PerformanceEngine:
             "surge_p95_ms": round(statistics.quantiles(surge_latencies, n=20)[18], 3),
             "cache_fail_p95_ms": round(statistics.quantiles(cache_fail_latencies, n=20)[18], 3),
             "recovery_p95_ms": round(statistics.quantiles(recovery_latencies, n=20)[18], 3),
-            "surge_multiplier": round(statistics.mean(surge_latencies) / max(statistics.mean(normal_latencies), 0.0001), 2),
+            "surge_multiplier": round(
+                statistics.mean(surge_latencies) / max(statistics.mean(normal_latencies), 0.0001), 2
+            ),
         }
         self.results["surge_recovery"] = surge_summary
         return surge_summary
@@ -513,13 +555,13 @@ class PerformanceEngine:
 
         self.seed_synthetic_facilities(count=1000)
 
-        b1 = self.benchmark_auth_and_jwt(iterations=2000)
-        b2 = self.benchmark_geographic_queries(iterations=500)
-        b3 = self.benchmark_incident_creation(iterations=300)
-        b4 = self.benchmark_incident_status_transitions(iterations=400)
-        b5 = self.benchmark_realtime_hub_fanout(subscribers=500, messages=50)
-        b6 = self.benchmark_notification_sanitization(iterations=3000)
-        b7 = self.benchmark_stress_surge_and_recovery()
+        self.benchmark_auth_and_jwt(iterations=2000)
+        self.benchmark_geographic_queries(iterations=500)
+        self.benchmark_incident_creation(iterations=300)
+        self.benchmark_incident_status_transitions(iterations=400)
+        self.benchmark_realtime_hub_fanout(subscribers=500, messages=50)
+        self.benchmark_notification_sanitization(iterations=3000)
+        self.benchmark_stress_surge_and_recovery()
 
         current_mem, peak_mem = tracemalloc.get_traced_memory()
         tracemalloc.stop()
@@ -538,4 +580,5 @@ if __name__ == "__main__":
     runner = PerformanceEngine()
     rep = runner.run_full_evaluation()
     import pprint
+
     pprint.pprint(rep)
