@@ -4,51 +4,6 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ConsoleHeader } from '../../components/layout/ConsoleHeader';
 
-// 11 Canonical Emergency Categories from First Response 911
-const EMERGENCY_CATEGORIES = [
-  {
-    id: 'cardiac',
-    labelAr: 'طارئ قلبي',
-    labelEn: 'Cardiac Emergency',
-    icon: '🫀',
-    color: '#FF2A55',
-  },
-  {
-    id: 'respiratory',
-    labelAr: 'صعوبة تنفس',
-    labelEn: 'Respiratory Distress',
-    icon: '🫁',
-    color: '#00E5FF',
-  },
-  { id: 'traffic', labelAr: 'حادث سير', labelEn: 'Traffic Accident', icon: '🚗', color: '#F59E0B' },
-  {
-    id: 'trauma',
-    labelAr: 'نزيف وإصابات',
-    labelEn: 'Bleeding & Trauma',
-    icon: '🩹',
-    color: '#FF2A55',
-  },
-  {
-    id: 'unconscious',
-    labelAr: 'فقدان وعي',
-    labelEn: 'Unconsciousness',
-    icon: '👤',
-    color: '#8B5CF6',
-  },
-  { id: 'fire', labelAr: 'حريق', labelEn: 'Fire Incident', icon: '🔥', color: '#EF4444' },
-  { id: 'poisoning', labelAr: 'تسمم', labelEn: 'Poisoning', icon: '⚠️', color: '#F97316' },
-  { id: 'choking', labelAr: 'اختناق', labelEn: 'Choking', icon: '🌬️', color: '#06B6D4' },
-  { id: 'seizure', labelAr: 'تشنجات ونوبات', labelEn: 'Seizures', icon: '⚡', color: '#EC4899' },
-  {
-    id: 'fracture',
-    labelAr: 'سقوط وكسور',
-    labelEn: 'Falls & Fractures',
-    icon: '🦴',
-    color: '#EAB308',
-  },
-  { id: 'other', labelAr: 'طارئ طبي آخر', labelEn: 'Other Medical', icon: '🩺', color: '#10B981' },
-];
-
 const QUICK_SCENARIOS = [
   'رجل في الستين سقط فجأة ويشكو من ألم شديد في الصدر ولا يستطيع التنفس جيداً',
   'حادث سير وصدم شخصين أحدهما فاقد الوعي وينزف من الرأس',
@@ -57,7 +12,6 @@ const QUICK_SCENARIOS = [
 
 export default function InteractiveDemoPage() {
   const [currentStep, setCurrentStep] = useState<number>(1);
-  const [selectedCategory, setSelectedCategory] = useState<string>('cardiac');
   const [incidentText, setIncidentText] = useState<string>(QUICK_SCENARIOS[0] ?? '');
   const [, setInLifeDanger] = useState<boolean>(true);
   const [isRecording, setIsRecording] = useState<boolean>(false);
@@ -88,18 +42,17 @@ export default function InteractiveDemoPage() {
                 محاكاة مسار الاستجابة المتكامل (10 مراحل)
               </span>
               <h1 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                <span>المرحلة {currentStep} من 10:</span>
+                <span>المرحلة {currentStep} من 9:</span>
                 <span className="text-[#FF2A55]">
                   {currentStep === 1 && 'طلب النجدة الطارئة SOS (المواطن)'}
                   {currentStep === 2 && 'قفل الموقع الجغرافي وتحديد الإحداثيات'}
-                  {currentStep === 3 && 'تصنيف نوع الطارئ الطبي (11 فئة)'}
-                  {currentStep === 4 && 'وصف الحالة (صوتي / نصي / سيناريوهات)'}
-                  {currentStep === 5 && 'تقييم الخطر المباشر على الحياة'}
-                  {currentStep === 6 && 'شاشة التتبع المباشر والإشعار المتزامن'}
-                  {currentStep === 7 && 'استلام البلاغ وقبول المهمة (المستجيب)'}
-                  {currentStep === 8 && 'ملاحة المستجيب وتأكيد الوصول للموقع'}
-                  {currentStep === 9 && 'مساعد الإنعاش ومؤقت CPR في الميدان'}
-                  {currentStep === 10 && 'توثيق البلاغ وإغلاقه في مركز العمليات 911'}
+                  {currentStep === 3 && 'وصف الحالة (صوتي / نصي / سيناريوهات)'}
+                  {currentStep === 4 && 'تقييم الخطر المباشر على الحياة'}
+                  {currentStep === 5 && 'شاشة التتبع المباشر والإشعار المتزامن'}
+                  {currentStep === 6 && 'استلام البلاغ وقبول المهمة (المستجيب)'}
+                  {currentStep === 7 && 'ملاحة المستجيب وتأكيد الوصول للموقع'}
+                  {currentStep === 8 && 'مساعد الإنعاش ومؤقت CPR في الميدان'}
+                  {currentStep === 9 && 'توثيق البلاغ وإغلاقه في مركز العمليات 911'}
                 </span>
               </h1>
             </div>
@@ -116,8 +69,8 @@ export default function InteractiveDemoPage() {
               </button>
               <button
                 type="button"
-                onClick={() => setCurrentStep((p) => Math.min(10, p + 1))}
-                disabled={currentStep === 10}
+                onClick={() => setCurrentStep((p) => Math.min(9, p + 1))}
+                disabled={currentStep === 9}
                 className="px-4 py-1.5 rounded-lg bg-[#FF2A55] text-xs font-bold text-white hover:bg-[#FF2A55]/90 disabled:opacity-30 shadow-md shadow-[#FF2A55]/30"
               >
                 التالي ←
@@ -126,8 +79,8 @@ export default function InteractiveDemoPage() {
           </div>
 
           {/* Stepper Dots Track */}
-          <div className="grid grid-cols-10 gap-1.5">
-            {Array.from({ length: 10 }).map((_, idx) => (
+          <div className="grid grid-cols-9 gap-1.5">
+            {Array.from({ length: 9 }).map((_, idx) => (
               <button
                 key={idx}
                 onClick={() => setCurrentStep(idx + 1)}
@@ -238,71 +191,15 @@ export default function InteractiveDemoPage() {
               onClick={() => setCurrentStep(3)}
               className="w-full py-3.5 rounded-xl bg-[#00E5FF] hover:bg-[#00E5FF]/90 text-[#080D1A] font-extrabold text-sm shadow-lg shadow-[#00E5FF]/20 transition"
             >
-              تأكيد الموقع والمتابعة لتصنيف الحالة ←
+              تأكيد الموقع والمتابعة لوصف الحالة ←
             </button>
           </div>
         )}
 
         {/* ========================================================================= */}
-        {/* STEP 3: 11 EMERGENCY CATEGORIES GRID */}
+        {/* STEP 3: VOICE / TEXT MULTI-MODAL DESCRIPTION */}
         {/* ========================================================================= */}
         {currentStep === 3 && (
-          <div className="bg-[#0E1726] border border-[#1E293B] rounded-3xl p-6 sm:p-8 max-w-3xl mx-auto shadow-2xl">
-            <div className="text-center mb-6">
-              <span className="text-xs font-mono text-[#FF2A55] uppercase">
-                التصنيف السريري الفوري
-              </span>
-              <h3 className="text-xl sm:text-2xl font-bold text-white mt-1">
-                ما هو نوع الطارئ الطبي الذي تشهده؟
-              </h3>
-              <p className="text-xs text-slate-400 mt-1">
-                حدد الفئة الأقرب لتوجيه التخصص والمعدات المناسبة
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-6">
-              {EMERGENCY_CATEGORIES.map((cat) => {
-                const isSelected = selectedCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => setSelectedCategory(cat.id)}
-                    className={`p-4 rounded-2xl border text-right transition-all flex flex-col justify-between h-28 relative ${
-                      isSelected
-                        ? 'bg-[#1E293B] border-[#FF2A55] shadow-lg shadow-[#FF2A55]/20 ring-1 ring-[#FF2A55]'
-                        : 'bg-[#080D1A] border-[#1E293B] hover:border-slate-700'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-2xl">{cat.icon}</span>
-                      {isSelected && (
-                        <span className="w-5 h-5 rounded-full bg-[#FF2A55] text-white flex items-center justify-center text-xs font-bold">
-                          ✓
-                        </span>
-                      )}
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold text-white">{cat.labelAr}</p>
-                      <p className="text-[10px] text-slate-400 font-sans">{cat.labelEn}</p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              onClick={() => setCurrentStep(4)}
-              className="w-full py-3.5 rounded-xl bg-[#FF2A55] hover:bg-[#FF2A55]/90 text-white font-bold text-sm shadow-lg shadow-[#FF2A55]/30 transition"
-            >
-              متابعة إلى تفاصيل البلاغ ←
-            </button>
-          </div>
-        )}
-
-        {/* ========================================================================= */}
-        {/* STEP 4: VOICE / TEXT MULTI-MODAL DESCRIPTION */}
-        {/* ========================================================================= */}
-        {currentStep === 4 && (
           <div className="bg-[#0E1726] border border-[#1E293B] rounded-3xl p-6 sm:p-8 max-w-2xl mx-auto shadow-2xl">
             <h3 className="text-xl font-bold text-white mb-2">وصف الحالة الإسعافية</h3>
             <p className="text-xs text-slate-400 mb-4">
@@ -352,7 +249,7 @@ export default function InteractiveDemoPage() {
             </div>
 
             <button
-              onClick={() => setCurrentStep(5)}
+              onClick={() => setCurrentStep(4)}
               className="w-full py-3.5 rounded-xl bg-[#FF2A55] hover:bg-[#FF2A55]/90 text-white font-bold text-sm shadow-lg shadow-[#FF2A55]/30 transition"
             >
               متابعة إلى تقييم خطورة الحالة ←
@@ -361,9 +258,9 @@ export default function InteractiveDemoPage() {
         )}
 
         {/* ========================================================================= */}
-        {/* STEP 5: IMMEDIATE LIFE DANGER GATE */}
+        {/* STEP 4: IMMEDIATE LIFE DANGER GATE */}
         {/* ========================================================================= */}
-        {currentStep === 5 && (
+        {currentStep === 4 && (
           <div className="bg-[#0E1726] border border-[#1E293B] rounded-3xl p-8 max-w-xl mx-auto shadow-2xl text-center">
             <span className="text-xs font-mono text-[#FF2A55] uppercase">
               بوابة الفرز الطارئ الحاسم
@@ -383,7 +280,7 @@ export default function InteractiveDemoPage() {
               <button
                 onClick={() => {
                   setInLifeDanger(true);
-                  setCurrentStep(6);
+                  setCurrentStep(5);
                 }}
                 className="py-5 rounded-2xl bg-gradient-to-br from-[#FF2A55] to-[#9A0007] text-white font-extrabold text-lg shadow-xl shadow-[#FF2A55]/40 hover:scale-102 active:scale-95 transition-transform flex flex-col items-center justify-center gap-1"
               >
@@ -395,7 +292,7 @@ export default function InteractiveDemoPage() {
               <button
                 onClick={() => {
                   setInLifeDanger(false);
-                  setCurrentStep(6);
+                  setCurrentStep(5);
                 }}
                 className="py-5 rounded-2xl bg-[#080D1A] border border-[#1E293B] hover:border-slate-600 text-slate-200 font-bold text-lg hover:bg-[#1E293B]/40 active:scale-95 transition-all flex flex-col items-center justify-center gap-1"
               >
@@ -408,9 +305,9 @@ export default function InteractiveDemoPage() {
         )}
 
         {/* ========================================================================= */}
-        {/* STEP 6: CITIZEN LIVE TRACKING DASHBOARD */}
+        {/* STEP 5: CITIZEN LIVE TRACKING DASHBOARD */}
         {/* ========================================================================= */}
-        {currentStep === 6 && (
+        {currentStep === 5 && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
             {/* Left 2 Cols: Active Live Map & Timeline */}
             <div className="lg:col-span-2 bg-[#0E1726] border border-[#1E293B] rounded-3xl p-6 shadow-2xl space-y-6">
@@ -532,7 +429,7 @@ export default function InteractiveDemoPage() {
               <div className="space-y-2">
                 <button
                   type="button"
-                  onClick={() => setCurrentStep(7)}
+                  onClick={() => setCurrentStep(6)}
                   className="w-full py-3 rounded-xl bg-[#00E5FF] hover:bg-[#00E5FF]/90 text-[#080D1A] font-extrabold text-xs shadow-lg shadow-[#00E5FF]/20 transition"
                 >
                   الانتقال لشاشة المستجيب الأول (الخطوة 7) ←
@@ -549,9 +446,9 @@ export default function InteractiveDemoPage() {
         )}
 
         {/* ========================================================================= */}
-        {/* STEP 7: RESPONDER ALERT & ACCEPTANCE */}
+        {/* STEP 6: RESPONDER ALERT & ACCEPTANCE */}
         {/* ========================================================================= */}
-        {currentStep === 7 && (
+        {currentStep === 6 && (
           <div className="bg-[#0E1726] border border-[#FF2A55] rounded-3xl p-6 sm:p-8 max-w-xl mx-auto shadow-2xl shadow-[#FF2A55]/20 animate-pulse-ring">
             <div className="flex items-center justify-between border-b border-[#1E293B] pb-4 mb-4">
               <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#FF2A55] text-white">
@@ -575,14 +472,14 @@ export default function InteractiveDemoPage() {
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => setCurrentStep(8)}
+                onClick={() => setCurrentStep(7)}
                 className="py-3.5 rounded-xl bg-[#10B981] hover:bg-[#10B981]/90 text-white font-extrabold text-sm shadow-lg shadow-[#10B981]/30 transition"
               >
                 ✓ قبول المهمة وبدء التحرك
               </button>
               <button
                 type="button"
-                onClick={() => setCurrentStep(6)}
+                onClick={() => setCurrentStep(5)}
                 className="py-3.5 rounded-xl bg-[#1E293B] hover:bg-[#334155] text-slate-300 font-bold text-sm transition"
               >
                 اعتذار (غير متاح حالياً)
@@ -592,9 +489,9 @@ export default function InteractiveDemoPage() {
         )}
 
         {/* ========================================================================= */}
-        {/* STEP 8: RESPONDER IN-MISSION NAVIGATION */}
+        {/* STEP 7: RESPONDER IN-MISSION NAVIGATION */}
         {/* ========================================================================= */}
-        {currentStep === 8 && (
+        {currentStep === 7 && (
           <div className="bg-[#0E1726] border border-[#1E293B] rounded-3xl p-6 sm:p-8 max-w-2xl mx-auto shadow-2xl text-center">
             <span className="text-xs font-mono text-[#00E5FF] uppercase">
               ملاحة المهمة الميدانية الحية
@@ -614,7 +511,7 @@ export default function InteractiveDemoPage() {
             </div>
 
             <button
-              onClick={() => setCurrentStep(9)}
+              onClick={() => setCurrentStep(8)}
               className="w-full py-4 rounded-xl bg-[#10B981] hover:bg-[#10B981]/90 text-white font-extrabold text-base shadow-xl shadow-[#10B981]/30 transition"
             >
               📍 وصلت إلى الموقع وبدأت تقديم الإسعاف ←
@@ -623,9 +520,9 @@ export default function InteractiveDemoPage() {
         )}
 
         {/* ========================================================================= */}
-        {/* STEP 9: ON-SCENE CPR METRONOME & TOOLS */}
+        {/* STEP 8: ON-SCENE CPR METRONOME & TOOLS */}
         {/* ========================================================================= */}
-        {currentStep === 9 && (
+        {currentStep === 8 && (
           <div className="bg-[#0E1726] border border-[#1E293B] rounded-3xl p-6 sm:p-8 max-w-2xl mx-auto shadow-2xl">
             <div className="text-center mb-6">
               <span className="text-xs font-mono text-[#FF2A55] uppercase">
@@ -675,7 +572,7 @@ export default function InteractiveDemoPage() {
             </div>
 
             <button
-              onClick={() => setCurrentStep(10)}
+              onClick={() => setCurrentStep(9)}
               className="w-full py-3.5 rounded-xl bg-[#00E5FF] hover:bg-[#00E5FF]/90 text-[#080D1A] font-extrabold text-sm shadow-lg shadow-[#00E5FF]/20 transition"
             >
               وصول طاقم الدفاع المدني وتسليم الحالة ←
@@ -684,9 +581,9 @@ export default function InteractiveDemoPage() {
         )}
 
         {/* ========================================================================= */}
-        {/* STEP 10: OPERATIONS RESOLUTION & AUDIT */}
+        {/* STEP 9: OPERATIONS RESOLUTION & AUDIT */}
         {/* ========================================================================= */}
-        {currentStep === 10 && (
+        {currentStep === 9 && (
           <div className="bg-[#0E1726] border border-[#1E293B] rounded-3xl p-6 sm:p-8 max-w-3xl mx-auto shadow-2xl space-y-6">
             <div className="border-b border-[#1E293B] pb-4 flex items-center justify-between">
               <div>
